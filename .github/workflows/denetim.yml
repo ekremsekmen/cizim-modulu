@@ -22,8 +22,9 @@
 #  parçada.
 #    main'e push:  yalnız hızlı denetim ( PR'da hepsi zaten koştu )
 #
-#  Dakika tasarrufu ( özel depoda Actions dakikası sınırlı ):  aynı PR'a yeni
-#  push gelince eski koşu iptal edilir.  Program değişince bu dosya değişmez:
+#  Aynı PR'a yeni push gelince eski koşu iptal edilir ( boşuna beklenmez;  28 Kas:  depo herkese açık —
+#  standart makinenin Actions dakikası sınırsız, eski "özel depoda sınırlı" notu geçersiz ).
+#  Her koşuda başka düzenlerle değişmezler:  gece.yml ( araclar/gece.py ).  Program değişince bu dosya değişmez:
 #  testleri kontrol.py bulur.
 name: Denetim
 

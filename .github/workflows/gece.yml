@@ -1,0 +1,101 @@
+#  GECE TARAMASI — her koşuda BAŞKA düzenler ( araclar/gece.py;  plan cikti/devir/GECE_TARAMASI_PLANI.md,
+#  K1–K6 kabul 28 Kas ).
+#
+#  Bugünkü taramalar ( denetim.yml ) her PR'da AYNI düzenlere bakar;  bu iş tohumlu rastgele düzenler
+#  üretir ve yalnız her durumda doğru olması gereken kurallara ( değişmezler D1–D7, Ç1, G1 G3 G4 G5 )
+#  bakar.  Kayıt yazmaz, kayıtla karşılaştırmaz, PR'ı beklemez.
+#
+#  Bulgu:  iş düşer ( zamanlanmış işte GitHub e-posta yollar );  özet işin sayfasında ( Summary ) ve
+#  çıktıda ( gece-* ) — her bulgunun yeniden kurma komutu:  python -m araclar.gece --tohum T --duzen A/137.
+#  Bilinen bulgular ( testler/gece_bilinen.json ) düşürmez.  Depo herkese açık:  bulgular issue olarak
+#  açılmaz ( K2 ) — iç hata ayrıntısı herkese görünürdü.
+#
+#  ZAMANLAMA:  ilk koşu elle ( Actions → Gece taraması → Run workflow ), bulgular birlikte sınıflanır;
+#  sonra aşağıdaki schedule açılır ( K1:  her gece, 02:00 TR = 23:00 UTC ).  Açık depoda 60 gün işlem
+#  olmazsa GitHub zamanlanmış işi kapatır — her push / PR süreyi sıfırlar.
+name: Gece taraması
+
+on:
+  workflow_dispatch:
+    inputs:
+      tohum:
+        description: "Tohum ( boşsa bugünün tarihi — YYYYMMDD )"
+        required: false
+        default: ""
+      a:
+        description: "Katman A ( gerçekçi oynatma ) düzen sayısı"
+        default: "3000"
+      b:
+        description: "Katman B ( mimari kuyu — seçici ) kuyu sayısı"
+        default: "250"
+      c:
+        description: "Katman C ( uç / bozuk değer ) düzen sayısı"
+        default: "300"
+  # schedule:
+  #   - cron: "0 23 * * *"
+
+concurrency:
+  group: gece
+  cancel-in-progress: false
+
+jobs:
+  #  Çizim + hesap ( katman A ve C ):  ~1 sn / düzen, 4 işçi
+  gece_cizim:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements-*.txt
+      - run: python -m pip install -r requirements-kilit.txt -r requirements-gelistirme.txt
+      - name: Tohum
+        id: tohum
+        run: echo "deger=${TOHUM:-$(date -u +%Y%m%d)}" >> "$GITHUB_OUTPUT"
+        env:
+          TOHUM: ${{ inputs.tohum }}
+      - run: python -m araclar.gece --tohum ${{ steps.tohum.outputs.deger }} --sayi "A=${A:-3000},C=${C:-300},B=0"
+        env:
+          KONTROL_IS: auto
+          A: ${{ inputs.a }}
+          C: ${{ inputs.c }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gece-cizim
+          path: cikti/gece/
+          retention-days: 30
+
+  #  Seçici ( katman B ):  ~15–80 sn / kuyu ( güvenceler her kuyuda 2–4 seçim daha ), iki parça yan yana
+  gece_avan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        parca: ["1/2", "2/2"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements-*.txt
+      - run: python -m pip install -r requirements-kilit.txt -r requirements-gelistirme.txt
+      - name: Tohum
+        id: tohum
+        run: echo "deger=${TOHUM:-$(date -u +%Y%m%d)}" >> "$GITHUB_OUTPUT"
+        env:
+          TOHUM: ${{ inputs.tohum }}
+      - run: python -m araclar.gece --tohum ${{ steps.tohum.outputs.deger }} --sayi "A=0,C=0,B=${B:-250}" --parca ${{ matrix.parca }}
+        env:
+          KONTROL_IS: auto
+          B: ${{ inputs.b }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gece-avan-${{ strategy.job-index }}
+          path: cikti/gece/
+          retention-days: 30

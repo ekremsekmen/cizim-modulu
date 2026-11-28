@@ -116,6 +116,9 @@ SABIT_ETIKETLER = frozenset(("ayirma_kirisi_adi", "yuk"))
 #  planında "ø 400" duvarın dışındaydı.  araclar/karne de bunları sayar
 #  ( etiket_kuyu_disinda ).
 KUYU_ICI_ETIKETLERI = frozenset(("agirlik_yazi", "agirlik_kasnak_yazi", "kabin_kasnak_yazi"))
+#  Tek kuyuda komşu asansörün yerini kapatan taramanın adı ( grup._cit ):  yazılar oraya kaçmaz;
+#  etiketleri_ayir duvarın ötesine bakarken onu duvar kalınlığı saymaz
+KOMSU_CIT = "komsu_cit"
 #  Parçasına sığmayınca küçük boyda yazılan karşı ağırlık etiketleri ( _dar_agirlik_yazilari )
 DAR_AGIRLIK_ETIKETLERI = frozenset(("agirlik_yazi", "agirlik_kasnak_yazi"))
 #  Uzağa oklu taşınacaksa önce kuyunun İÇİNDE oklu yer arayan etiketler ( etiketleri_ayir —
@@ -2681,7 +2684,9 @@ def _kayma_adimlari(menzil, adim, ic=0):
     )
 
 
-def _etiket_yeri(kb, maske, k, cakisir, parca_kutulari, adimlar, olcu_siler=lambda dx, dy: False):
+def _etiket_yeri(
+    kb, maske, k, cakisir, parca_kutulari, adimlar, olcu_siler=lambda dx, dy: False, en_uzak=list
+):
     """Sorunlu etiketin kayması:  ( dx, dy, oklu mu ) ya da None ( yerinde kalır ).
 
     Maskesi ( uslup.maske_payi ) ya da kutusu kıl payı ( 2 mm'den az ) bir
@@ -2721,33 +2726,41 @@ def _etiket_yeri(kb, maske, k, cakisir, parca_kutulari, adimlar, olcu_siler=lamb
     yer = yer or yakinda(2.0 * k, yakin)
     if yer is not None:
         return yer + (False,)
-    yer = next(
-        (
-            (dx, dy)
-            for dx, dy in uzak
-            if not cakisir(kayik(dx, dy))
-            and not any(_ust(kayik(dx, dy), q, 0.0) for q in parca_kutulari)
-            and not olcu_siler(dx, dy)
-        ),
-        None,
-    )
-    if yer is None:
-        #  Uzakta hiçbir parçanın içinde olmayan yer de yoksa ( kuyunun iç kutusu
-        #  da parça sayılır:  kuyu üstünde makinenin yanındaki HALAT BAĞLANTISI
-        #  kuyunun dışına, duvarın ötesine atılıyordu;  duvar 370 mm'yi geçince
-        #  orası da duvara değdi, yazı makinenin üstünde kaldı — 21 Eki, BAR
-        #  2515 ):  yakın aramanın kuralıyla ( eskisinden daha çok parçanın içine
-        #  girmeyen ) en yakın temiz yer — yerinde kalıp çizgilere binmektense.
+
+    def uzakta(liste):
         yer = next(
             (
                 (dx, dy)
-                for dx, dy in uzak
+                for dx, dy in liste
                 if not cakisir(kayik(dx, dy))
-                and sum(1 for q in parca_kutulari if _ust(kayik(dx, dy), q, 0.0)) <= eski_parca
+                and not any(_ust(kayik(dx, dy), q, 0.0) for q in parca_kutulari)
                 and not olcu_siler(dx, dy)
             ),
             None,
         )
+        if yer is None:
+            #  Uzakta hiçbir parçanın içinde olmayan yer de yoksa ( kuyunun iç kutusu
+            #  da parça sayılır:  kuyu üstünde makinenin yanındaki HALAT BAĞLANTISI
+            #  kuyunun dışına, duvarın ötesine atılıyordu;  duvar 370 mm'yi geçince
+            #  orası da duvara değdi, yazı makinenin üstünde kaldı — 21 Eki, BAR
+            #  2515 ):  yakın aramanın kuralıyla ( eskisinden daha çok parçanın içine
+            #  girmeyen ) en yakın temiz yer — yerinde kalıp çizgilere binmektense.
+            yer = next(
+                (
+                    (dx, dy)
+                    for dx, dy in liste
+                    if not cakisir(kayik(dx, dy))
+                    and sum(1 for q in parca_kutulari if _ust(kayik(dx, dy), q, 0.0)) <= eski_parca
+                    and not olcu_siler(dx, dy)
+                ),
+                None,
+            )
+        return yer
+
+    #  900 mm'de de yer yoksa duvarın kalınlığı kadar ötesi ( en_uzak — 28 Kas gece taramasının
+    #  ilk bulgusu:  yandaki ağırlıkta duvar 620 mm'yi geçince "KARŞI AĞIRLIK  ø 400" duvarın
+    #  ötesine ulaşamıyor, kuyunun içinde de yer olmadığından kasnağın üstünde kalıyordu )
+    yer = uzakta(uzak) or uzakta(en_uzak())
     return None if yer is None else yer + (True,)
 
 
@@ -2774,6 +2787,23 @@ def _dar_agirlik_yazilari(e, k):
 
     for x in [x for x in yazilar if siler(x) and kucuk_temiz(x)]:
         x["yukseklik"] *= oran
+
+
+def _duvarin_otesi(e, k):
+    """etiketleri_ayir'ın en uzak kaymaları ( _etiket_yeri'nin en_uzak'ı ):  900 mm'nin ötesinde en
+    kalın duvar ( kutusunun dar yanı;  en çok 1.500 mm ) kadar halka — ilk istenince kurulur.  Tek
+    kuyuda komşunun yerini kapatan çit ( KOMSU_CIT ) duvar değil:  onu da sayınca etiket 1,5 m ötede
+    ön duvarın dışına atılıyor, grubun yatay yerleştiricisine kalmıyordu ( #178 CI )."""
+    duvarlar = (sinir([x]) for x in e if duvar_gibi(x) and x.get("ad") != KOMSU_CIT)
+    kalin = min(max((min(d[2] - d[0], d[3] - d[1]) for d in duvarlar), default=0.0), 1500.0 * k)
+    halka = []
+
+    def en_uzak():
+        if not halka and kalin > 0:
+            halka.extend(_kayma_adimlari(int(900 * k + kalin), max(int(40 * k), 1), int(900 * k)))
+        return halka
+
+    return en_uzak
 
 
 def etiketleri_ayir(e, olcek=20):
@@ -2814,6 +2844,7 @@ def etiketleri_ayir(e, olcek=20):
         _kayma_adimlari(int(300 * k), max(int(20 * k), 1)),
         _kayma_adimlari(int(900 * k), max(int(40 * k), 1), int(300 * k)),
     )
+    en_uzak = _duvarin_otesi(e, k)
     oklar, oklu = [], set()
     kuyu = kuyunun_ici(e)
     olculer = OlcuIzgarasi(e)
@@ -2841,7 +2872,7 @@ def etiketleri_ayir(e, olcek=20):
             boy, uc = olculer.silinen((m0[0] + dx, m0[1] + dy, m0[2] + dx, m0[3] + dy))
             return boy > olcu_esigi or uc > 0
 
-        yer = _etiket_yeri(kb, maske, k, cakisir, parca_kutulari, adimlar, olcu_siler)
+        yer = _etiket_yeri(kb, maske, k, cakisir, parca_kutulari, adimlar, olcu_siler, en_uzak)
         if yer is None:
             continue
         dx, dy, ok = yer
