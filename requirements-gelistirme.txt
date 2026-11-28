@@ -1,5 +1,5 @@
 #  GELİŞTİRME ARAÇLARI — programın çalışması için GEREKMEZ;  denetim ( kontrol.py )
-#  ve CI içindir.  Sabitlenmiş sürümler ( 11 Eki 2026 ).  Kurulum:
+#  ve CI içindir.  Sabitlenmiş sürümler ( 28 Kas 2026 ).  Kurulum:
 #      .venv/bin/python -m pip install -r requirements-gelistirme.txt
 #    ruff          lint ve biçim ( ayarlar pyproject.toml )
 #    pytest        çizim testleri ( testler/ )
@@ -7,7 +7,8 @@
 
 execnet==2.1.2
 iniconfig==2.3.1
-pluggy==1.6.0
-pytest==9.1.1
+pluggy==1.7.0
+Pygments==2.21.0
+pytest==9.2.0
 pytest-xdist==3.8.0
-ruff==0.17.0
+ruff==0.17.6
