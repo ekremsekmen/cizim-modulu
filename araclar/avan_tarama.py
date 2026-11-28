@@ -123,6 +123,9 @@ DAR_ODALI = tuple((dg, 850, 0) for dg in (-400, -500))
 #  kuyu dibi −4,70;  ( kapı , son kat )
 VAKA_KOTLARI = "; ".join(["-2,60"] + [katlar.kot_metni(700 + 3000 * i) for i in range(9)])
 VAKALAR = tuple((kapi, son) for kapi in (800, 900) for son in (4050, 4300))
+#  Güvencelerin ( G2 – G4 ) ölçüldüğü kimliklerin öneki:  dar eksen, kullanıcının vakası, gece taraması
+#  ( araclar/gece — 28 Kas;  her gece başka kuyular )
+GUVENCELI = ("dar", "vaka", "gece")
 #  Bozulunca taramayı başarısız sayan güvenceler ( öbürleri rapor )
 DEGISMEZ_GUVENCELER = ("G3", "G4")
 #  Güvencelerin adımı ( G2 ) ve büyütmesi ( G3 )
@@ -179,7 +182,7 @@ def _paket_mimarisi(t, **degisen):
     return m
 
 
-def _katli(t, dg, dd, kat):
+def katli(t, dg, dd, kat):
     """Paketin kuyusundan dg / dd farklı kuyu, verilen kat düzeniyle."""
     n, h, hiz, dip, ust = kat
     a = t["asansor"]
@@ -209,7 +212,7 @@ def senaryolar():
         for dg in SEYREK_GENISLIK if seyrek else GENISLIK:
             for dd in SEYREK_DERINLIK if seyrek else DERINLIK:
                 for i, kat in enumerate(SEYREK_KATLAR if seyrek else KATLAR):
-                    liste.append((f"kuyu|{ad}|g{dg:+d}|d{dd:+d}|k{i}", anahtar, _katli(t, dg, dd, kat)))
+                    liste.append((f"kuyu|{ad}|g{dg:+d}|d{dd:+d}|k{i}", anahtar, katli(t, dg, dd, kat)))
         for tip, gen in SEYREK_KAPILAR if seyrek else KAPILAR:
             m = _paket_mimarisi(t, kat_kapisi_tipi=tip, kapi_genisligi=gen)
             liste.append((f"kapi|{ad}|{tip}|{gen}", anahtar, m))
@@ -360,7 +363,7 @@ def _kur():
 
 def dene(senaryo):
     """Bir senaryo → { kimlik , hukum , ihlal , guvence , sure } ( işçi süreçte koşar ).  guvence
-    yalnız dar eksende ( kimliği "dar|" / "vaka|" ile başlar ) ölçülür."""
+    yalnız kimliği GUVENCELI önekiyle başlayanda ( dar eksen, vaka, gece taraması ) ölçülür."""
     kimlik, anahtar, m = senaryo
     guvence = []
     t0 = time.monotonic()
@@ -384,7 +387,7 @@ def dene(senaryo):
             hukum["beyan"] = [[b["anahtar"], b["yeni"]] for b in r["beyan"]]
         if durum == "sigmaz" and not r.get("nedenler"):
             ihlal.append("sığmaz ama sebep yok")
-        if kimlik.split("|", 1)[0] in ("dar", "vaka"):
+        if kimlik.split("|", 1)[0] in GUVENCELI:
             guvence = guvenceler(m, r)
             ihlal += [f"{g}:  {metin}" for g, metin in guvence if g in DEGISMEZ_GUVENCELER]
     except Exception:  # noqa: BLE001 — çökme de bulgudur

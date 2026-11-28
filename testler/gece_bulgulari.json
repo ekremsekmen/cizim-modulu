@@ -1,0 +1,95 @@
+[
+ {
+  "kimlik": "duvar-1000-sag-620",
+  "tur": "cizim",
+  "veri": {
+   "asansorler": [
+    {
+     "beyan_yuku": 1000,
+     "kabin_genisligi": 1100,
+     "kabin_derinligi": 2100,
+     "kapi_genisligi": 900,
+     "kuyu_genisligi": 2050,
+     "kuyu_derinligi": 2550,
+     "agirlik_yeri": "Sağ",
+     "kat_kapisi_tipi": "Teleskopik Sol",
+     "kuyu_duvar_kalinligi": 620
+    }
+   ],
+   "proje_geneli": {
+    "mk_yok": true
+   },
+   "sabitler": {},
+   "asansor": 0
+  },
+  "tanim": "1000 kg MRL, ağırlık sağda, kuyu duvarı 620 mm — 28 Kas:  'KARŞI AĞIRLIK  ø 400' kasnağın kenarındaydı ( D4 )",
+  "degisen": [
+   [
+    "kuyu_duvar_kalinligi",
+    620
+   ]
+  ]
+ },
+ {
+  "kimlik": "duvar-630-sag-750",
+  "tur": "cizim",
+  "veri": {
+   "asansorler": [
+    {
+     "beyan_yuku": 630,
+     "kabin_genisligi": 1100,
+     "kabin_derinligi": 1400,
+     "kapi_genisligi": 800,
+     "kuyu_genisligi": 2050,
+     "kuyu_derinligi": 1850,
+     "agirlik_yeri": "Sağ",
+     "kat_kapisi_tipi": "Teleskopik Sol",
+     "kuyu_duvar_kalinligi": 750
+    }
+   ],
+   "proje_geneli": {
+    "mk_yok": true
+   },
+   "sabitler": {},
+   "asansor": 0
+  },
+  "tanim": "630 kg MRL, ağırlık sağda, kuyu duvarı 750 mm — 28 Kas:  'KARŞI AĞIRLIK  ø 400' kasnağın kenarındaydı ( D4 )",
+  "degisen": [
+   [
+    "kuyu_duvar_kalinligi",
+    750
+   ]
+  ]
+ },
+ {
+  "kimlik": "duvar-800-sol-1000",
+  "tur": "cizim",
+  "veri": {
+   "asansorler": [
+    {
+     "beyan_yuku": 800,
+     "kabin_genisligi": 1350,
+     "kabin_derinligi": 1400,
+     "kapi_genisligi": 900,
+     "kuyu_genisligi": 2300,
+     "kuyu_derinligi": 1850,
+     "agirlik_yeri": "Sol",
+     "kat_kapisi_tipi": "Teleskopik Sağ",
+     "kuyu_duvar_kalinligi": 1000
+    }
+   ],
+   "proje_geneli": {
+    "mk_yok": true
+   },
+   "sabitler": {},
+   "asansor": 0
+  },
+  "tanim": "800 kg MRL, ağırlık solda, kuyu duvarı 1000 mm — 28 Kas:  'KARŞI AĞIRLIK  ø 400' kasnağın kenarındaydı ( D4 )",
+  "degisen": [
+   [
+    "kuyu_duvar_kalinligi",
+    1000
+   ]
+  ]
+ }
+]
