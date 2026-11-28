@@ -2789,6 +2789,23 @@ def _dar_agirlik_yazilari(e, k):
         x["yukseklik"] *= oran
 
 
+def _duvarin_otesi(e, k):
+    """etiketleri_ayir'ın en uzak kaymaları ( _etiket_yeri'nin en_uzak'ı ):  900 mm'nin ötesinde en
+    kalın duvar ( kutusunun dar yanı;  en çok 1.500 mm ) kadar halka — ilk istenince kurulur.  Tek
+    kuyuda komşunun yerini kapatan çit ( KOMSU_CIT ) duvar değil:  onu da sayınca etiket 1,5 m ötede
+    ön duvarın dışına atılıyor, grubun yatay yerleştiricisine kalmıyordu ( #178 CI )."""
+    duvarlar = (sinir([x]) for x in e if duvar_gibi(x) and x.get("ad") != KOMSU_CIT)
+    kalin = min(max((min(d[2] - d[0], d[3] - d[1]) for d in duvarlar), default=0.0), 1500.0 * k)
+    halka = []
+
+    def en_uzak():
+        if not halka and kalin > 0:
+            halka.extend(_kayma_adimlari(int(900 * k + kalin), max(int(40 * k), 1), int(900 * k)))
+        return halka
+
+    return en_uzak
+
+
 def etiketleri_ayir(e, olcek=20):
     """SON ADIM ( bütün çizimler — cizimler.CIZIMLER ):  başka bir yazıya ( etiket
     ya da ölçü yazısı ) ya da bir PARÇANIN KENARINA ( parca_kenarlari ) binen ya
@@ -2827,26 +2844,7 @@ def etiketleri_ayir(e, olcek=20):
         _kayma_adimlari(int(300 * k), max(int(20 * k), 1)),
         _kayma_adimlari(int(900 * k), max(int(40 * k), 1), int(300 * k)),
     )
-    #  Duvarın ötesi:  en kalın duvar ( kutusunun dar yanı ) kadar uzak halka — gerekince kurulur.
-    #  Tek kuyuda komşunun yerini kapatan çit ( KOMSU_CIT ) duvar değil:  onu da sayınca etiket
-    #  1,5 m ötede ön duvarın dışına atılıyor, grubun yatay yerleştiricisine kalmıyordu ( #178 CI )
-    kalin = min(
-        max(
-            (
-                min(d[2] - d[0], d[3] - d[1])
-                for d in (sinir([x]) for x in e if duvar_gibi(x) and x.get("ad") != KOMSU_CIT)
-            ),
-            default=0.0,
-        ),
-        1500.0 * k,
-    )
-    halka = []
-
-    def en_uzak():
-        if not halka and kalin > 0:
-            halka.extend(_kayma_adimlari(int(900 * k + kalin), max(int(40 * k), 1), int(900 * k)))
-        return halka
-
+    en_uzak = _duvarin_otesi(e, k)
     oklar, oklu = [], set()
     kuyu = kuyunun_ici(e)
     olculer = OlcuIzgarasi(e)
