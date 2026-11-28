@@ -201,7 +201,8 @@ def _cit(g, komsu, komsu_g):
     x0 = k["genislik"] + k["duvar_sag"] if komsu == "Sağ" else -k["duvar_sol"] - en
     y0 = -k["duvar_on"] - _CIT_PAYI
     boy = k["duvar_on"] + k["derinlik"] + k["duvar_arka"] + 2 * _CIT_PAYI
-    return [eleman.dikdortgen("TARAMA", x0, y0, en, boy, tip="tarama")]
+    #  Adı:  geometri.etiketleri_ayir duvarın ötesine bakarken bunu duvar kalınlığı saymaz
+    return [eleman.ad(eleman.dikdortgen("TARAMA", x0, y0, en, boy, tip="tarama"), geometri.KOMSU_CIT)]
 
 
 def _duvar_mi(el):

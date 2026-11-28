@@ -116,6 +116,9 @@ SABIT_ETIKETLER = frozenset(("ayirma_kirisi_adi", "yuk"))
 #  planında "ø 400" duvarın dışındaydı.  araclar/karne de bunları sayar
 #  ( etiket_kuyu_disinda ).
 KUYU_ICI_ETIKETLERI = frozenset(("agirlik_yazi", "agirlik_kasnak_yazi", "kabin_kasnak_yazi"))
+#  Tek kuyuda komşu asansörün yerini kapatan taramanın adı ( grup._cit ):  yazılar oraya kaçmaz;
+#  etiketleri_ayir duvarın ötesine bakarken onu duvar kalınlığı saymaz
+KOMSU_CIT = "komsu_cit"
 #  Parçasına sığmayınca küçük boyda yazılan karşı ağırlık etiketleri ( _dar_agirlik_yazilari )
 DAR_AGIRLIK_ETIKETLERI = frozenset(("agirlik_yazi", "agirlik_kasnak_yazi"))
 #  Uzağa oklu taşınacaksa önce kuyunun İÇİNDE oklu yer arayan etiketler ( etiketleri_ayir —
@@ -2824,8 +2827,19 @@ def etiketleri_ayir(e, olcek=20):
         _kayma_adimlari(int(300 * k), max(int(20 * k), 1)),
         _kayma_adimlari(int(900 * k), max(int(40 * k), 1), int(300 * k)),
     )
-    #  Duvarın ötesi:  en kalın duvar ( kutusunun dar yanı ) kadar uzak halka — gerekince kurulur
-    kalin = min(max((min(d[2] - d[0], d[3] - d[1]) for d in duvarlar), default=0.0), 1500.0 * k)
+    #  Duvarın ötesi:  en kalın duvar ( kutusunun dar yanı ) kadar uzak halka — gerekince kurulur.
+    #  Tek kuyuda komşunun yerini kapatan çit ( KOMSU_CIT ) duvar değil:  onu da sayınca etiket
+    #  1,5 m ötede ön duvarın dışına atılıyor, grubun yatay yerleştiricisine kalmıyordu ( #178 CI )
+    kalin = min(
+        max(
+            (
+                min(d[2] - d[0], d[3] - d[1])
+                for d in (sinir([x]) for x in e if duvar_gibi(x) and x.get("ad") != KOMSU_CIT)
+            ),
+            default=0.0,
+        ),
+        1500.0 * k,
+    )
     halka = []
 
     def en_uzak():
