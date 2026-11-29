@@ -44,8 +44,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.14"
           cache: pip
@@ -61,7 +61,7 @@ jobs:
           KONTROL_IS: auto
           A: ${{ inputs.a }}
           C: ${{ inputs.c }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: gece-cizim
@@ -77,8 +77,8 @@ jobs:
       matrix:
         parca: ["1/2", "2/2"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.14"
           cache: pip
@@ -93,7 +93,7 @@ jobs:
         env:
           KONTROL_IS: auto
           B: ${{ inputs.b }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: gece-avan-${{ strategy.job-index }}
