@@ -21,9 +21,16 @@ import main
 def _al(yol, sorgu="", yontem="GET"):
     """Uygulamaya doğrudan ASGI isteği:  ( durum, başlıklar, gövde )."""
     giden = []
+    istek = [{"type": "http.request", "body": b"", "more_body": False}]
 
     async def al():
-        return {"type": "http.request", "body": b"", "more_body": False}
+        #  Gerçek sunucu gibi:  istek bir kez, sonra istemci bağlıyken BEKLER.  starlette 1.10'un
+        #  dosya yanıtı gönderirken "http.disconnect"i dinliyor ( receive döngüsü );  her
+        #  çağrıda yeni istek dönen eski düzenek o döngüyü hiç bırakmıyordu — #179'da test
+        #  sonsuza dek asılıydı ( 29 Kas ).  Bekleyen al, yanıt bitince iptal edilir.
+        if istek:
+            return istek.pop()
+        await asyncio.Event().wait()
 
     async def gonder(m):
         giden.append(m)
