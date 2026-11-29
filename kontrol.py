@@ -95,9 +95,24 @@ def cizim(tam):
     return _kos(
         f"çizim testleri{'' if tam else ' ( yavaşlar hariç )'}",
         #  TAKILMA BEKÇİSİ ( 29 Kas, #179:  bir test CI'da %96'da takıldı, iş 2 saatte iptal oldu —
-        #  hangisi olduğu görünmüyordu ):  bir test TEST_SINIRI sn'yi aşarsa durur, takıldığı yerin
-        #  yığını raporda;  en uzun testler de yazılır ( --durations )
-        [PY, "-m", "pytest", "-q", "-n", IS, "--timeout", str(TEST_SINIRI), "--durations", "25"],
+        #  hangisi olduğu görünmüyordu ):  bir test TEST_SINIRI sn'yi aşarsa bütün iş parçacıklarının
+        #  yığını yazılır, işçi kapanır ( thread yöntemi:  C içinde takılanı da yakalar — sinyal
+        #  yöntemi ilk denemede ateşlenmedi );  en uzun testler de yazılır ( --durations );  işçinin
+        #  kapanışı:  testler/conftest.py OTURUM_SONU_SINIRI
+        [
+            PY,
+            "-m",
+            "pytest",
+            "-q",
+            "-n",
+            IS,
+            "--timeout",
+            str(TEST_SINIRI),
+            "--timeout-method",
+            "thread",
+            "--durations",
+            "25",
+        ],
         ortam={"KONTROL_HIZLI": "0" if tam else "1"},
     )
 
