@@ -42,8 +42,10 @@ def _beklenmeyen_hata_kaydi(caplog):
         )
 
 
-#  İşçi süreç testler bittikten sonra bu kadar sn içinde kapanmazsa ( pytest_sessionfinish )
-OTURUM_SONU_SINIRI = 300
+#  İşçi süreç testler bittikten sonra bu kadar sn içinde kapanmazsa ( pytest_sessionfinish ).  300
+#  kısaydı:  işini erken bitiren işçi, öbürleri son uzun testleri ( ~7 dk ) koşarken meşru bekler —
+#  bekçi onları vurdu ( #179 üçüncü koşu, 6 sahte "çöktü" )
+OTURUM_SONU_SINIRI = 1800
 
 
 @pytest.hookimpl(trylast=True)
