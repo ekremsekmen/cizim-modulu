@@ -202,5 +202,46 @@ class Okuma(unittest.TestCase):
         self.assertTrue(k.exception.hatalar[0].startswith("Ofis standardı · "), k.exception.hatalar)
 
 
+class ArkaVarsayilanlari(unittest.TestCase):
+    """AĞIRLIK ARKADAYKEN girilmemiş iki seçim arkanınkidir ( uygulama_istegi.ARKA_VARSAYILANLARI —
+    29 Kas piyasa denetimi ):  askı kasnakları kabin üstünde, MRL'de makine yükü bina yapısına.
+    Önce yandaki ağırlığın varsayılanları ( "Kabin altı", "Kılavuz raylara" ) kalıyor, çizim
+    reddediyordu.  Girilen seçime dokunulmaz;  yandaki ağırlıkta hiçbir şey değişmez."""
+
+    def _girdi(self, yer, mrl=True, **ek):
+        v = test_yerlesim_saglamligi.standart_istek(800, mrl, yer, **ek)
+        v["asansorler"][0].pop("aski_duzeni", None)
+        v["asansorler"][0].update(ek)
+        return uygulama_istegi.asansor_girdileri(copy.deepcopy(v))[0][0]
+
+    def test_girilmemisse_arkanin_secimi(self):
+        g = self._girdi("Arka")
+        self.assertEqual((g["aski_duzeni"], g["makine_raya_biniyor"]), ("Kabin üstü", "Bina yapısına"))
+
+    def test_makine_dairesinde_yuk_yolu_yok(self):
+        g = self._girdi("Arka", mrl=False)
+        self.assertEqual(g["aski_duzeni"], "Kabin üstü")
+        self.assertIsNone(g.get("makine_raya_biniyor"))
+
+    def test_girilen_secime_dokunulmaz(self):
+        g = self._girdi("Arka", aski_duzeni="Kabin altı", makine_raya_biniyor="Kılavuz raylara")
+        self.assertEqual((g["aski_duzeni"], g["makine_raya_biniyor"]), ("Kabin altı", "Kılavuz raylara"))
+
+    def test_yandaki_agirlikta_degismez(self):
+        for yer in ("Sağ", "Sol"):
+            g = self._girdi(yer)
+            self.assertIsNone(g.get("aski_duzeni"), yer)
+            self.assertIsNone(g.get("makine_raya_biniyor"), yer)
+
+    def test_arka_agirlikli_mrl_secim_girmeden_cizilir(self):
+        """Çizim taramasının "800 Arka MRL Kabin üstü" düzeni — yük yolu girilmeden."""
+        v = test_yerlesim_saglamligi.standart_istek(800, True, "Arka", son_kat_yuksekligi=5000)
+        a = v["asansorler"][0]
+        a.pop("aski_duzeni", None)
+        a["kuyu_derinligi"] = test_yerlesim_saglamligi.KABIN[800][1] + 700
+        y = json.loads(cizim_uclari.api_cizimler(v).body)
+        self.assertTrue(y.get("aktif"), y.get("hata"))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -91,5 +91,85 @@
     1000
    ]
   ]
+ },
+ {
+  "kimlik": "piyasa-md-800-apt-6-v1-arka-teleskopik",
+  "tur": "cizim",
+  "veri": {
+   "asansorler": [
+    {
+     "beyan_yuku": "800",
+     "kabin_genisligi": "1350",
+     "kabin_derinligi": "1400",
+     "kapi_genisligi": "900",
+     "kuyu_genisligi": "1950",
+     "kuyu_derinligi": "2150",
+     "agirlik_yeri": "Arka",
+     "kat_kapisi_tipi": "Teleskopik Sol",
+     "beyan_hizi": "1",
+     "halat_capi": "8",
+     "aski_orani": "1",
+     "makine_tipi": "Dişli",
+     "kabin_konsol_arasi": "1800",
+     "agirlik_konsol_arasi": "1800",
+     "tahrik_kasnak_capi": "500",
+     "motor_gucu": "11",
+     "kabin_ray_profili": "70 x 65 x 9",
+     "agirlik_ray_profili": "50 x 50 x 5",
+     "yan_yatak": "160",
+     "halat_adedi": "8",
+     "kanal_isleme": "Sertleştirilmiş",
+     "durak_kotlari": "±0,00; +3,00; +6,00; +9,00; +12,00; +15,00",
+     "kuyu_dibi_kotu": "-1,40",
+     "kuyu_tavani_kotu": "+18,90",
+     "md_zemini_kotu": "+17,85",
+     "aski_duzeni": "Kabin üstü"
+    }
+   ],
+   "proje_geneli": {
+    "mk_yok": "false",
+    "mk_uzunluk": "3800",
+    "mk_genislik": "2600"
+   },
+   "sabitler": {},
+   "asansor": 0
+  },
+  "tanim": "800 kg MD, ağırlık arkada, 6 durak — 29 Kas piyasa denetimi:  makine dairesinde 'bakım alanı 600' ölçüsü makine şasesinin içindeydi ( D4 )",
+  "degisen": []
+ },
+ {
+  "kimlik": "piyasa-konut-630-apt-6-v1.6-arka-teleskopik",
+  "tur": "cizim",
+  "veri": {
+   "asansorler": [
+    {
+     "beyan_yuku": "630",
+     "kabin_genisligi": "1100",
+     "kabin_derinligi": "1400",
+     "kapi_genisligi": "800",
+     "kuyu_genisligi": "1700",
+     "kuyu_derinligi": "2150",
+     "agirlik_yeri": "Arka",
+     "kat_kapisi_tipi": "Teleskopik Sol",
+     "beyan_hizi": "1.6",
+     "kasnak_belgesi": "Var",
+     "kabin_konsol_arasi": "1800",
+     "agirlik_konsol_arasi": "1800",
+     "motor_gucu": "5.5",
+     "kabin_ray_profili": "70 x 65 x 9",
+     "agirlik_ray_profili": "50 x 50 x 5",
+     "durak_kotlari": "±0,00; +3,00; +6,00; +9,00; +12,00; +15,00",
+     "kuyu_dibi_kotu": "-1,60",
+     "kuyu_tavani_kotu": "+19,60"
+    }
+   ],
+   "proje_geneli": {
+    "mk_yok": "true"
+   },
+   "sabitler": {},
+   "asansor": 0
+  },
+  "tanim": "630 kg MRL, ağırlık arkada, askı yeri ve makine yükü yolu GİRİLMEMİŞ — 29 Kas:  yandaki ağırlığın varsayılanlarıyla reddediliyordu ( arkanın seçimi kendiliğinden )",
+  "degisen": []
  }
 ]

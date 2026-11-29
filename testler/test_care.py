@@ -82,7 +82,9 @@ VAKALAR = (
     ("mrl", "kapi_genisligi", "1300"),
     ("mrl", "durak_adedi", "30"),
     ("md", "son_kat_yuksekligi", "3200"),
-    ("ornek", "agirlik_yeri", "Arka"),
+    #  Ağırlık arkada, askı bilerek kabin altında ( girilmemişse arkanın seçimi gelir —
+    #  uygulama_istegi.ARKA_VARSAYILANLARI, 29 Kas ):  çaresi seçim
+    ("ornek_altta", "agirlik_yeri", "Arka"),
     #  Makine dairesizde 1:1 çizilmez — çaresi askı oranı ( 1 Kas )
     ("mrl", "aski_orani", "1"),
 )
@@ -91,6 +93,8 @@ VAKALAR = (
 def _taban(ad):
     if ad == "ornek":
         return {"asansorler": [dict(ORNEK)], "proje_geneli": {}, "sabitler": {}}
+    if ad == "ornek_altta":
+        return {"asansorler": [dict(ORNEK, aski_duzeni="Kabin altı")], "proje_geneli": {}, "sabitler": {}}
     if ad == "ornek_alcak":
         #  Son kat 4.100:  iki korkuluk 0,70 m'yken kuyu üstü yeter ( en az 4.017 ), 1,10 m'ye 4.130 gerekir
         return {"asansorler": [dict(ORNEK, son_kat_yuksekligi="4100")], "proje_geneli": {}, "sabitler": {}}
@@ -184,8 +188,9 @@ class Care(unittest.TestCase):
 
     def test_secim_duzeltmesi(self):
         """Arkadaki ağırlıkla kabin altı askı çizilemez:  seçim düzeltmesi
-        askı düzenini kabin üstüne alır ( türevin göremediği seçim )."""
-        _veri, r = self.coz("ornek", "agirlik_yeri", "Arka")
+        askı düzenini kabin üstüne alır ( türevin göremediği seçim ).  Askı bilerek
+        girilmiş:  girilmemişse arkanın seçimi kendiliğinden gelir ( test_girdi_kapisi )."""
+        _veri, r = self.coz("ornek_altta", "agirlik_yeri", "Arka")
         o = _oneriler(r, "Arkadaki karşı ağırlıkla")
         self.assertEqual(o["aski_duzeni"][:2], ("Kabin üstü", "seçim"))
 
@@ -421,8 +426,11 @@ class BinaTaramasi(unittest.TestCase):
 
     def test_arka_mrl_kirisinin_caresi_secim(self):
         """Arkadaki ağırlıkla makine dairesizde makine duvardan duvara kirişe oturur:  ileti
-        "yük bina yapısına" diyordu, öneri yoktu ( 27 Kas çare taraması:  6 çaresiz ) — seçim."""
-        v = test_yerlesim_saglamligi.standart_istek(800, True, "Arka", aski_duzeni="Kabin üstü")
+        "yük bina yapısına" diyordu, öneri yoktu ( 27 Kas çare taraması:  6 çaresiz ) — seçim.
+        Yük yolu bilerek raylara:  girilmemişse arkanın seçimi kendiliğinden gelir."""
+        v = test_yerlesim_saglamligi.standart_istek(
+            800, True, "Arka", aski_duzeni="Kabin üstü", makine_raya_biniyor="Kılavuz raylara"
+        )
         v["asansorler"][0]["kuyu_derinligi"] = test_yerlesim_saglamligi.KABIN[800][1] + 700
         v["asansorler"][0]["son_kat_yuksekligi"] = 5000
         r = care_uclari.coz(v, 0, None, care_uclari.Butce(sure=float("inf")))
