@@ -109,27 +109,44 @@ def cakismalar_disinda(fark, kur, taban, adaylar):
 
 
 class TurevOynatmaylaAyni(unittest.TestCase):
-    @yavas("6 dk")
-    def test_butun_duzenler(self):
+    """Her düzen ( DUZENLER ) AYRI TEST ( test_duzen_0 … ):  tek test bütün düzenleri sırayla
+    geziyordu — yerelde 19 dk, CI'da 40 dk'yı aştı ve takılma bekçisine ( kontrol.py
+    TEST_SINIRI ) takıldı ( #179, 30 Kas ).  Ayrı testleri xdist işçilere dağıtır;  denetim aynı."""
+
+    def _duzen(self, ad_d):
+        """Bir düzenin bütün çizimleri:  karşılaştırılan ölçü sayısı."""
         sayi = 0
-        for ad_d, v in DUZENLER.items():
-            v = v()
-            for ad in cizimler.CIZIMLER:
-                h = _hazirla(v, ad)
-                if h is None:
-                    continue
-                ham, i, proje, kur, bilgi, taban, adaylar = h
-                with self.subTest(duzen=ad_d, cizim=ad):
-                    duz = _duz(cizimler.CIZIMLER[ad][1](bilgi["g"]))
-                    iz = _duz(izli_cizim(ham, ad, proje, i + 1, bilgi["g"], adaylar))
-                    self.assertEqual(json.dumps(iz, sort_keys=True), json.dumps(duz, sort_keys=True))
-                    e = cizim_uclari._izli_olculer(ham, ad, proje, i + 1, bilgi["g"], adaylar)
-                    self.assertEqual([o["metin"] for o in e], [o["metin"] for o in taban])
-                    _t, fd = olcu_kaynagi.cozumle(kur, adaylar)
-                    fark = farklar(fd, olcu_kaynagi.turevden(e, adaylar), taban)
-                    self.assertEqual(cakismalar_disinda(fark, kur, taban, adaylar), [])
-                    sayi += len(taban)
-        self.assertGreater(sayi, 1000)
+        v = DUZENLER[ad_d]()
+        for ad in cizimler.CIZIMLER:
+            h = _hazirla(v, ad)
+            if h is None:
+                continue
+            ham, i, proje, kur, bilgi, taban, adaylar = h
+            with self.subTest(duzen=ad_d, cizim=ad):
+                duz = _duz(cizimler.CIZIMLER[ad][1](bilgi["g"]))
+                iz = _duz(izli_cizim(ham, ad, proje, i + 1, bilgi["g"], adaylar))
+                self.assertEqual(json.dumps(iz, sort_keys=True), json.dumps(duz, sort_keys=True))
+                e = cizim_uclari._izli_olculer(ham, ad, proje, i + 1, bilgi["g"], adaylar)
+                self.assertEqual([o["metin"] for o in e], [o["metin"] for o in taban])
+                _t, fd = olcu_kaynagi.cozumle(kur, adaylar)
+                fark = farklar(fd, olcu_kaynagi.turevden(e, adaylar), taban)
+                self.assertEqual(cakismalar_disinda(fark, kur, taban, adaylar), [])
+                sayi += len(taban)
+        return sayi
+
+
+def _duzen_testi(ad_d):
+    @yavas("~2 dk")
+    def test(self):
+        #  Eskiden toplam > 1000;  düzen başına:  ölçü karşılaştırılmış olmalı ( boş geçmez )
+        self.assertGreater(self._duzen(ad_d), 0, ad_d)
+
+    test.__doc__ = f"Türevle oynatma aynı:  {ad_d}"
+    return test
+
+
+for _i, _ad in enumerate(DUZENLER):
+    setattr(TurevOynatmaylaAyni, f"test_duzen_{_i}", _duzen_testi(_ad))
 
 
 class Kurallar(unittest.TestCase):

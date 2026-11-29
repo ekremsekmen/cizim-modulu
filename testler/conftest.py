@@ -9,6 +9,7 @@ yutulan hatalar ancak istisnaları izleyen ayrı bir araçla bulunmuştu.
 ERROR bekleyen test onu assertLogs ile yakalar ( yakalanan kayıt buraya
 düşmez )."""
 
+import faulthandler
 import logging
 import os
 import tempfile
@@ -39,3 +40,20 @@ def _beklenmeyen_hata_kaydi(caplog):
             + "\n".join(f"  {r.name}:  {r.getMessage()}" for r in hatalar),
             pytrace=False,
         )
+
+
+#  İşçi süreç testler bittikten sonra bu kadar sn içinde kapanmazsa ( pytest_sessionfinish ).  300
+#  kısaydı:  işini erken bitiren işçi, öbürleri son uzun testleri ( ~7 dk ) koşarken meşru bekler —
+#  bekçi onları vurdu ( #179 üçüncü koşu, 6 sahte "çöktü" )
+OTURUM_SONU_SINIRI = 1800
+
+
+@pytest.hookimpl(trylast=True)
+def pytest_sessionfinish(session):
+    """TAKILMA BEKÇİSİ — OTURUM SONU ( 29 Kas, #179 ):  CI'da tam iş testler %98'i geçtikten sonra
+    40 dakika bekleyip iptal oldu, test sınırı ( kontrol.py TEST_SINIRI ) ateşlenmedi — takılma bir
+    testin içinde değil, işçinin kapanışında olabilir ( kapanmayan iş parçacığı ).  İşçi
+    OTURUM_SONU_SINIRI sn içinde kapanmazsa bütün iş parçacıklarının yığını yazılır ve süreç
+    kapanır ( faulthandler:  GIL tutulsa da yazar ) — iş saatlerce asılı kalmaz, yeri görünür."""
+    if os.environ.get("PYTEST_XDIST_WORKER"):
+        faulthandler.dump_traceback_later(OTURUM_SONU_SINIRI, exit=True)

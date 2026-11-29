@@ -44,13 +44,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.14"
           cache: pip
           cache-dependency-path: requirements-*.txt
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "24"
           cache: npm
@@ -70,13 +70,13 @@ jobs:
     #  RK'yla ilgisiz TEST 1 · 2 bile 2 kat;  yerelde main ile dal aynı hızda ( TEST 10 18 / 19 sn ) — 120
     timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.14"
           cache: pip
           cache-dependency-path: requirements-*.txt
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "24"
           cache: npm
@@ -92,13 +92,13 @@ jobs:
     #  Tam'ın içindeyken 11–13 dk sürüyordu
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.14"
           cache: pip
           cache-dependency-path: requirements-*.txt
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "24"
           cache: npm
@@ -116,8 +116,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.14"
           cache: pip
@@ -137,8 +137,8 @@ jobs:
     #  ölçüm:  455 senaryo CI'da 20 dk ( 4 işçi, 79 dk işlemci );  14 Kas 18 hazır asansörle 563 senaryo ( yenileri seyrek — 819 tam eksen 80 dk sürdü )
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.14"
           cache: pip
@@ -149,7 +149,7 @@ jobs:
           KONTROL_IS: auto
           KONTROL_PARCA: ${{ matrix.parca }}
       #  Hükümler değiştiyse ( ya da kayıt henüz yoksa ) yeni kayıt buradan alınır
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           #  Parça başına ayrı ad ( "/" ad içinde olamaz )
@@ -167,8 +167,8 @@ jobs:
     #  avan_dar yerelde 2 işçiyle ~22 dk ( 27 Kas ölçümü, 94 senaryo );  care_tarama ~4 dk
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.14"
           cache: pip
@@ -177,7 +177,7 @@ jobs:
       - run: python kontrol.py ${{ matrix.is }}
         env:
           KONTROL_IS: auto
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: dogruluk-${{ matrix.is }}

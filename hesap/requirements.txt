@@ -11,7 +11,7 @@ ezdxf>=1.1
 pdfminer.six>=20221105
 #  Paftanın PDF'i ( hesap sayfaları vektörel gömülür — ciktilar/pafta_pdf );
 #  kurulu değilse paket PDF'siz iner.
-pypdf>=4.0
+pypdf>=7.2  # 7.2 öncesinde bilinen açıklar ( OSV, 28 Kas 2026 )
 
 #  ── DOĞRULAMA PAKETİ İÇİN ( isteğe bağlı ) ───────────────────────────────
 #  Aşağıdakiler programın çalışması için GEREKMEZ; yalnız

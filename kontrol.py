@@ -52,6 +52,10 @@ SUNUCU_PORTU = 8790
 SUNUCUSUZ = {"AVAN_TEST_URL": "http://127.0.0.1:1"}
 
 
+#  Bir çizim testinin en uzun süresi ( sn;  pytest-timeout ).  test_olcu_turevi'nin tek testi
+#  ( yerelde ~19 dk, eski ve yeni kitaplıkla aynı ) CI'da 900'ü de 2400'ü de aştı ( #179 ) — düzen
+#  başına testlere bölündü ( 30 Kas );  sınır takılmaya karşı, işin sınırının ( 120 dk ) çok altında
+TEST_SINIRI = 2400
 #  Çizim testlerinin işçi sayısı ( pytest-xdist )
 IS = os.environ.get("KONTROL_IS", "4")
 
@@ -92,7 +96,25 @@ def cizim(tam):
     """Hızlıda bir dakikayı aşan testler ( testler/yavas.py ile işaretli ) atlanır."""
     return _kos(
         f"çizim testleri{'' if tam else ' ( yavaşlar hariç )'}",
-        [PY, "-m", "pytest", "-q", "-n", IS],
+        #  TAKILMA BEKÇİSİ ( 29 Kas, #179:  bir test CI'da %96'da takıldı, iş 2 saatte iptal oldu —
+        #  hangisi olduğu görünmüyordu ):  bir test TEST_SINIRI sn'yi aşarsa bütün iş parçacıklarının
+        #  yığını yazılır, işçi kapanır ( thread yöntemi:  C içinde takılanı da yakalar — sinyal
+        #  yöntemi ilk denemede ateşlenmedi );  en uzun testler de yazılır ( --durations );  işçinin
+        #  kapanışı:  testler/conftest.py OTURUM_SONU_SINIRI
+        [
+            PY,
+            "-m",
+            "pytest",
+            "-q",
+            "-n",
+            IS,
+            "--timeout",
+            str(TEST_SINIRI),
+            "--timeout-method",
+            "thread",
+            "--durations",
+            "25",
+        ],
         ortam={"KONTROL_HIZLI": "0" if tam else "1"},
     )
 
