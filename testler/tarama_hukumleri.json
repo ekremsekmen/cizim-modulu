@@ -17,8 +17,8 @@
    "sebep": "Arkadaki karşı ağırlıkla 2:1 askı kabin üstünde çizilir ( kasnaklar çapraz — ofisin 12495-18 ve 1275 projeleri de kabin üstü ):  askı kasnaklarının yeri için 'Kabin üstü' seçin ya da ağırlığı yana alın."
   },
   "1000 Arka MRL {'aski_duzeni': 'Kabin üstü'}": {
-   "durum": "ret",
-   "sebep": "Karşı ağırlık arkadayken makine dairesizde makine duvardan duvara iki kirişe oturur ( kuyu derinliğince ) — yük bina yapısına gider:  'Makine yükünün yolu' için 'Bina yapısına' seçin."
+   "durum": "çizildi",
+   "sebep": ""
   },
   "1000 Arka MRL {'aski_orani': 1}": {
    "durum": "ret",
@@ -105,8 +105,8 @@
    "sebep": "Arkadaki karşı ağırlıkla 2:1 askı kabin üstünde çizilir ( kasnaklar çapraz — ofisin 12495-18 ve 1275 projeleri de kabin üstü ):  askı kasnaklarının yeri için 'Kabin üstü' seçin ya da ağırlığı yana alın."
   },
   "1275 Arka MRL {'aski_duzeni': 'Kabin üstü'}": {
-   "durum": "ret",
-   "sebep": "Karşı ağırlık arkadayken makine dairesizde makine duvardan duvara iki kirişe oturur ( kuyu derinliğince ) — yük bina yapısına gider:  'Makine yükünün yolu' için 'Bina yapısına' seçin."
+   "durum": "çizildi",
+   "sebep": ""
   },
   "1275 Arka MRL {'aski_orani': 1}": {
    "durum": "ret",
@@ -193,8 +193,8 @@
    "sebep": "Arkadaki karşı ağırlıkla 2:1 askı kabin üstünde çizilir ( kasnaklar çapraz — ofisin 12495-18 ve 1275 projeleri de kabin üstü ):  askı kasnaklarının yeri için 'Kabin üstü' seçin ya da ağırlığı yana alın."
   },
   "1600 Arka MRL {'aski_duzeni': 'Kabin üstü'}": {
-   "durum": "ret",
-   "sebep": "Karşı ağırlık arkadayken makine dairesizde makine duvardan duvara iki kirişe oturur ( kuyu derinliğince ) — yük bina yapısına gider:  'Makine yükünün yolu' için 'Bina yapısına' seçin."
+   "durum": "çizildi",
+   "sebep": ""
   },
   "1600 Arka MRL {'aski_orani': 1}": {
    "durum": "ret",
@@ -281,8 +281,8 @@
    "sebep": "Arkadaki karşı ağırlıkla 2:1 askı kabin üstünde çizilir ( kasnaklar çapraz — ofisin 12495-18 ve 1275 projeleri de kabin üstü ):  askı kasnaklarının yeri için 'Kabin üstü' seçin ya da ağırlığı yana alın."
   },
   "2000 Arka MRL {'aski_duzeni': 'Kabin üstü'}": {
-   "durum": "ret",
-   "sebep": "Karşı ağırlık arkadayken makine dairesizde makine duvardan duvara iki kirişe oturur ( kuyu derinliğince ) — yük bina yapısına gider:  'Makine yükünün yolu' için 'Bina yapısına' seçin."
+   "durum": "çizildi",
+   "sebep": ""
   },
   "2000 Arka MRL {'aski_orani': 1}": {
    "durum": "ret",
@@ -369,8 +369,8 @@
    "sebep": "Arkadaki karşı ağırlıkla 2:1 askı kabin üstünde çizilir ( kasnaklar çapraz — ofisin 12495-18 ve 1275 projeleri de kabin üstü ):  askı kasnaklarının yeri için 'Kabin üstü' seçin ya da ağırlığı yana alın."
   },
   "2500 Arka MRL {'aski_duzeni': 'Kabin üstü'}": {
-   "durum": "ret",
-   "sebep": "Karşı ağırlık arkadayken makine dairesizde makine duvardan duvara iki kirişe oturur ( kuyu derinliğince ) — yük bina yapısına gider:  'Makine yükünün yolu' için 'Bina yapısına' seçin."
+   "durum": "çizildi",
+   "sebep": ""
   },
   "2500 Arka MRL {'aski_orani': 1}": {
    "durum": "ret",
@@ -721,8 +721,8 @@
    "sebep": "Arkadaki karşı ağırlıkla 2:1 askı kabin üstünde çizilir ( kasnaklar çapraz — ofisin 12495-18 ve 1275 projeleri de kabin üstü ):  askı kasnaklarının yeri için 'Kabin üstü' seçin ya da ağırlığı yana alın."
   },
   "800 Arka MRL {'aski_duzeni': 'Kabin üstü'}": {
-   "durum": "ret",
-   "sebep": "Karşı ağırlık arkadayken makine dairesizde makine duvardan duvara iki kirişe oturur ( kuyu derinliğince ) — yük bina yapısına gider:  'Makine yükünün yolu' için 'Bina yapısına' seçin."
+   "durum": "çizildi",
+   "sebep": ""
   },
   "800 Arka MRL {'aski_orani': 1}": {
    "durum": "ret",

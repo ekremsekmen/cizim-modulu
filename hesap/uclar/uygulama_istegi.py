@@ -83,6 +83,28 @@ BOS_TABLODAN = ("kabin_agirligi",)
 ESKI_ONAY = {"makine_raya_biniyor": mukavemet_tablolari.MAKINE_YUK_YOLU}
 
 
+#  ARKADAKİ AĞIRLIĞIN SEÇİMLERİ ( 29 Kas piyasa denetimi ):  programın arka yerleşimi iki seçimi
+#  zorunlu kılar — 2:1 askıda kasnaklar kabin üstünde ( kuyu_ustu:  çapraz ), makine dairesizde
+#  makine duvardan duvara kirişe ( kopru:  yük bina yapısına ).  Varsayılanlar ( "Kabin altı",
+#  "Kılavuz raylara" ) yandaki ağırlığınkiydi:  ağırlığı arkaya alan kullanıcı bunları ayrıca
+#  değiştirmezse çizim reddediyordu ( piyasanın 630 / 800 / 1000 kg arka ağırlıklı MRL'lerinin
+#  hepsi ).  Kullanıcı GİRMEDİYSE arkanın seçimi kullanılır;  bilerek girdiyse dokunulmaz
+#  ( ret ve sebebi aynen ).  Seçicinin arka adayı da aynısını yazar ( avan_secici._arka_adayi ).
+ARKA_VARSAYILANLARI = {"aski_duzeni": "Kabin üstü", "makine_raya_biniyor": "Bina yapısına"}
+
+
+def _arka_varsayilanlari(g, mrl):
+    """Ağırlık arkadaysa girilmemiş ( None ) seçimlere arkanın değeri ( ARKA_VARSAYILANLARI );
+    makine yükünün yolu yalnız makine dairesizde."""
+    if g.get("agirlik_yeri") != "Arka":
+        return
+    for anahtar, deger in ARKA_VARSAYILANLARI.items():
+        if anahtar == "makine_raya_biniyor" and not mrl:
+            continue
+        if g.get(anahtar) is None:
+            g[anahtar] = deger
+
+
 class GecersizGirdi(ValueError):
     """İstek kapıdan geçmedi:  hatalar alan alan, Türkçe ve alanın adıyla.
     Uçlar bunları olduğu gibi döndürür;  hiçbir hesap ya da çizim işi başlamaz."""
@@ -316,6 +338,9 @@ def asansor_girdileri(veri):
     if belirsiz or hatalar:
         raise GecersizGirdi(([belirsiz] if belirsiz else []) + list(dict.fromkeys(hatalar)))
     _tek_kuyu_bolmeleri(asansorler, ortak)
+    mrl = evet_mi(pg_ham["mk_yok"]) if "mk_yok" in pg_ham else uygulama_girdisi.EK_ALAN["mk_yok"][5]
+    for g in asansorler:
+        _arka_varsayilanlari(g, mrl)
     return asansorler, ortak
 
 

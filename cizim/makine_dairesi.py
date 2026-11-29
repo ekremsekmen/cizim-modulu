@@ -1282,13 +1282,24 @@ def _alan_olcusu(alan, yon, taraf, kural):
     return eleman.olcu("dusey", (0, y0), (0, y1), kot, f"{y1 - y0:g}", kural=kural, yazi=yazi)
 
 
+#  Ölçü / ad yazısının İÇİNE düşemeyeceği parçalar ( _Engeller.bos ) — araclar/tarama'nın
+#  "ölçü yazısı parçada" denetimiyle aynı katmanlar
+_YAZI_GIRMEZ = geometri.PARCA_KATMANLARI + ("KAPI", "AGIRLIK", "KASNAK")
+
+
 class _Engeller:
     """Çizimdeki parça kenarları, ölçü çizgileri ve yazı maskeleri:  yeni bir
     ölçünün ya da yazının yeri boş mu ( odanın içinde, maskesi hiçbir kenarı,
-    ölçü çizgisini, yazıyı silmez;  çizgileri hiçbir yazının üstünden geçmez )."""
+    ölçü çizgisini, yazıyı silmez, hiçbir parçanın İÇİNE düşmez;  çizgileri hiçbir
+    yazının üstünden geçmez ).  Parçanın içi ( 29 Kas piyasa denetimi ):  yalnız
+    kenarlara bakılıyordu — 800 kg MD, ağırlık arkada:  bakım alanının "600"ü
+    makine şasesinin ( kaide plakası ) tam içinde, hiçbir kenarı kesmeden kaldı."""
 
     def __init__(self, e, oda):
         self.oda = oda
+        self.parcalar = [
+            geometri.sinir([x]) for x in e if x["tip"] == "dikdortgen" and x.get("katman") in _YAZI_GIRMEZ
+        ]
         self.kenarlar = geometri.KenarIzgarasi(geometri.parca_kenarlari(e))
         self.cizgiler = [s for o in e if o["tip"] == "olcu" for s in geometri.olcu_cizgileri(o)]
         self.maskeler = [
@@ -1312,6 +1323,8 @@ class _Engeller:
         if not all(self.icinde(k) for k in kutular):
             return False
         if any(geometri.kenar_kesisir(s, m) for s in self.kenarlar.adaylar(m)):
+            return False
+        if any(ortusur(m, p) for p in self.parcalar):
             return False
         if any(geometri.kenar_kesisir(s, m) for s in self.cizgiler):
             return False

@@ -79,6 +79,11 @@ VAKALAR = {
 
 
 def _veri(md, **ek):
+    #  BILINEN düzen "ağırlık arkada, 2:1 KABİN ALTI askı":  askı yeri girilmezse artık arkanınki
+    #  ( "Kabin üstü" ) kullanılır ve çizim kurulur ( uygulama_istegi.ARKA_VARSAYILANLARI, 29 Kas ) —
+    #  bu vaka kabin altını bilerek seçen kullanıcıdır
+    if ek.get("agirlik_yeri") == "Arka":
+        ek.setdefault("aski_duzeni", "Kabin altı")
     return {
         "asansorler": [dict(ASANSOR_MD if md else ASANSOR, siginma_tipi_dip="Yatarak", **ek)],
         "proje_geneli": dict(ORTAK_MD if md else ORTAK),
