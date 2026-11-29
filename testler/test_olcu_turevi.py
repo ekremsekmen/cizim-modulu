@@ -109,7 +109,7 @@ def cakismalar_disinda(fark, kur, taban, adaylar):
 
 
 class TurevOynatmaylaAyni(unittest.TestCase):
-    @yavas("6 dk")
+    @yavas("19 dk")
     def test_butun_duzenler(self):
         sayi = 0
         for ad_d, v in DUZENLER.items():

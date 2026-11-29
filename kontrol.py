@@ -52,8 +52,10 @@ SUNUCU_PORTU = 8790
 SUNUCUSUZ = {"AVAN_TEST_URL": "http://127.0.0.1:1"}
 
 
-#  Bir çizim testinin en uzun süresi ( sn;  pytest-timeout ):  en uzun test yerelde ~105 sn
-TEST_SINIRI = 900
+#  Bir çizim testinin en uzun süresi ( sn;  pytest-timeout ).  En uzun test
+#  test_olcu_turevi.test_butun_duzenler:  yerelde ( M3 ) ~19 dk, eski ve yeni kitaplıklarla aynı —
+#  900 onu kesti ( #179, 29 Kas );  sınır takılmaya karşı, işin sınırının ( 120 dk ) çok altında
+TEST_SINIRI = 2400
 #  Çizim testlerinin işçi sayısı ( pytest-xdist )
 IS = os.environ.get("KONTROL_IS", "4")
 
