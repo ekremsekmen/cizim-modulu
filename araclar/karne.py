@@ -222,7 +222,8 @@ def _kopuklar(e, olcek):
     out = []
     for o in e:
         y = o.get("yazi") if o["tip"] == "olcu" else None
-        if not y:
+        #  Kılavuzlu yazı ( geometri.parcadan_kaydir ) çizgisine kılavuzla bağlıdır:  kopuk değil
+        if not y or o.get("kilavuz"):
             continue
         dik = abs(y["y"] - o["kot"]) if o["yon"] == "yatay" else abs(y["x"] - o["kot"])
         if dik > KOPUK * y["h"]:

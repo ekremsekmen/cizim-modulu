@@ -10,9 +10,10 @@
 #  Bilinen bulgular ( testler/gece_bilinen.json ) düşürmez.  Depo herkese açık:  bulgular issue olarak
 #  açılmaz ( K2 ) — iç hata ayrıntısı herkese görünürdü.
 #
-#  ZAMANLAMA:  ilk koşu elle ( Actions → Gece taraması → Run workflow ), bulgular birlikte sınıflanır;
-#  sonra aşağıdaki schedule açılır ( K1:  her gece, 02:00 TR = 23:00 UTC ).  Açık depoda 60 gün işlem
-#  olmazsa GitHub zamanlanmış işi kapatır — her push / PR süreyi sıfırlar.
+#  ZAMANLAMA ( K1 ):  her gece 02:00 TR = 23:00 UTC.  İlk koşu elle yapıldı ( 30 Kas, tohum 20261129 —
+#  23 bulgu sınıflandı, düzeldi:  PR #182 ve bu iş ), schedule sonra açıldı.  Elle de koşar ( Actions →
+#  Gece taraması → Run workflow ).  Açık depoda 60 gün işlem olmazsa GitHub zamanlanmış işi kapatır —
+#  her push / PR süreyi sıfırlar.
 name: Gece taraması
 
 on:
@@ -31,8 +32,8 @@ on:
       c:
         description: "Katman C ( uç / bozuk değer ) düzen sayısı"
         default: "300"
-  # schedule:
-  #   - cron: "0 23 * * *"
+  schedule:
+    - cron: "0 23 * * *"
 
 concurrency:
   group: gece

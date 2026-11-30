@@ -3581,12 +3581,18 @@ def cerceveli(elemanlar, baslik, olcek=20, pay=CERCEVE_PAYI, seritler=(), olcekl
     return e
 
 
-def parcadan_kaydir(e, ek_katman=()):
+def parcadan_kaydir(e, ek_katman=(), kilavuz=False):
     """Yazısı bir parçanın üstüne düşen ölçünün yazısı, kendi ölçüsü boyunca
     ( ya da ucunun dışına ) parçaya ve öbür yazılara binmeyen en yakın yere
     taşınır — yazilari_yerlestir'in kaydir'ı gibi, ama yerleşimi bitmiş bir
     çizimde ( kuyu dibinde yük kutuları ölçü yazılarına göre konduktan sonra:
-    kutuları da engel sayar ).  ek_katman:  engel sayılan öbür katmanlar."""
+    kutuları da engel sayar ).  ek_katman:  engel sayılan öbür katmanlar.
+
+    kilavuz ( SON ÇARE — 30 Kas, ilk gece taraması:  arkadaki ağırlıkta şasenin kirişi
+    korkuluğun kenar şeridini baştan sona kaplıyor, "37,5" ve "45"in sırasında boş yer
+    yok ):  yazı yine parçadaysa ölçünün ortasının çevresinde boş bir yere alınır ve ölçü
+    çizgisine ince bir kılavuz çizgiyle bağlanır ( ISO 129-1 — dar ölçünün yazısı kılavuzla;
+    yük kutularının oku gibi ).  Kalite karnesi kılavuzlu yazıyı kopuk saymaz."""
     katman = PARCA_KATMANLARI + tuple(ek_katman)
     parca_kutulari = [sinir([x]) for x in e if x["tip"] == "dikdortgen" and x.get("katman") in katman]
 
@@ -3610,3 +3616,81 @@ def parcadan_kaydir(e, ek_katman=()):
         tasinir.append((el, [(u, y_["y"]) if i == 0 else (y_["x"], u) for u in yerler]))
     if tasinir:
         yazilari_coz(e, tasinir, ek_katman=ek_katman)
+    if kilavuz:
+        #  Yazı yine parçada ya da sırasında yalnız bir parçanın kenarına değen yer kaldıysa
+        #  ( yazilari_coz'un ikinci seçimi — yazı kenarı siler )
+        kenarlar = KenarIzgarasi(parca_kenarlari(e))
+        for el, _yerler in tasinir:
+            b = yazi_kutusu(el)
+            if any(ortusur(b, p) for p in parca_kutulari) or kenarlar.kesisir(
+                b, 2.0 * el["yazi"]["h"] / eleman.OLCU_YAZI
+            ):
+                _kilavuzla(e, el, parca_kutulari)
+
+
+#  Kılavuzlu ölçü yazısının ölçünün ortasından uzaklıkları ( 1/20'de mm;  yazı boyuyla büyür )
+KILAVUZ_HALKALARI = (160, 230, 310, 400, 500, 620, 760, 920)
+KILAVUZ_YONU = 16
+
+
+def _kilavuzla(e, el, parca_kutulari):
+    """parcadan_kaydir'ın son çaresi:  yazı ölçünün ortasının çevresinde parçaya, kenara, öbür
+    yazılara ve ölçü çizgilerine binmeyen, çizimin içindeki en yakın yere;  ölçü çizgisinin
+    ortasından yazı kutusuna kılavuz çizgi ( OLCU katmanı, "olcu_kilavuzu" ) — çizgi öbür
+    yazıların içinden geçmez.  Yer yoksa yazı yerinde kalır.  True:  kılavuzlandı."""
+    y_ = el["yazi"]
+    k = y_["h"] / eleman.OLCU_YAZI
+    i = 0 if el["yon"] == "yatay" else 1
+    orta = (el["a"][i] + el["b"][i]) / 2.0
+    m = (orta, el["kot"]) if i == 0 else (el["kot"], orta)
+    kenarlar = KenarIzgarasi(parca_kenarlari(e))
+    yazilar = [yazi_kutusu(x) for x in e if x is not el and x["tip"] in ("yazi", "olcu")]
+    yazilar = [b for b in yazilar if b]
+    cizgiler = [s for o in e if o["tip"] == "olcu" and o is not el for s in olcu_cizgileri(o, k)]
+    cizim = [
+        x for x in e if x["tip"] not in ("olcu", "yazi", "ok") and x.get("katman") not in CIZIM_DISI_KATMANLAR
+    ]
+    sinir_ = sinir(cizim) if cizim else None
+
+    def kutu(x, y):
+        eski = dict(y_)
+        y_.update(x=x, y=y)
+        b = yazi_kutusu(el)
+        y_.clear()
+        y_.update(eski)
+        return b
+
+    def ortu(a, b):
+        return a[0] < b[2] - 2 and b[0] < a[2] - 2 and a[1] < b[3] - 2 and b[1] < a[3] - 2
+
+    #  Önce ölçü çizgisine dik yönler ( yazı çizginin yanında okunur ), sonra öbürleri
+    yonler = sorted(
+        range(KILAVUZ_YONU),
+        key=lambda n: abs(
+            math.sin(2 * math.pi * n / KILAVUZ_YONU) if i == 0 else math.cos(2 * math.pi * n / KILAVUZ_YONU)
+        ),
+        reverse=True,
+    )
+    for r in KILAVUZ_HALKALARI:
+        for n in yonler:
+            t = 2 * math.pi * n / KILAVUZ_YONU
+            x, y = m[0] + r * k * math.cos(t), m[1] + r * k * math.sin(t)
+            b = kutu(x, y)
+            if sinir_ and not (
+                sinir_[0] <= b[0] and b[2] <= sinir_[2] and sinir_[1] <= b[3] and b[1] <= sinir_[3]
+            ):
+                continue
+            if any(ortu(b, p) for p in parca_kutulari + yazilar) or kenarlar.kesisir(b, 2.0 * k):
+                continue
+            if any(kenar_kesisir(s, b, 2.0 * k) for s in cizgiler):
+                continue
+            #  Kılavuz:  ölçü çizgisinin ortasından yazı kutusunun en yakın noktasına
+            uc = (min(max(m[0], b[0]), b[2]), min(max(m[1], b[1]), b[3]))
+            s = (m[0], m[1], uc[0], uc[1])
+            if any(kenar_kesisir(s, d, 2.0 * k) for d in yazilar):
+                continue
+            y_.update(x=x, y=y)
+            el["kilavuz"] = True
+            e.append(eleman.ad(eleman.cizgi("OLCU", *s), "olcu_kilavuzu"))
+            return True
+    return False
