@@ -123,19 +123,12 @@ class AvanCizimUcu(unittest.TestCase):
         self.assertFalse(avan_kipi.acik())
 
     def test_acik_urun_bolumu_isaretlenmez(self):
-        """1250 kg ( Q elle ) 1,6 m/s:  tahrik yeteneği geçmiyor ( acik_bolumler );  avanın
-        çiziminde hesap notu da turuncu işaret de yok."""
-        t = avan_secici.paketler()[(1250, True)]["asansor"]
-        n, h = 10, 2900
+        """1600 kg ( Q elle ):  tahrik yeteneği geçmiyor ( acik_bolumler );  avanın çiziminde hesap
+        notu da turuncu işaret de yok.  ( 30 Kas'a dek 1250 kg 1,6 m/s'ydi:  taslaklar boş kabini ofis
+        tablosundan alınca 1250'de tahrik geçiyor. )"""
+        t = avan_secici.paketler()[(1600, True)]["asansor"]
         k = {a: t[a] for a in avan_cizimi.KART if a in t}
-        k.update(
-            Q_elle="1250",
-            kapasite="16",
-            V="1,6",
-            durak_kotlari="; ".join(katlar.kot_metni(j * h) for j in range(n)),
-            kuyu_dibi_kotu=katlar.kot_metni(-1800),
-            kuyu_tavani_kotu=katlar.kot_metni((n - 1) * h + 4600),
-        )
+        k.update(Q_elle="1600", kapasite="21", V=t["beyan_hizi"])
         r = yanit(govde(k))
         self.assertEqual((r["durum"], r["acik_bolumler"]), ("uygun", ["tahrik_yetenegi"]), r)
         self.assertEqual(r["cizim"]["hesap_parcalari"], {})
@@ -179,18 +172,18 @@ class AvanCizimUcu(unittest.TestCase):
 
     def test_kartin_askisi_cizimde(self):
         """12 Kas:  avan kartının askı oranı ve makine tipi çizimde AYNEN durur ( hesap sayfası
-        ile pafta çelişmez ).  1275 kg makine daireli paket 2:1 dişli;  kart 1:1 dişlisiz."""
+        ile pafta çelişmez ).  1275 kg makine daireli paket 1:1 dişli ( 30 Kas;  önce 2:1 );  kart 2:1 dişlisiz."""
         t = avan_secici.paketler()[(1275, False)]
         a, pg = t["asansor"], t["proje_geneli"]
         ortak = {"mk_yok": False, "mk_uzunluk": pg["mk_uzunluk"], "mk_genislik": pg["mk_genislik"]}
         k = {"kapasite": "16", "V": a["beyan_hizi"], **{x: a[x] for x in avan_cizimi.KART if x in a}}
-        self.assertEqual((a["aski_orani"], a["makine_tipi"]), ("2", "Dişli"))
-        r = yanit(govde({**k, "i_palanga": "1", "makine_tipi": "Dişlisiz"}, ortak))
+        self.assertEqual((a["aski_orani"], a["makine_tipi"]), ("1", "Dişli"))
+        r = yanit(govde({**k, "i_palanga": "2", "makine_tipi": "Dişlisiz"}, ortak))
         self.assertEqual(r["durum"], "uygun", r)
         i = r["istek"]["asansorler"][0]
-        self.assertEqual((i["aski_orani"], i["makine_tipi"]), ("1", "Dişlisiz"))
-        tablo = [y for y in yazilar(r["cizim"]) if "1:1" in y or "Dişlisiz" in y]
-        self.assertTrue(any("1:1" in y for y in tablo) and any("Dişlisiz" in y for y in tablo), tablo)
+        self.assertEqual((i["aski_orani"], i["makine_tipi"]), ("2", "Dişlisiz"))
+        tablo = [y for y in yazilar(r["cizim"]) if "2:1" in y or "Dişlisiz" in y]
+        self.assertTrue(any("2:1" in y for y in tablo) and any("Dişlisiz" in y for y in tablo), tablo)
 
     def test_kartin_askisiyla_kurulamayan(self):
         """Kartın askısıyla asansör kurulamıyorsa çizim ÇIKMAZ ( paketin askısıyla çizip hesap
