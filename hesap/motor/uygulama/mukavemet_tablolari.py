@@ -691,10 +691,12 @@ def kablo_agirligi(tip):
 #  kaldı — form açılırken derinliğe barit çerçevenin alışılmış ölçüsü gelir;
 #  hesap yalnız girilen değeri okur.  BARİT:  standart blok 960 × 155 × 120 mm,
 #  50 kg ( Tiraslift · Egeser katalogları;  kullanıcı kararı 30 Eyl — karar 11:
-#  dolgunun sığma denetimi bu bloğun yoğunluğuyla, derinliği bloğunki ).
+#  dolgunun sığma denetimi bu bloğun yoğunluğuyla, derinliği bloğunki ).  PİK
+#  DÖKÜM ( 30 Kas ):  piyasadaki demir döküm blok 960 × 150 × 60 mm ( RATE D4 96,
+#  33 kg );  eskiden 100 · 100 — katalogsuz.
 AGIRLIK_MALZEMESI = (
     ("Barit", 155, 120),
-    ("Pik Döküm", 100, 100),
+    ("Pik Döküm", 150, 60),
 )
 
 AGIRLIK_MALZEMELERI = tuple(r[0] for r in AGIRLIK_MALZEMESI)

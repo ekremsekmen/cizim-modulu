@@ -89,7 +89,8 @@ class YanAgirlikKabineGore(unittest.TestCase):
         g, hata = _girdi(_istek("1275-md 2:1"))
         self.assertEqual(hata, [])
         self.assertEqual(kopru.sarim_acisi(g), 180.0)
-        self.assertAlmostEqual(g["agirlik"]["ray_duvar"], 100.0, places=6)
+        #  Rayı – duvar kuralın kendisi ( bloğun yarısı + 50 ):  pik döküm 150 ( 30 Kas;  eskiden 100 → 100 )
+        self.assertAlmostEqual(g["agirlik"]["ray_duvar"], 125.0, places=6)
 
     def test_dar_kuyuda_eski_yer(self):
         """Hazır 1:1 asansörlerde açıklık zaten sınırın altında:  ağırlık yerinde."""
@@ -108,7 +109,13 @@ class YanAgirlikKabineGore(unittest.TestCase):
                     g, hata = _girdi(_genis(kimlik, ek))
                     self.assertEqual(hata, [])
                     aci = kopru.sarim_acisi(g)
-                    self.assertGreaterEqual(aci, a0 - 0.5)
+                    if kimlik == "1275-md":
+                        #  30 Kas:  150'lik pik döküm ağırlık dar kuyuda ara kirişe 43 mm ( sınırın
+                        #  altında );  genişte sınıra ( 60 ) konur, açı 150,9 → 150,1° — sınır ölçülmüş
+                        #  çizim kabulüdür, açı kuralın ( ≥ 150° ) üstünde kalır
+                        self.assertGreaterEqual(aci, 150.0)
+                    else:
+                        self.assertGreaterEqual(aci, a0 - 0.5)
                     #  Açı zaten 180° ise kaydırılmaz ( makine kirişinin yükü değişirdi )
                     if aci < 180.0:
                         self.assertLessEqual(_ara_kiris_boslugu(g), kopru.YAN_AGIRLIK_ARA_KIRIS_AZAMI + 0.5)

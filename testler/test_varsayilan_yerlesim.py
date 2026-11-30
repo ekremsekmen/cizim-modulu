@@ -155,6 +155,9 @@ class Kurtarma(unittest.TestCase):
         v = istek(T["1275"])
         for k in ("ray_kapi_arasi", "kabin_yana_kaciklik"):
             v["asansorler"][0].pop(k)
+        #  30 Kas:  taslağın pik döküm ağırlığı 150 ( piyasadaki demir döküm blok );  RK'sız kurtarmada
+        #  makine 2.200'lük kuyudan taşar.  Burada sınanan rayların arkaya alınması:  eski 100'lük ağırlıkla
+        v["asansorler"][0]["agirlik_derinligi"] = "100"
         ornek["1275 RK'sız"] = v
         for ad, v in ornek.items():
             with self.subTest(ad):

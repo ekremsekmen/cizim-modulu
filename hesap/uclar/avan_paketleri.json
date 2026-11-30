@@ -93,7 +93,8 @@
       "durak_kotlari": "±0,00; +3,00; +6,00; +9,00; +12,00; +15,00",
       "kuyu_dibi_kotu": "-1,60",
       "kuyu_tavani_kotu": "+19,20",
-      "agirlik_malzemesi": "Pik Döküm"
+      "agirlik_malzemesi": "Pik Döküm",
+      "agirlik_paten_arasi": "3500"
     },
     "proje_geneli": {
       "mk_yok": "true"
@@ -129,7 +130,8 @@
       "durak_kotlari": "±0,00; +3,00; +6,00; +9,00; +12,00; +15,00",
       "kuyu_dibi_kotu": "-1,60",
       "kuyu_tavani_kotu": "+19,20",
-      "agirlik_malzemesi": "Pik Döküm"
+      "agirlik_malzemesi": "Pik Döküm",
+      "agirlik_paten_arasi": "3900"
     },
     "proje_geneli": {
       "mk_yok": "true"
@@ -292,7 +294,8 @@
       "kuyu_dibi_kotu": "-1,60",
       "kuyu_tavani_kotu": "+19,20",
       "md_zemini_kotu": "+18,15",
-      "agirlik_malzemesi": "Pik Döküm"
+      "agirlik_malzemesi": "Pik Döküm",
+      "agirlik_paten_arasi": "3600"
     },
     "proje_geneli": {
       "mk_yok": "false",

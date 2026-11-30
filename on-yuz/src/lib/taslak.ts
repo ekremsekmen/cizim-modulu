@@ -11,8 +11,11 @@
     en az 150°:  ofisin makine daireli 1:1 paftalarında ø 480 – 540, 150 – 157°;  15 Kas );  30 Kas:
     1250 ve 1275 de 1:1 dişli ( 500, 9 × 8 mm ).  Boş kabin kütlesi ofis tablosundan ( kabin_agirligi
     boş metin — alan yoksa sunucu 700 alıyordu, 1250'de 1:1 tahrik bu yüzden geçmiyordu );  ağırlaşan
-    karşı ağırlığın barit dolgusu için paten arası uzar ( 1000:  4.000, 1000-md:  3.700, 1250-md:
-    3.800 ), 1250 makine dairesizde pik döküm ( barit 4.100 ister, kuyu tepesinde şaseye çarpar ).
+    karşı ağırlığın barit dolgusu için makine dairelide paten arası uzar ( 1000-md:  3.700, 1250-md:
+    3.800 );  makine dairesizde 1000 ve 1250 pik döküm ( barit 4.000 / 4.100 ister:  1250'de kuyu
+    tepesinde şaseye çarpar, 1000'de 2,5 m/s'de 52 cm fazla kuyu tavanı ister — kullanıcı, 30 Kas ).
+    Pik döküm piyasadaki demir döküm blokla ( yoğunluk 3.800, derinlik 150 — RATE D4 96;  eskiden
+    7.200 / 100, iyimser ):  barit tek sıra sığmaz, çift sıra yandaki ağırlıkta ara kirişe çarpar.
     Seçici:  cikti/araclar/taslak_secici.py ( git dışı ).
     UYGUNLUK GÜVENCESİ:  testler/test_taslaklar.py — hesabın her bölümü uygun, çizim
     temiz, kalite kapısı 0;  taslaklar.json o testle birlikte değişir ( pytest de okur ).

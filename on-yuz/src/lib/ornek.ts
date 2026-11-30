@@ -9,10 +9,12 @@
     boş kabin kütlesi tablodan ( bos_tablodan:  "" gönderilir ).
     Değerler değişirse ORNEK_SURUMU artar:  tarayıcıdaki eski örnek yenilenir.
     Katlar kotla ( 2 Kas'tan beri yalnız kotla giriş — 3. sürüm ):  15 durak, 3.000'er,
-    en alt durak ±0,00;  kuyu dibi 1.750, son kat 4.250 ( eskiden ölçüyle girilenler ).  */
+    en alt durak ±0,00;  kuyu dibi 1.750, son kat 4.250 ( eskiden ölçüyle girilenler ).
+    4. sürüm ( 30 Kas ):  pik döküm karşı ağırlığın derinliği 100 → 150 — piyasadaki demir döküm
+    blok ( RATE D4 96, 960 × 150 × 60 mm, 33 kg;  yoğunluk 3.800 — eskiden 7.200, iyimser ).  */
 import type { Ham } from "./proje";
 
-export const ORNEK_SURUMU = 3;
+export const ORNEK_SURUMU = 4;
 
 export const ORNEK_ASANSOR: Ham = {
   beyan_yuku: "1275",
@@ -33,7 +35,7 @@ export const ORNEK_ASANSOR: Ham = {
   kabin_konsol_arasi: "1800",
   agirlik_konsol_arasi: "1800",
   kabin_ray_arasi: "1550",
-  agirlik_derinligi: "100",
+  agirlik_derinligi: "150",
   agirlik_malzemesi: "Pik Döküm",
   agirlik_ray_arasi: "1100",
   halat_capi: "8",
