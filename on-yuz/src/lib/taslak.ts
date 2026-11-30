@@ -8,9 +8,12 @@
     hesabı karşılayan en küçüğü, raylar hesabı geçen en hafif profil.  MRL makinesinin ince
     halatı onaylanmış kuruluş belgesiyle ( 1275:  8 mm, 320 kasnak — belgesiz ).  Makine dairelide
     ( kullanıcı:  "genelde 1:1 askı, dişli motor" ) 630 · 800 · 1000 1:1 dişli ( 8 mm, 500 — sarım açısı
-    en az 150°:  ofisin makine daireli 1:1 paftalarında ø 480 – 540, 150 – 157°;  15 Kas );  1275
-    2:1 dişli ( 1:1'de kuyusu büyük kasnağa izin vermiyor );  1250 2:1 dişlisiz ( dişli hiçbir
-    kasnakla geçmiyor ).  Seçici:  cikti/araclar/taslak_secici.py ( git dışı ).
+    en az 150°:  ofisin makine daireli 1:1 paftalarında ø 480 – 540, 150 – 157°;  15 Kas );  30 Kas:
+    1250 ve 1275 de 1:1 dişli ( 500, 9 × 8 mm ).  Boş kabin kütlesi ofis tablosundan ( kabin_agirligi
+    boş metin — alan yoksa sunucu 700 alıyordu, 1250'de 1:1 tahrik bu yüzden geçmiyordu );  ağırlaşan
+    karşı ağırlığın barit dolgusu için paten arası uzar ( 1000:  4.000, 1000-md:  3.700, 1250-md:
+    3.800 ), 1250 makine dairesizde pik döküm ( barit 4.100 ister, kuyu tepesinde şaseye çarpar ).
+    Seçici:  cikti/araclar/taslak_secici.py ( git dışı ).
     UYGUNLUK GÜVENCESİ:  testler/test_taslaklar.py — hesabın her bölümü uygun, çizim
     temiz, kalite kapısı 0;  taslaklar.json o testle birlikte değişir ( pytest de okur ).
     Tıklanınca YENİ proje olarak açılır:  taslağın kendisi değişmez.                 */

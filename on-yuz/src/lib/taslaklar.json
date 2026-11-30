@@ -23,7 +23,8 @@
       "agirlik_ray_profili": "50 x 50 x 5",
       "durak_kotlari": "±0,00; +3,00; +6,00; +9,00; +12,00; +15,00",
       "kuyu_dibi_kotu": "-1,60",
-      "kuyu_tavani_kotu": "+19,20"
+      "kuyu_tavani_kotu": "+19,20",
+      "kabin_agirligi": ""
     },
     "proje_geneli": {
       "mk_yok": "true"
@@ -51,10 +52,10 @@
       "motor_gucu": "5.5",
       "kabin_ray_profili": "70 x 65 x 9",
       "agirlik_ray_profili": "50 x 50 x 5",
-      "kanal_isleme": "Sertleştirilmiş",
       "durak_kotlari": "±0,00; +3,00; +6,00; +9,00; +12,00; +15,00",
       "kuyu_dibi_kotu": "-1,60",
-      "kuyu_tavani_kotu": "+19,20"
+      "kuyu_tavani_kotu": "+19,20",
+      "kabin_agirligi": ""
     },
     "proje_geneli": {
       "mk_yok": "true"
@@ -82,10 +83,13 @@
       "motor_gucu": "7.5",
       "kabin_ray_profili": "89 x 62 x 15,88",
       "agirlik_ray_profili": "50 x 50 x 5",
-      "kanal_isleme": "Sertleştirilmiş",
       "durak_kotlari": "±0,00; +3,00; +6,00; +9,00; +12,00; +15,00",
       "kuyu_dibi_kotu": "-1,60",
-      "kuyu_tavani_kotu": "+19,20"
+      "kuyu_tavani_kotu": "+19,20",
+      "kabin_agirligi": "",
+      "agirlik_paten_arasi": "4000",
+      "agirlik_derinligi": "155",
+      "halat_adedi": "8"
     },
     "proje_geneli": {
       "mk_yok": "true"
@@ -103,7 +107,7 @@
       "kapi_yuksekligi": "2000",
       "tampon_tipi": "Hidrolik  ( enerji yutmalı )",
       "agirlik_ray_profili": "50 x 50 x 5",
-      "agirlik_derinligi": "150",
+      "agirlik_derinligi": "100",
       "kat_kapisi_tipi": "Teleskopik Sağ",
       "beyan_yuku": "1250",
       "aski_orani": "2",
@@ -121,16 +125,18 @@
       "agirlik_yeri": "Sağ",
       "aski_duzeni": "Kabin altı",
       "kasnak_belgesi": "Var",
-      "halat_adedi": "8",
+      "halat_adedi": "10",
       "denge_zinciri": "Var",
       "kabin_konsol_arasi": "1800",
       "agirlik_konsol_arasi": "1800",
       "motor_gucu": "7.5",
-      "kabin_ray_profili": "70 x 65 x 9",
-      "kanal_isleme": "Sertleştirilmiş",
+      "kabin_ray_profili": "75 x 62 x 10",
       "durak_kotlari": "±0,00; +3,00; +6,00; +9,00; +12,00; +15,00",
       "kuyu_dibi_kotu": "-1,60",
-      "kuyu_tavani_kotu": "+19,20"
+      "kuyu_tavani_kotu": "+19,20",
+      "kabin_agirligi": "",
+      "agirlik_malzemesi": "Pik Döküm",
+      "yan_yatak": "160"
     },
     "proje_geneli": {
       "mk_yok": "true"
@@ -206,12 +212,13 @@
       "motor_gucu": "7.5",
       "kabin_ray_profili": "70 x 65 x 9",
       "agirlik_ray_profili": "50 x 50 x 5",
-      "yan_yatak": "160",
-      "halat_adedi": "7",
+      "yan_yatak": "140",
+      "halat_adedi": "5",
       "durak_kotlari": "±0,00; +3,00; +6,00; +9,00; +12,00; +15,00",
       "kuyu_dibi_kotu": "-1,60",
       "kuyu_tavani_kotu": "+19,20",
-      "md_zemini_kotu": "+18,15"
+      "md_zemini_kotu": "+18,15",
+      "kabin_agirligi": ""
     },
     "proje_geneli": {
       "mk_yok": "false",
@@ -245,12 +252,12 @@
       "kabin_ray_profili": "70 x 65 x 9",
       "agirlik_ray_profili": "50 x 50 x 5",
       "yan_yatak": "160",
-      "halat_adedi": "8",
-      "kanal_isleme": "Sertleştirilmiş",
+      "halat_adedi": "7",
       "durak_kotlari": "±0,00; +3,00; +6,00; +9,00; +12,00; +15,00",
       "kuyu_dibi_kotu": "-1,60",
       "kuyu_tavani_kotu": "+19,20",
-      "md_zemini_kotu": "+18,15"
+      "md_zemini_kotu": "+18,15",
+      "kabin_agirligi": ""
     },
     "proje_geneli": {
       "mk_yok": "false",
@@ -283,14 +290,15 @@
       "motor_gucu": "11",
       "kabin_ray_profili": "89 x 62 x 15,88",
       "agirlik_ray_profili": "50 x 50 x 5",
-      "yan_yatak": "160",
-      "halat_adedi": "9",
-      "kanal_isleme": "Sertleştirilmiş",
-      "denge_zinciri": "Var",
+      "yan_yatak": "180",
+      "halat_adedi": "8",
       "durak_kotlari": "±0,00; +3,00; +6,00; +9,00; +12,00; +15,00",
       "kuyu_dibi_kotu": "-1,60",
       "kuyu_tavani_kotu": "+19,20",
-      "md_zemini_kotu": "+18,15"
+      "md_zemini_kotu": "+18,15",
+      "kabin_agirligi": "",
+      "agirlik_paten_arasi": "3700",
+      "agirlik_derinligi": "155"
     },
     "proje_geneli": {
       "mk_yok": "false",
@@ -302,7 +310,7 @@
     "kimlik": "1250-md",
     "duzen": "Makine daireli",
     "ad": "1250 kg · 16 kişi",
-    "ozet": "Kabin 1240 × 2100 · kapı 1100 · kuyu 2000 × 2400 · makine dairesi 4100 × 2600 · 2:1 dişlisiz",
+    "ozet": "Kabin 1240 × 2100 · kapı 1100 · kuyu 2000 × 2400 · makine dairesi 4100 × 2600 · 1:1 dişli",
     "kaynak": "Ofisin gerçek 1250 kg projesi ( LiftDesigner )",
     "asansor": {
       "beyan_hizi": "1",
@@ -310,10 +318,10 @@
       "kapi_yuksekligi": "2000",
       "tampon_tipi": "Hidrolik  ( enerji yutmalı )",
       "agirlik_ray_profili": "50 x 50 x 5",
-      "agirlik_derinligi": "150",
+      "agirlik_derinligi": "155",
       "kat_kapisi_tipi": "Teleskopik Sağ",
       "beyan_yuku": "1250",
-      "aski_orani": "2",
+      "aski_orani": "1",
       "kuyu_genisligi": "2000",
       "kuyu_derinligi": "2400",
       "kabin_genisligi": "1240",
@@ -326,22 +334,22 @@
       "agirlik_ray_duvar": "165",
       "ray_kapi_arasi": "1100",
       "agirlik_yeri": "Sağ",
-      "aski_duzeni": "Kabin altı",
-      "halat_capi": "6.5",
-      "makine_tipi": "Dişlisiz",
+      "halat_capi": "8",
+      "makine_tipi": "Dişli",
       "kabin_konsol_arasi": "1800",
       "agirlik_konsol_arasi": "1800",
-      "kasnak_belgesi": "Var",
-      "halat_adedi": "8",
-      "denge_zinciri": "Var",
-      "motor_gucu": "7.5",
+      "halat_adedi": "9",
+      "motor_gucu": "15.0",
       "kabin_ray_profili": "70 x 65 x 9",
-      "yan_yatak": "140",
+      "yan_yatak": "200",
       "kanal_isleme": "Sertleştirilmiş",
       "durak_kotlari": "±0,00; +3,00; +6,00; +9,00; +12,00; +15,00",
       "kuyu_dibi_kotu": "-1,60",
       "kuyu_tavani_kotu": "+19,20",
-      "md_zemini_kotu": "+18,15"
+      "md_zemini_kotu": "+18,15",
+      "kabin_agirligi": "",
+      "tahrik_kasnak_capi": "500",
+      "agirlik_paten_arasi": "3800"
     },
     "proje_geneli": {
       "mk_yok": "false",
@@ -353,7 +361,7 @@
     "kimlik": "1275-md",
     "duzen": "Makine daireli",
     "ad": "1275 kg · 16 kişi",
-    "ozet": "Kabin 1260 × 2100 · kapı 1100 · kuyu 2200 × 2700 · makine dairesi 4100 × 2600 · 2:1 dişli",
+    "ozet": "Kabin 1260 × 2100 · kapı 1100 · kuyu 2200 × 2700 · makine dairesi 4100 × 2600 · 1:1 dişli",
     "kaynak": "Örnek projenin gerçek asansörü ( BAR 2515 ) — 1,0 m/s, 6 durak",
     "asansor": {
       "beyan_yuku": "1275",
@@ -378,18 +386,17 @@
       "kanal_isleme": "Sertleştirilmiş",
       "denge_zinciri": "Yok",
       "motor_gucu": "15.0",
-      "tahrik_kasnak_capi": "320",
+      "tahrik_kasnak_capi": "500",
       "tampon_tipi": "Hidrolik  ( enerji yutmalı )",
       "kabin_tampon_boyu": "630",
       "kabin_tampon_ezilme": "180",
       "agirlik_tampon_ezilme": "180",
-      "aski_orani": "2",
+      "aski_orani": "1",
       "makine_tipi": "Dişli",
-      "kabin_kasnak_capi": "320",
       "kabin_ray_profili": "75 x 62 x 10",
       "agirlik_ray_profili": "50 x 50 x 5",
-      "yan_yatak": "140",
-      "halat_adedi": "7",
+      "yan_yatak": "200",
+      "halat_adedi": "9",
       "durak_kotlari": "±0,00; +3,00; +6,00; +9,00; +12,00; +15,00",
       "kuyu_dibi_kotu": "-1,75",
       "kuyu_tavani_kotu": "+19,25",
