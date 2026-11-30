@@ -8,8 +8,9 @@ taraması her gece başka düzen üretir ve yalnız HER DURUMDA doğru olması g
 Kanıtı:  seçicinin küçültmesindeki "sürünme" ( 1870 iste → girilince 1880 ) aylarca bütün testler
 yeşilken koddaydı ( #176 ).
 
-ÜÇ KATMAN.  Tohum gecenin tarihi;  her düzenin kendi üreteci ( tohum + kimlik ):  aynı tohum her
-makinede aynı düzenleri üretir, bir düzen ötekilerin sayısından bağımsız yeniden kurulur.
+ÜÇ KATMAN.  Tohum koşunun saati ( CI:  YYYYMMDDHH, günde 4 koşu;  elle:  tarih );  her düzenin kendi
+üreteci ( tohum + kimlik ):  aynı tohum her makinede aynı düzenleri üretir, bir düzen ötekilerin
+sayısından bağımsız yeniden kurulur.
   A  gerçekçi oynatma:  çizim taramasının ÇİZİLEN düzenlerinden biri ( kayıt ) — 1–4 sayı alanı tabandaki
      değerin %75–135'i, olağan aralığa ( tasarim/alanlar.OLAGAN ) kırpılır;  %30 bir seçim de değişir
      ( o yerleşimde geçerli seçenekten ).  28 Kas ölçümü:  %67,5'i çizilir ( 29 Eki'nin serbest rastgele

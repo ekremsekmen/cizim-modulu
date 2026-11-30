@@ -10,17 +10,21 @@
 #  Bilinen bulgular ( testler/gece_bilinen.json ) düşürmez.  Depo herkese açık:  bulgular issue olarak
 #  açılmaz ( K2 ) — iç hata ayrıntısı herkese görünürdü.
 #
-#  ZAMANLAMA ( K1 ):  her gece 02:00 TR = 23:00 UTC.  İlk koşu elle yapıldı ( 30 Kas, tohum 20261129 —
-#  23 bulgu sınıflandı, düzeldi:  PR #182 ve bu iş ), schedule sonra açıldı.  Elle de koşar ( Actions →
-#  Gece taraması → Run workflow ).  Açık depoda 60 gün işlem olmazsa GitHub zamanlanmış işi kapatır —
-#  her push / PR süreyi sıfırlar.
+#  ZAMANLAMA ( K1;  30 Kas:  günde 4 koşu ):  6 saatte bir — 20:00, 02:00, 08:00, 14:00 TR ( 17, 23,
+#  05, 11 UTC ).  Koşu ~1,5 sa;  PR'ların CI'ıyla aynı anda koşunca ikisi de sıra bekleyebilir.  İlk koşu
+#  elle yapıldı ( 30 Kas, tohum 20261129 — 23 bulgu sınıflandı, düzeldi:  PR #182, #183 ), schedule sonra
+#  açıldı.  Elle de koşar ( Actions → Gece taraması → Run workflow ).
+#  TOHUM:  koşunun başladığı saat ( YYYYMMDDHH, UTC ) — günün dört koşusu başka düzenlere bakar.  Bir
+#  kez ( tohum işinde ) hesaplanır:  her iş kendisi hesaplasaydı sırada bekleyip sonraki saatte başlayan
+#  iş başka tohum alır, aynı koşunun parçaları başka düzenlere bakardı.
+#  Açık depoda 60 gün işlem olmazsa GitHub zamanlanmış işi kapatır — her push / PR süreyi sıfırlar.
 name: Gece taraması
 
 on:
   workflow_dispatch:
     inputs:
       tohum:
-        description: "Tohum ( boşsa bugünün tarihi — YYYYMMDD )"
+        description: "Tohum ( boşsa koşunun saati — YYYYMMDDHH, UTC )"
         required: false
         default: ""
       a:
@@ -33,15 +37,28 @@ on:
         description: "Katman C ( uç / bozuk değer ) düzen sayısı"
         default: "300"
   schedule:
-    - cron: "0 23 * * *"
+    - cron: "0 5,11,17,23 * * *"
 
 concurrency:
   group: gece
   cancel-in-progress: false
 
 jobs:
+  tohum:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      deger: ${{ steps.tohum.outputs.deger }}
+    steps:
+      - name: Tohum
+        id: tohum
+        run: echo "deger=${TOHUM:-$(date -u +%Y%m%d%H)}" >> "$GITHUB_OUTPUT"
+        env:
+          TOHUM: ${{ inputs.tohum }}
+
   #  Çizim + hesap ( katman A ve C ):  ~1 sn / düzen, 4 işçi
   gece_cizim:
+    needs: tohum
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -52,12 +69,7 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-*.txt
       - run: python -m pip install -r requirements-kilit.txt -r requirements-gelistirme.txt
-      - name: Tohum
-        id: tohum
-        run: echo "deger=${TOHUM:-$(date -u +%Y%m%d)}" >> "$GITHUB_OUTPUT"
-        env:
-          TOHUM: ${{ inputs.tohum }}
-      - run: python -m araclar.gece --tohum ${{ steps.tohum.outputs.deger }} --sayi "A=${A:-3000},C=${C:-300},B=0"
+      - run: python -m araclar.gece --tohum ${{ needs.tohum.outputs.deger }} --sayi "A=${A:-3000},C=${C:-300},B=0"
         env:
           KONTROL_IS: auto
           A: ${{ inputs.a }}
@@ -71,6 +83,7 @@ jobs:
 
   #  Seçici ( katman B ):  ~15–80 sn / kuyu ( güvenceler her kuyuda 2–4 seçim daha ), iki parça yan yana
   gece_avan:
+    needs: tohum
     runs-on: ubuntu-latest
     timeout-minutes: 150
     strategy:
@@ -85,12 +98,7 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-*.txt
       - run: python -m pip install -r requirements-kilit.txt -r requirements-gelistirme.txt
-      - name: Tohum
-        id: tohum
-        run: echo "deger=${TOHUM:-$(date -u +%Y%m%d)}" >> "$GITHUB_OUTPUT"
-        env:
-          TOHUM: ${{ inputs.tohum }}
-      - run: python -m araclar.gece --tohum ${{ steps.tohum.outputs.deger }} --sayi "A=0,C=0,B=${B:-250}" --parca ${{ matrix.parca }}
+      - run: python -m araclar.gece --tohum ${{ needs.tohum.outputs.deger }} --sayi "A=0,C=0,B=${B:-250}" --parca ${{ matrix.parca }}
         env:
           KONTROL_IS: auto
           B: ${{ inputs.b }}
