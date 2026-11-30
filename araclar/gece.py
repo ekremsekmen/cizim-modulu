@@ -358,7 +358,12 @@ def _d7(v, degisen):
     if x > alanlar.AZAMI[k] and not red:
         return [("D7", f"{k} = {x:g} tavanı ( {alanlar.AZAMI[k]:g} ) aşıyor ama kapı geçirdi")]
     alt = kural["en_az"]
-    kesin = (alt is None or (x >= alt if kural["en_az_dahil"] else x > alt)) and x <= kural["en_cok"]
+    #  Tam sayı kuralı da kesin kuraldır ( tampon adedi 0,5 — ilk gece C/97, C/146:  kapı doğru reddetti )
+    kesin = (
+        (alt is None or (x >= alt if kural["en_az_dahil"] else x > alt))
+        and x <= kural["en_cok"]
+        and (not kural.get("tam_sayi") or float(x).is_integer())
+    )
     if kesin and alanlar.olagan_disi(k, x) and red and any(etiket in h for h in red):
         return [("D7", f"{k} = {x:g} olağan dışı ama kural içinde — kapı reddetti:  {red[0][:120]}")]
     return []
@@ -422,7 +427,10 @@ def denetle_avan(d):
     bulgu = [("G", s) for s in r["ihlal"]]
     if r["hukum"].get("durum") == "ÇÖKME":
         bulgu = [("D1", "seçici çöktü:  " + "; ".join(r["ihlal"]))]
-    bilgi = {"durum": r["hukum"].get("durum"), "g2": [s for g, s in r.get("guvence") or [] if g == "G2"]}
+    bilgi = {
+        "durum": r["hukum"].get("durum"),
+        "g2": [f"{g}  {s}" if g != "G2" else s for g, s in r.get("guvence") or [] if g in ("G2", "G3K")],
+    }
     return bulgu + _yakalananlari_al(), bilgi
 
 
@@ -483,7 +491,11 @@ def ozet(tohum, sonuclar, bilinen):
             f"ortalama {sum(sure) / len(sure):.1f} sn, en uzun {sure[-1]} sn"
         )
     g2 = [g for s in sonuclar for g in s.get("g2") or []]
-    L += ["", f"**Yeni bulgu:  {len(yeni)}**  ·  bilinen:  {len(eski)}  ·  G2 ( rapor ):  {len(g2)}", ""]
+    L += [
+        "",
+        f"**Yeni bulgu:  {len(yeni)}**  ·  bilinen:  {len(eski)}  ·  G2 + G3K ( rapor ):  {len(g2)}",
+        "",
+    ]
     for kimlik, kural, ileti in yeni[:200]:
         L.append(
             f"- `{kimlik}` **{kural}**  {ileti[:300]}  —  `python -m araclar.gece --tohum {tohum} --duzen {kimlik}`"

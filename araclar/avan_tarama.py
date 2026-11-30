@@ -49,7 +49,8 @@ eksende ikisi de sıfırdı );  G2 RAPOR ( küçültmenin bilinen 10 mm'lik iki 
 
     G2  bir adım eksiği kurulmaz:  "gereken"de istenen her ölçü bir adım ( 10 mm, kot 0,01 m )
         mimarınkine doğru geri alınınca seçici "uygun" demez;
-    G3  fazla yer zarar vermez:  "uygun"da kuyu 100 mm geniş / derin olunca yine "uygun";
+    G3  fazla yer zarar vermez:  "uygun"da kuyu 100 mm geniş / derin olunca yine "uygun";  istisnası
+        korkuluk ( G3K, rapor:  kabin – duvar arası 0,50 m'yi aşınca korkuluk 1,10 m, kuyu üstü uzar );
     G4  sığmaz yalnız gerçek imkânsızlıkta:  G3'ün büyütmesi "sığmaz" çıkmaz.
 
     .venv/bin/python -m araclar.avan_tarama --eksen dar
@@ -353,7 +354,12 @@ def guvenceler(m, r):
                 out.append(("G4", f"{k} +{BUYUTME}:  sığmaz — {(r2.get('nedenler') or [''])[0][:120]}"))
             elif r2["durum"] != "uygun":
                 istenen = [[g["anahtar"], g["yeni"]] for g in r2.get("gereken") or []]
-                out.append(("G3", f"{k} +{BUYUTME}:  {r2['durum']} {istenen}"))
+                sebep = [g.get("sebep") or "" for g in r2.get("gereken") or []]
+                #  KORKULUK ( 30 Kas, ilk gece B/154 ):  geniş kuyuda kabinle duvar arası 0,50 m'yi aşar,
+                #  korkuluk 0,70'ten 1,10 m'ye çıkar ( TS EN 81-20 m.5.4.7.4 ) — tavana 300 mm için kuyu
+                #  üstü uzar.  Fazla yer burada GERÇEKTEN zarar verir:  rapor ( G3K ), bozulma değil
+                g3 = "G3K" if sebep and all(x.startswith("Korkuluk") for x in sebep) else "G3"
+                out.append((g3, f"{k} +{BUYUTME}:  {r2['durum']} {istenen}  ( {'; '.join(sebep)[:160]} )"))
     return out
 
 

@@ -171,5 +171,411 @@
   },
   "tanim": "630 kg MRL, ağırlık arkada, askı yeri ve makine yükü yolu GİRİLMEMİŞ — 29 Kas:  yandaki ağırlığın varsayılanlarıyla reddediliyordu ( arkanın seçimi kendiliğinden )",
   "degisen": []
+ },
+ {
+  "kimlik": "A/1922@20261129",
+  "tur": "cizim",
+  "veri": {
+   "asansorler": [
+    {
+     "beyan_yuku": 630,
+     "kabin_genisligi": 1100,
+     "kabin_derinligi": 1400,
+     "kapi_genisligi": 800,
+     "kuyu_genisligi": 2050,
+     "kuyu_derinligi": 2100,
+     "agirlik_yeri": "Arka",
+     "aski_orani": 1,
+     "kat_kapisi_tipi": "Teleskopik Sol",
+     "reg_gergi_agirligi": 83.05,
+     "kabin_ic_yuksekligi": 2000,
+     "agirlik_ray_duvar": 150
+    }
+   ],
+   "proje_geneli": {
+    "mk_yok": false,
+    "mk_uzunluk": 3800,
+    "mk_genislik": 2600,
+    "ayirma_kirisi": 100
+   },
+   "sabitler": {},
+   "asansor": 0
+  },
+  "tanim": "ana|630 Arka MD {'aski_orani': 1}  [('reg_gergi_agirligi', 83.05), ('kabin_ic_yuksekligi', 2000), ('agirlik_ray_duvar', 150), ('ayirma_kirisi', 100)] — ilk gece ( tohum 20261129 ):  arkadaki ağırlıkta B-B düzlemi ağırlığın içinden geçiyordu:  tampon gövdesi B-B'de yoktu ( D4 görünüşler )",
+  "degisen": [
+   [
+    "reg_gergi_agirligi",
+    83.05
+   ],
+   [
+    "kabin_ic_yuksekligi",
+    2000
+   ],
+   [
+    "agirlik_ray_duvar",
+    150
+   ],
+   [
+    "ayirma_kirisi",
+    100
+   ]
+  ]
+ },
+ {
+  "kimlik": "A/212@20261129",
+  "tur": "cizim",
+  "veri": {
+   "asansorler": [
+    {
+     "beyan_yuku": 1275,
+     "kabin_genisligi": 1560,
+     "kabin_derinligi": 1400,
+     "kapi_genisligi": 1100,
+     "kuyu_genisligi": 2950,
+     "kuyu_derinligi": 2100,
+     "agirlik_yeri": "Arka",
+     "aski_duzeni": "Kabin üstü",
+     "kat_kapisi_tipi": "Teleskopik Sol",
+     "son_kat_yuksekligi": 5000,
+     "kapi_montaji": "Duvar boşluğuna"
+    }
+   ],
+   "proje_geneli": {
+    "mk_yok": true
+   },
+   "sabitler": {},
+   "asansor": 0
+  },
+  "tanim": "ana|1275 Arka MRL {'aski_duzeni': 'Kabin üstü'}  [('kabin_genisligi', 1560), ('kapi_montaji', 'Duvar boşluğuna')] — ilk gece ( tohum 20261129 ):  'FKR' yük kutusu ray konsolunun çizilen plakasındaydı ( D4 )",
+  "degisen": [
+   [
+    "kabin_genisligi",
+    1560
+   ],
+   [
+    "kapi_montaji",
+    "Duvar boşluğuna"
+   ]
+  ]
+ },
+ {
+  "kimlik": "A/782@20261129",
+  "tur": "cizim",
+  "veri": {
+   "asansorler": [
+    {
+     "beyan_yuku": 2500,
+     "kabin_genisligi": 1430,
+     "kabin_derinligi": 2450,
+     "kapi_genisligi": 1400,
+     "kuyu_genisligi": 2750,
+     "kuyu_derinligi": 3400,
+     "agirlik_yeri": "Arka",
+     "aski_duzeni": "Kabin üstü",
+     "kat_kapisi_tipi": "Otomatik Merkezi 4 Kanat",
+     "son_kat_yuksekligi": 5000,
+     "aski_orani": 2
+    }
+   ],
+   "proje_geneli": {
+    "mk_yok": false,
+    "mk_uzunluk": 4700,
+    "mk_genislik": 3000
+   },
+   "sabitler": {},
+   "asansor": 0
+  },
+  "tanim": "ana|2500 Arka MD {'aski_duzeni': 'Kabin üstü'}  [('kabin_derinligi', 2450), ('kabin_genisligi', 1430), ('aski_orani', 2)] — ilk gece ( tohum 20261129 ):  'FKR' yük kutusu ray konsolunun çizilen plakasındaydı ( D4 )",
+  "degisen": [
+   [
+    "kabin_derinligi",
+    2450
+   ],
+   [
+    "kabin_genisligi",
+    1430
+   ],
+   [
+    "aski_orani",
+    2
+   ]
+  ]
+ },
+ {
+  "kimlik": "A/2309@20261129",
+  "tur": "cizim",
+  "veri": {
+   "asansorler": [
+    {
+     "beyan_yuku": 1600,
+     "kabin_genisligi": 1400,
+     "kabin_derinligi": 2400,
+     "kapi_genisligi": 1100,
+     "kuyu_genisligi": 2770,
+     "kuyu_derinligi": 3100,
+     "agirlik_yeri": "Arka",
+     "kat_kapisi_tipi": "Manuel Sol",
+     "aski_duzeni": "Kabin üstü",
+     "son_kat_yuksekligi": 5000,
+     "makine_raya_biniyor": "Bina yapısına",
+     "agirlik_tampon_baba": 370,
+     "kuyu_duvar_arka": 240
+    }
+   ],
+   "proje_geneli": {
+    "mk_yok": true
+   },
+   "sabitler": {},
+   "asansor": 0
+  },
+  "tanim": "kapi|1600 Arka Manuel Sol  [('agirlik_tampon_baba', 370), ('kuyu_genisligi', 2770), ('kuyu_duvar_arka', 240)] — ilk gece ( tohum 20261129 ):  'FKR' yük kutusu ray konsolunun çizilen plakasındaydı ( D4 )",
+  "degisen": [
+   [
+    "agirlik_tampon_baba",
+    370
+   ],
+   [
+    "kuyu_genisligi",
+    2770
+   ],
+   [
+    "kuyu_duvar_arka",
+    240
+   ]
+  ]
+ },
+ {
+  "kimlik": "A/2370@20261129",
+  "tur": "cizim",
+  "veri": {
+   "asansorler": [
+    {
+     "beyan_yuku": 2500,
+     "kabin_genisligi": 1800,
+     "kabin_derinligi": 2700,
+     "kapi_genisligi": 1400,
+     "kuyu_genisligi": 3590,
+     "kuyu_derinligi": 3400,
+     "agirlik_yeri": "Arka",
+     "kat_kapisi_tipi": "Otomatik Merkezi 4 Kanat",
+     "aski_duzeni": "Kabin üstü",
+     "son_kat_yuksekligi": 5000,
+     "makine_raya_biniyor": "Bina yapısına",
+     "makine_agirligi": 360.91,
+     "reg_kasnak_capi": 360
+    }
+   ],
+   "proje_geneli": {
+    "mk_yok": true,
+    "soldaki_asansor": 2
+   },
+   "sabitler": {},
+   "asansor": 0
+  },
+  "tanim": "kapi|2500 Arka Otomatik Merkezi 4 Kanat  [('kuyu_genisligi', 3590), ('makine_agirligi', 360.91), ('reg_kasnak_capi', 360), ('soldaki_asansor', 2)] — ilk gece ( tohum 20261129 ):  'FKR' yük kutusu ray konsolunun çizilen plakasındaydı ( D4 )",
+  "degisen": [
+   [
+    "kuyu_genisligi",
+    3590
+   ],
+   [
+    "makine_agirligi",
+    360.91
+   ],
+   [
+    "reg_kasnak_capi",
+    360
+   ],
+   [
+    "soldaki_asansor",
+    2
+   ]
+  ]
+ },
+ {
+  "kimlik": "A/1792@20261129",
+  "tur": "cizim",
+  "veri": {
+   "asansorler": [
+    {
+     "beyan_yuku": 630,
+     "kabin_genisligi": 1100,
+     "kabin_derinligi": 1400,
+     "kapi_genisligi": 800,
+     "kuyu_genisligi": 2050,
+     "kuyu_derinligi": 2100,
+     "agirlik_yeri": "Arka",
+     "aski_orani": 1,
+     "kat_kapisi_tipi": "Teleskopik Sol",
+     "ray_kapi_arasi": 1310,
+     "makine_tipi": "Dişlisiz"
+    }
+   ],
+   "proje_geneli": {
+    "mk_yok": false,
+    "mk_uzunluk": 3800,
+    "mk_genislik": 2600
+   },
+   "sabitler": {},
+   "asansor": 0
+  },
+  "tanim": "ana|630 Arka MD {'aski_orani': 1}  [('ray_kapi_arasi', 1310), ('makine_tipi', 'Dişlisiz')] — ilk gece ( tohum 20261129 ):  kabin üstünde korkuluğun içeri alınma ölçüsü '15' şase kirişindeydi ( D4 )",
+  "degisen": [
+   [
+    "ray_kapi_arasi",
+    1310
+   ],
+   [
+    "makine_tipi",
+    "Dişlisiz"
+   ]
+  ]
+ },
+ {
+  "kimlik": "A/2114@20261129",
+  "tur": "cizim",
+  "veri": {
+   "asansorler": [
+    {
+     "beyan_yuku": 800,
+     "kabin_genisligi": 1350,
+     "kabin_derinligi": 1400,
+     "kapi_genisligi": 900,
+     "kuyu_genisligi": 2300,
+     "kuyu_derinligi": 2100,
+     "agirlik_yeri": "Arka",
+     "aski_duzeni": "Kabin üstü",
+     "kat_kapisi_tipi": "Teleskopik Sol",
+     "son_kat_yuksekligi": 6170,
+     "esik_arasi": 23.48,
+     "kuyu_duvar_kalinligi": 160,
+     "ray_kapi_arasi": 1210
+    }
+   ],
+   "proje_geneli": {
+    "mk_yok": false,
+    "mk_uzunluk": 3800,
+    "mk_genislik": 2600
+   },
+   "sabitler": {},
+   "asansor": 0
+  },
+  "tanim": "ana|800 Arka MD {'aski_duzeni': 'Kabin üstü'}  [('esik_arasi', 23.48), ('kuyu_duvar_kalinligi', 160), ('son_kat_yuksekligi', 6170), ('ray_kapi_arasi', 1210)] — ilk gece ( tohum 20261129 ):  kabin üstünde korkuluğun içeri alınma ölçüsü '15' şase kirişindeydi ( D4 )",
+  "degisen": [
+   [
+    "esik_arasi",
+    23.48
+   ],
+   [
+    "kuyu_duvar_kalinligi",
+    160
+   ],
+   [
+    "son_kat_yuksekligi",
+    6170
+   ],
+   [
+    "ray_kapi_arasi",
+    1210
+   ]
+  ]
+ },
+ {
+  "kimlik": "C/97@20261129",
+  "tur": "cizim",
+  "veri": {
+   "asansorler": [
+    {
+     "beyan_yuku": 630,
+     "kabin_genisligi": 1100,
+     "kabin_derinligi": 1400,
+     "kapi_genisligi": 800,
+     "kuyu_genisligi": 2050,
+     "kuyu_derinligi": 1850,
+     "agirlik_yeri": "Sol",
+     "tabliye_yuksekligi": 1500,
+     "kat_kapisi_tipi": "Teleskopik Sağ",
+     "agirlik_tampon_adedi": 0.5
+    }
+   ],
+   "proje_geneli": {
+    "mk_yok": false,
+    "mk_uzunluk": 3800,
+    "mk_genislik": 2600,
+    "md_kapi_duvar": "Sol",
+    "md_pano_duvar": "Ön",
+    "md_yukseklik": 3700,
+    "md_y": -2200
+   },
+   "sabitler": {},
+   "asansor": 0
+  },
+  "tanim": "oda|630 Sol y=-2200 kapı=Sol pano=Ön tabliye=1500  [('agirlik_tampon_adedi', 0.5)] — ilk gece ( tohum 20261129 ):  tampon adedi 0,5:  denetçi tam sayı kuralını kesin saymıyordu ( D7 )",
+  "degisen": [
+   [
+    "agirlik_tampon_adedi",
+    0.5
+   ]
+  ]
+ },
+ {
+  "kimlik": "C/146@20261129",
+  "tur": "cizim",
+  "veri": {
+   "asansorler": [
+    {
+     "beyan_yuku": 630,
+     "kabin_genisligi": 1100,
+     "kabin_derinligi": 1400,
+     "kapi_genisligi": 800,
+     "kuyu_genisligi": 2050,
+     "kuyu_derinligi": 1850,
+     "agirlik_yeri": "Sol",
+     "tabliye_yuksekligi": 1500,
+     "kat_kapisi_tipi": "Teleskopik Sağ",
+     "agirlik_tampon_adedi": 0.5
+    }
+   ],
+   "proje_geneli": {
+    "mk_yok": false,
+    "mk_uzunluk": 3800,
+    "mk_genislik": 2600,
+    "md_kapi_duvar": "Sol",
+    "md_pano_duvar": "Ön",
+    "md_yukseklik": 3700,
+    "md_y": -2200
+   },
+   "sabitler": {},
+   "asansor": 0
+  },
+  "tanim": "oda|630 Sol y=-2200 kapı=Sol pano=Ön tabliye=1500  [('agirlik_tampon_adedi', 0.5)] — ilk gece ( tohum 20261129 ):  tampon adedi 0,5:  denetçi tam sayı kuralını kesin saymıyordu ( D7 )",
+  "degisen": [
+   [
+    "agirlik_tampon_adedi",
+    0.5
+   ]
+  ]
+ },
+ {
+  "kimlik": "B/127@20261129",
+  "tur": "avan",
+  "veri": [
+   630,
+   false,
+   {
+    "beyan_yuku": "630",
+    "beyan_hizi": 2.5,
+    "kuyu_genisligi": 2010,
+    "kuyu_derinligi": 1890,
+    "durak_kotlari": "±0,00; +3,80; +7,60; +11,40; +15,20; +19,00; +22,80; +26,60; +30,40; +34,20; +38,00; +41,80; +45,60",
+    "kuyu_dibi_kotu": "-2,49",
+    "kuyu_tavani_kotu": "+49,73",
+    "mk_yok": false,
+    "md_zemini_kotu": "+48,68",
+    "kat_kapisi_tipi": "Teleskopik Sol",
+    "kapi_genisligi": 800
+   }
+  ],
+  "tanim": "630-md|g-40|d+40|n13|h3800|v2.5|dip2490|ust4130 — ilk gece ( tohum 20261129 ):  +100 genişlikte korkuluk 1,10 m:  seçici tavan + makine dairesini bulamayıp 'sığmaz' diyordu ( G4 )"
  }
 ]
