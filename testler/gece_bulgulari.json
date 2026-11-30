@@ -668,5 +668,45 @@
     290
    ]
   ]
+ },
+ {
+  "kimlik": "A/22@2026113016",
+  "tur": "cizim",
+  "veri": {
+   "asansorler": [
+    {
+     "beyan_yuku": 450,
+     "kabin_genisligi": 1000,
+     "kabin_derinligi": 1340,
+     "kapi_genisligi": 800,
+     "kuyu_genisligi": 1950,
+     "kuyu_derinligi": 1700,
+     "agirlik_yeri": "Sol",
+     "kat_kapisi_tipi": "Teleskopik Sağ",
+     "agirlik_carpma_arasi": 110,
+     "acil_frenleme_a": 0.43
+    }
+   ],
+   "proje_geneli": {
+    "mk_yok": true
+   },
+   "sabitler": {},
+   "asansor": 0
+  },
+  "tanim": "kapi|450 Sol Teleskopik Sağ  [('kabin_derinligi', 1340), ('agirlik_carpma_arasi', 110), ('acil_frenleme_a', 0.43)] — 30 Kas ( tohum 2026113016, ilk saatli koşu ):  kabin üstünde kayan '15' sığınma sırasının kotuna düşüp ilk 165'e biniyordu, zincir kapanmıyordu ( D4 )",
+  "degisen": [
+   [
+    "kabin_derinligi",
+    1340
+   ],
+   [
+    "agirlik_carpma_arasi",
+    110
+   ],
+   [
+    "acil_frenleme_a",
+    0.43
+   ]
+  ]
  }
 ]
