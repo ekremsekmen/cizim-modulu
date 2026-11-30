@@ -399,7 +399,7 @@ def yerlesim(g, cizim_sabitleri=None, acil_pano=True):
         else _yandaki_agirlik(g, S, mk, ag, acil_pano)
     )
     if mk.get("yeri") == "Kuyu üstü":
-        Y["hata"] = list(Y.get("hata") or []) + _regulator_cakismalari(g, Y)
+        Y["hata"] = list(Y.get("hata") or []) + _regulator_cakismalari(g, Y) + _levha_cakismalari(g, Y)
     return Y
 
 
@@ -502,6 +502,7 @@ def _yandaki_agirlik(g, S, mk, ag, acil_pano):
     if duvar:
         kutular = (kasnak, govde, agirlik_baglanti, kabin_baglanti, reg_govde)
         sase = _yandaki_kiris_sasesi(g, mk, kutular, reg_kasnak, hata)
+        reg_ayak = _ayak_levhada(reg_ayak, uc_levhalari(sase, makine.npu(mk["yan_yatak"])["b"], "x"))
     aski = g["aski"]
     return {
         "taban": taban,
@@ -570,6 +571,62 @@ def _yandaki_sase(S, taban, sol, G):
     if sol:
         return kab_r, (S["makine_sase_duvar"], sase_y[0], yakin_ray[0], sase_y[1])
     return kab_r, (yakin_ray[2], sase_y[0], G - S["makine_sase_duvar"], sase_y[1])
+
+
+def uc_levhalari(sase, b, yon):
+    """Duvardan duvara kirişlerin uçlarındaki bağlantı levhalarının plandaki
+    kutuları ( makine.upn_sase ile aynı:  kirişlerin arasında, duvarın dibinde,
+    UC_LEVHASI kalın ).  yon:  kirişlerin boyu ( "x" yandaki, "y" arkadaki ağırlık )."""
+    x0, y0, x1, y1 = sase[:4]
+    L = makine.UC_LEVHASI
+    if yon == "x":
+        return [(x0, y0 + b, x0 + L, y1 - b), (x1 - L, y0 + b, x1, y1 - b)]
+    return [(x0 + b, y0, x1 - b, y0 + L), (x0 + b, y1 - L, x1 - b, y1)]
+
+
+def _ayak_levhada(reg_ayak, levhalar):
+    """REGÜLATÖR AYAĞI LEVHADA BİTER ( 30 Kas ):  yandaki ağırlıkta duvardan duvara
+    kirişlerin arasında regülatörün duvara giden ayağı, kirişlerin ucundaki
+    levhanın tam yerine düşüyordu — çizimde ayak levhanın içinden duvara geçiyordu.
+    Levhanın arkası duvar:  ayak levhaya dayanır ( orada bağlanır ), levha kadar kısalır."""
+    x0, y0, x1, y1 = reg_ayak
+    for l in levhalar:
+        if ortusur(reg_ayak, l):
+            if l[0] <= x0 < l[2]:
+                x0 = l[2]
+            if l[0] < x1 <= l[2]:
+                x1 = l[0]
+    return (x0, y0, x1, y1)
+
+
+def _levha_cakismalari(g, Y):
+    """Kuyu üstündeki parçalar duvardan duvara kirişlerin uç levhalarının içine
+    girmemeli ( 30 Kas — regülatör ayağı girdiği hâlde hiçbir denetim söylemiyordu )."""
+    if not Y.get("duvardan_duvara") or Y.get("sase") is None:
+        return []
+    levhalar = uc_levhalari(Y["sase"], Y["yan_yatak"]["b"], Y.get("kiris_yonu", "y"))
+    hata = []
+    for ad, parca in (
+        ("regülatörün duvara giden ayağı", "reg_ayak"),
+        ("regülatör", "reg_govde"),
+        ("ağırlık halat bağlantısı", "agirlik_baglanti"),
+        ("kabin halat bağlantısı", "kabin_baglanti"),
+    ):
+        kutu = Y.get(parca)
+        if kutu is None:
+            continue
+        for l in levhalar:
+            if ortusur(kutu, l):
+                hata.append(
+                    sorun.Sorun(
+                        f"Kuyu üstünde {ad} makinenin duvardan duvara kirişlerinin uç levhasına giriyor.",
+                        _KIRISLER + ("regulator_ayak" if parca == "reg_ayak" else parca,),
+                        "kuyu_ustu",
+                        fark=sorun.ayrik(kutu, l),
+                    )
+                )
+                break
+    return hata
 
 
 def _yandaki_kiris_sasesi(g, mk, kutular, reg_kasnak, hata):

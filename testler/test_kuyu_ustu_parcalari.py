@@ -27,7 +27,7 @@ from cizim import kabin_ustu
 from cizim import kuyu_dibi
 from cizim import kuyu_ustu
 from cizim import sorunlu
-from temel import kutu_merkezi
+from temel import kutu_merkezi, ortusur
 from testler import altin_cizim
 from testler import gercek_projeler
 from testler.test_yerlesim_saglamligi import duzen_girdisi, standart_istek
@@ -172,6 +172,34 @@ class KorkulukKurali(unittest.TestCase):
         t = d["KU"]["tavan"]
         self.assertTrue(t[0] <= ic[0] < ic[2] <= t[2] and t[1] <= ic[1] < ic[3] <= t[3])
         self.assertEqual(d["ust_engel"]["revizyon"][1], "kuyu tavanı")
+
+
+class UcLevhasi(unittest.TestCase):
+    """30 Kas:  yandaki ağırlıkta duvardan duvara kirişlerin arasında regülatörün duvara giden
+    ayağı, kirişlerin ucundaki 10 mm levhanın içinden duvara geçiyordu — hiçbir denetim söylemiyordu.
+    Ayak levhanın yüzünde biter ( levhanın arkası duvar );  levhaya giren parça sorun olur."""
+
+    def _yerlesim(self, Q, yer, reg):
+        v = _standart(Q, yer, makine_raya_biniyor="Bina yapısına", regulator_yani=reg)
+        g, _A, _h = duzen_girdisi(v)
+        return g, kuyu_ustu.yerlesim(g)
+
+    def test_ayak_levhanin_yuzunde_biter(self):
+        for Q, yer, reg in ((800, "Sol", "Sağ"), (800, "Sağ", "Sol"), (1600, "Sol", "Sağ")):
+            with self.subTest(Q=Q, yer=yer, reg=reg):
+                g, Y = self._yerlesim(Q, yer, reg)
+                self.assertEqual(Y["kiris_yonu"], "x")
+                lev = kuyu_ustu.uc_levhalari(Y["sase"], Y["yan_yatak"]["b"], "x")
+                ayak = Y["reg_ayak"]
+                self.assertFalse(any(ortusur(ayak, l) for l in lev))
+                G = g["kuyu"]["genislik"]
+                self.assertEqual(ayak[2] if reg == "Sağ" else ayak[0], G - 10.0 if reg == "Sağ" else 10.0)
+                self.assertFalse([s for s in Y["hata"] if "uç levhası" in s])
+
+    def test_levhaya_giren_parca_sorun(self):
+        with mock.patch.object(kuyu_ustu, "_ayak_levhada", lambda ayak, _l: ayak):
+            _g, Y = self._yerlesim(800, "Sağ", "Sol")
+        self.assertTrue([s for s in Y["hata"] if "uç levhası" in s])
 
 
 if __name__ == "__main__":

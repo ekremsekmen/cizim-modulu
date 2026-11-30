@@ -164,8 +164,9 @@ jobs:
       fail-fast: false
       matrix:
         is: ["avan_dar", "care_tarama"]
-    #  avan_dar yerelde 2 işçiyle ~22 dk ( 27 Kas ölçümü, 94 senaryo );  care_tarama ~4 dk
-    timeout-minutes: 90
+    #  avan_dar yerelde 2 işçiyle ~22 dk ( 27 Kas ölçümü, 94 senaryo );  care_tarama ~4 dk.
+    #  CI'da avan_dar 74–76 dk ( #182, #183 );  #184'te 90 dk sınırına takıldı ( 75 / 94 ) — 120.
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
