@@ -996,6 +996,9 @@ def _iceri_olculeri(Y):
 #  Korkuluğun içeri alınma ölçüsünün kenar boyunca kayma adımı ( ÇİZİM KABULÜ ):
 #  yazının boyu + aralık — iki adımda yazı kendi eski yerinden tamamen çıkar
 _ICERI_ADIM = 80.0
+#  Kayan ölçünün aralığı örtüşen öbür ölçü sırasına en yakın uzaklığı ( ÇİZİM KABULÜ ):
+#  daha yakında iki ölçü çizgisi okla birlikte iç içe görünür
+_SIRA_PAYI = 20.0
 
 
 def _iceri_adaylari(o, tavan):
@@ -1054,12 +1057,26 @@ def _iceri_yerleri(Y, e):
             if x["tip"] == "yazi" or (x["tip"] == "olcu" and x.get("yazi"))
         ]
         siralar = [x["kot"] for x in iceri if x is not o and x["yon"] == o["yon"]]
+        #  Öbür ölçülerin sıraları ( 30 Kas, gece taraması A/22@2026113016:  "15" kayınca sığınma
+        #  sırasının kotuna — 165 + 700 + 165 — düşüyor, ilk 165'in üstüne biniyordu;  zincir
+        #  kapanmıyordu ):  aynı kotta ölçü olmaz, aralığı örtüşen sıraya da yaklaşılmaz
+        i = 0 if o["yon"] == "yatay" else 1
+        olculer = [
+            (x["kot"], min(x["a"][i], x["b"][i]), max(x["a"][i], x["b"][i]))
+            for x in diger
+            if x["tip"] == "olcu" and x["yon"] == o["yon"]
+        ]
+        a0, a1 = min(o["a"][i], o["b"][i]), max(o["a"][i], o["b"][i])
         cizgi0, uzak0, silinen0 = deneme()
         for d, ote in _iceri_adaylari(o, tavan):
             aday = _kaydirilmis(o, d, ote)
             k = geometri.yazi_kutusu(aday)
             if (
                 any(abs(aday["kot"] - s) < _ICERI_ADIM for s in siralar)
+                or any(
+                    abs(aday["kot"] - s) < 0.5 or (abs(aday["kot"] - s) < _SIRA_PAYI and b0 < a1 and a0 < b1)
+                    for s, b0, b1 in olculer
+                )
                 or any(ortusur(k, b) for b in yazilar + parcalar)
                 or kenarlar.kesisir(k, 2.0)
                 or any(x is aday or q is aday for x, q, _b in geometri.cizgiye_binen_yazilar(diger + [aday]))
