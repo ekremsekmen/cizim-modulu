@@ -889,7 +889,9 @@ def ciz(g, cizim_sabitleri=None):
     #  Sıfır boylu ölçü çizilmez  ( sığınma alanı kenara dayanmışsa )
     e = [el for el in e if not (el["tip"] == "olcu" and el["uzunluk"] < 1e-6)]
     geometri.yazilari_yerlestir(e, kaydir=True)
-    geometri.parcadan_kaydir(e, ek_katman=("KAPI",))
+    #  Karşı ağırlık da engel ( 30 Kas, gece:  arkadaki ağırlıkta sığınma yerinin "45"i bloğun üstündeydi );
+    #  sırasında yer yoksa kılavuzla ( parcadan_kaydir )
+    geometri.parcadan_kaydir(e, ek_katman=("KAPI", "AGIRLIK"), kilavuz=True)
     return e
 
 

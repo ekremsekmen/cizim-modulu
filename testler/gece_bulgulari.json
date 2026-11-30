@@ -577,5 +577,96 @@
    }
   ],
   "tanim": "630-md|g-40|d+40|n13|h3800|v2.5|dip2490|ust4130 — ilk gece ( tohum 20261129 ):  +100 genişlikte korkuluk 1,10 m:  seçici tavan + makine dairesini bulamayıp 'sığmaz' diyordu ( G4 )"
+ },
+ {
+  "kimlik": "A/807@20261129",
+  "tur": "cizim",
+  "veri": {
+   "asansorler": [
+    {
+     "beyan_yuku": 800,
+     "kabin_genisligi": 1350,
+     "kabin_derinligi": 1400,
+     "kapi_genisligi": 900,
+     "kuyu_genisligi": 2300,
+     "kuyu_derinligi": 2100,
+     "agirlik_yeri": "Arka",
+     "kat_kapisi_tipi": "Otomatik Merkezi",
+     "aski_duzeni": "Kabin üstü",
+     "son_kat_yuksekligi": 5000,
+     "makine_raya_biniyor": "Bina yapısına",
+     "kuyu_duvar_sag": 300,
+     "agirlik_kasnak_capi": 470,
+     "ray_kapi_arasi": 1370,
+     "kabin_konsol_arasi": 2920
+    }
+   ],
+   "proje_geneli": {
+    "mk_yok": true
+   },
+   "sabitler": {},
+   "asansor": 0
+  },
+  "tanim": "kapi|800 Arka Otomatik Merkezi  [('kuyu_duvar_sag', 300), ('agirlik_kasnak_capi', 470), ('ray_kapi_arasi', 1370), ('kabin_konsol_arasi', 2920)] — ilk gece ( tohum 20261129 ):  kabin üstünde korkuluk içeri alınma ölçüsü '37,5' şase kirişindeydi — sırasında yer yok, kılavuzla ( D4 )",
+  "degisen": [
+   [
+    "kuyu_duvar_sag",
+    300
+   ],
+   [
+    "agirlik_kasnak_capi",
+    470
+   ],
+   [
+    "ray_kapi_arasi",
+    1370
+   ],
+   [
+    "kabin_konsol_arasi",
+    2920
+   ]
+  ]
+ },
+ {
+  "kimlik": "A/1896@20261129",
+  "tur": "cizim",
+  "veri": {
+   "asansorler": [
+    {
+     "beyan_yuku": 1000,
+     "kabin_genisligi": 960,
+     "kabin_derinligi": 2100,
+     "kapi_genisligi": 900,
+     "kuyu_genisligi": 2090,
+     "kuyu_derinligi": 2800,
+     "agirlik_yeri": "Arka",
+     "kat_kapisi_tipi": "Manuel Sol",
+     "aski_duzeni": "Kabin üstü",
+     "son_kat_yuksekligi": 5000,
+     "makine_raya_biniyor": "Bina yapısına",
+     "kabin_kasnak_capi": 290
+    }
+   ],
+   "proje_geneli": {
+    "mk_yok": true
+   },
+   "sabitler": {},
+   "asansor": 0
+  },
+  "tanim": "kapi|1000 Arka Manuel Sol  [('kuyu_genisligi', 2090), ('kabin_genisligi', 960), ('kabin_kasnak_capi', 290)] — ilk gece ( tohum 20261129 ):  kabin üstünde sığınma yerinin '45'i karşı ağırlık bloğundaydı — kılavuzla ( D4 )",
+  "degisen": [
+   [
+    "kuyu_genisligi",
+    2090
+   ],
+   [
+    "kabin_genisligi",
+    960
+   ],
+   [
+    "kabin_kasnak_capi",
+    290
+   ]
+  ]
  }
 ]
