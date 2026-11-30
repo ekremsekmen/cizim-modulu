@@ -241,8 +241,20 @@ def _engeller(e, siginma=True, olcu_cizgisi=True):
         elif el["tip"] == "yazi":
             yazilar.append(geometri.sinir([el]))
         else:
-            kutular.append(geometri.sinir([el]))
+            kutular.append(_cizilen_kutu(el))
     return kutular, yazilar
+
+
+def _cizilen_kutu(el):
+    """Elemanın ÇİZİLEN kutusu:  zarfı ve biçiminin noktaları.  Ray konsolunun kolunun zarfı
+    bilerek dardır ( geometri — kuyu dibi gergisi konsola "çarpmasın" ), çizilen biçimi
+    ( konsol çifti ) konsolun bütün boyuncadır:  yük kutusu zarfa bakınca çizilen plakanın
+    üstüne konuyordu ( 30 Kas, ilk gece taraması — 'FKR' / KONSOL kol, 4 düzen )."""
+    k = geometri.sinir([el])
+    for b in el.get("bicim") or []:
+        for x, y in b["noktalar"]:
+            k = (min(k[0], x), min(k[1], y), max(k[2], x), max(k[3], y))
+    return k
 
 
 def _kesisir(p, q, kutu, pay=0.0):

@@ -3281,9 +3281,21 @@ def yazilari_coz(e, tasinir, ek_katman=()):
 
 def kesit_duzlemleri(g):
     """A-A düzleminin x'i ( kabin ekseni ) ve B-B düzleminin y'si ( kabinin
-    arkası ile arka duvarın ortası )."""
-    k, kb = g["kuyu"], g["kabin"]
-    arka = kb["on_pay"] + kb["derinlik"] + sabitler.sabitler(g.get("_cizim_sabitleri"))["kabin_pano_arka"]
+    arkası ile arka duvarın ortası ).
+
+    ARKADAKİ AĞIRLIKTA ( 30 Kas, gece taraması A/1922 ):  kabinin arkası ile duvarın ortası
+    ağırlığın içinden geçiyordu — düzlemin önüne taşan parçalar ( blok, tampon sacı ) çiziliyor,
+    taşmayanlar ( tampon gövdesi, raylar, patenler ) çizilmiyordu;  hangisinin görüneceği ağırlık
+    rayı – duvar ölçüsüne bağlıydı.  B-B karşı ağırlığı tamponunda gösterir:  düzlem ağırlığın en
+    arkadaki parçası ( blok, paten, tampon sacı — hepsi ağırlık ekseninde ) ile duvarın ortasında."""
+    k, kb, ag = g["kuyu"], g["kabin"], g["agirlik"]
+    S = sabitler.sabitler(g.get("_cizim_sabitleri"))
+    arka = kb["on_pay"] + kb["derinlik"] + S["kabin_pano_arka"]
+    if ag.get("yeri") == "Arka":
+        arka = max(
+            arka,
+            k["derinlik"] - ag["ray_duvar"] + max(ag["derinlik"], S["paten_boy"], S["tampon_taban"]) / 2.0,
+        )
     return k["genislik"] / 2.0 + kb["kaciklik_y"], (arka + k["derinlik"]) / 2.0
 
 

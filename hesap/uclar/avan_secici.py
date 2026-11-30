@@ -523,10 +523,26 @@ def _oneri_sec(v, kapi_kilidi=False, bina_once=False, yalniz_yerlesim=False, kil
     bina_once:  sıra tersine — önce mimardan istenecek ölçü.  Yerleşim adımı ( kaçıklık ) bazen
     sorunu yalnız kabini küçülterek çözülür hâle getirir ( kabin değişmez → çıkmaz );  aynı
     aday bu sırayla bir kez daha denenir ( _sec.yerlesim )."""
-    #  Çare araması seçicinin uyarlama aşamasının parçası:  kendi aşamaları ve sınamaları ekrana gitmez
-    with asamalar.sessiz():
-        careler = care_uclari.coz(v, 0, None, _CareButcesi())["careler"]
-    oneriler = [
+
+    def oneriler_(zincir):
+        #  Çare araması seçicinin uyarlama aşamasının parçası:  kendi aşamaları ve sınamaları ekrana gitmez
+        with asamalar.sessiz():
+            careler = care_uclari.coz(v, 0, None, _CareButcesi(), zincir=zincir)["careler"]
+        return _suz(careler, v, kapi_kilidi, yalniz_yerlesim, kilit)
+
+    #  Yeni sorun açmayan öneri yoksa yeni sorun açanı ( zincir — care_uclari.coz ):  açtığı sorunu
+    #  uyarlamanın ( _uyarla ) bir sonraki adımı çözer.  Tek ölçünün çözemediği sorun ( 30 Kas,
+    #  gece B/127:  korkuluk 1,10 → kuyu tavanı, tavan → makine dairesi ) "sığmaz" sanılıyordu
+    oneriler = oneriler_(False) or oneriler_(True)
+    oneriler.sort(
+        key=lambda o: (bool(o["ortaya_cikan"] or o["hesapta_ortaya_cikan"]), o["bina"] != bina_once)
+    )
+    return oneriler[0] if oneriler else None
+
+
+def _suz(careler, v, kapi_kilidi, yalniz_yerlesim, kilit):
+    """Çarelerin önerilerinden seçicinin kullanabilecekleri ( _oneri_sec )."""
+    return [
         o
         for c in careler
         for o in c["oneriler"]
@@ -546,10 +562,6 @@ def _oneri_sec(v, kapi_kilidi=False, bina_once=False, yalniz_yerlesim=False, kil
             )
         )
     ]
-    oneriler.sort(
-        key=lambda o: (bool(o["ortaya_cikan"] or o["hesapta_ortaya_cikan"]), o["bina"] != bina_once)
-    )
-    return oneriler[0] if oneriler else None
 
 
 def _uyarla(v, d, sina, kapi_kilidi=False, bina_once=False, yalniz_yerlesim=False, adim=AZAMI_ADIM):
@@ -1183,8 +1195,9 @@ def _sec_kapisiz(m):
     return sonuc
 
 
-#  İstenen ölçüyle yeniden seçim en çok bu kadar kez ( _tek_seferde )
-AZAMI_YENIDEN = 2
+#  İstenen ölçüyle yeniden seçim en çok bu kadar kez ( _tek_seferde ).  30 Kas ( gece B/84:  2500 kg,
+#  kuyu dibi -1,14 → -1,31 isteniyor, -1,31 girilince -1,32;  üçüncü turda oturuyor ):  2 → 3
+AZAMI_YENIDEN = 3
 
 
 def _dogrula(m, r):
@@ -1237,8 +1250,11 @@ def _tek_seferde(m, r, t0):
         if a2 is None or a2["durum"] not in ("gereken", "uygun"):
             continue
         if a2["durum"] == "uygun":
-            #  İstek seçeneğin yerleşimininki:  doğrulayan seçimden
-            aday["istek"] = a2["istek"]
+            #  İstek seçeneğin yerleşimininki:  doğrulayan seçimden — seçimleri ve açık ürün bölümleri
+            #  de onunki ( 30 Kas, gece B/169:  istek arka yerleşimin, açık bölümler yanınkiydi —
+            #  hesapta düşen makine konstrüksiyonu ekranda söylenmiyordu )
+            for k in ("istek", "secimler", "acik_bolumler"):
+                aday[k] = a2[k]
         if _bedel(aday["gereken"]) < _bedel(sonuc["gereken"]):
             secenek = [{"yerlesim": sonuc.get("yerlesim"), "gereken": sonuc["gereken"]}]
             sonuc = aday

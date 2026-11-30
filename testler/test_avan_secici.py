@@ -597,7 +597,13 @@ class AvanSecici(unittest.TestCase):
                     "istek": "arka istek",
                     "gereken": [{"anahtar": "kuyu_genisligi", "eski": "1600", "yeni": 1610.0}],
                 }
-            return {"durum": "uygun", "sinama": 1, "istek": f"istek {m2['kuyu_genisligi']}"}
+            return {
+                "durum": "uygun",
+                "sinama": 1,
+                "istek": f"istek {m2['kuyu_genisligi']}",
+                "secimler": f"seçimler {m2['kuyu_genisligi']}",
+                "acik_bolumler": [f"bölüm {m2['kuyu_genisligi']}"],
+            }
 
         with mock.patch.object(avan_secici, "_sec", side_effect=sec):
             r = avan_secici._tek_seferde(
@@ -609,6 +615,8 @@ class AvanSecici(unittest.TestCase):
             [("kuyu_genisligi", 1720.0), ("kuyu_derinligi", 1690.0)],
         )
         self.assertEqual(r["istek"], "istek 1720")
+        #  Seçimleri ve açık bölümleri de isteğinki ( 30 Kas, gece B/169 )
+        self.assertEqual((r["secimler"], r["acik_bolumler"]), ("seçimler 1720", ["bölüm 1720"]))
         self.assertEqual(
             [(x["yerlesim"], [(g["anahtar"], g["yeni"]) for g in x["gereken"]]) for x in r["secenek"]],
             [("ağırlık arkada", [("kuyu_derinligi", 1945.0), ("kuyu_genisligi", 1610.0)])],

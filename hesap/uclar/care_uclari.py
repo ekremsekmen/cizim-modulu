@@ -378,8 +378,9 @@ def _form_kurali_uyar(anahtar, deger, alan):
     )
 
 
-def _turevle(veri, i, once, sorunlar, degerler, gizli, alan, butce, ortulu):
-    """Türev adaylarını sınar:  [ { anahtar , yeni , gider , yontem } ] ( kabul edilenler )."""
+def _turevle(veri, i, once, sorunlar, degerler, gizli, alan, butce, ortulu, zincir=False):
+    """Türev adaylarını sınar:  [ { anahtar , yeni , gider , yontem } ] ( kabul edilenler ).
+    zincir:  yeni sorun açan aday da kabul ( yeni sorunlar "ortaya"da ) — yalnız seçici ( coz )."""
     adaylar = _turev_adaylari(sorunlar, degerler, gizli, alan)
 
     def sira(ka):
@@ -399,13 +400,13 @@ def _turevle(veri, i, once, sorunlar, degerler, gizli, alan, butce, ortulu):
                 return kabul
             denenen.add((k, v))
             r = _sonucu(once, butce.durum(girdi_yaz(veri, i, k, v), i), ortulu)
-            if not r["yeni"] and not r["kotu"] and r["gider"]:
+            if (zincir or not r["yeni"]) and not r["kotu"] and r["gider"]:
                 kabul.append(
                     {
                         "anahtar": k,
                         "yeni": v,
                         "gider": r["gider"],
-                        "ortaya": r["ortaya"],
+                        "ortaya": r["ortaya"] + r["yeni"],
                         "hesapta": r["hesapta"],
                         "yontem": "türev",
                     }
@@ -619,11 +620,18 @@ def _taramayla(veri, i, once, sorunlar, degerler, gizli, alan, butce, cozulen, o
     return kabul
 
 
-def coz(veri, i=0, onceki=None, butce=None):
+def coz(veri, i=0, onceki=None, butce=None, zincir=False):
     """Aktif asansörün her sorununun doğrulanmış çareleri:
     { careler:  [ { metin , oneriler:  [ … ] } ] , sinama , tamamlandi , neden , sure }.
     tamamlandi:  arama bütçeye ( neden "sinama" ) ya da güvenlik süresine
-    ( "sure" ) takılmadan bitti mi — takıldıysa çareler eksik olabilir."""
+    ( "sure" ) takılmadan bitti mi — takıldıysa çareler eksik olabilir.
+
+    zincir ( YALNIZ SEÇİCİ — avan_secici._oneri_sec;  30 Kas, gece B/127 ):  sorunu gideren ama
+    YENİ SORUN AÇAN türev adayı da döner;  açtığı sorunlar "ortaya_cikan"da.  Bazı sorunlar
+    tek ölçüyle çözülmez:  geniş kuyuda korkuluk 1,10 m olur, kuyu tavanı yükselmeli;  tavan
+    tek başına yükselince makine dairesinde tabliyenin üstündeki temiz yükseklik yetmez.
+    Seçici adım adım uyarlar:  ikinci sorunu bir sonraki adım çözer.  Kullanıcının çare
+    kutusunda ( api_care ) yeni sorun açan öneri gösterilmez."""
     t0 = time.monotonic()
     butce = butce or Butce()
     ilk = butce.kalan
@@ -634,7 +642,7 @@ def coz(veri, i=0, onceki=None, butce=None):
     #  Denetim ilk hatada durduğu için bugün görünmeyen ( ama var olan ) sorunlar
     ortulu = {kimlik(h) for h in cizim_uclari.genis_sorunlar(veri, i)} - set(once[0])
     kabul = _son_degisiklikle(veri, i, once, onceki, alan, gizli, butce, ortulu)
-    kabul += _turevle(veri, i, once, sorunlar, degerler, gizli, alan, butce, ortulu)
+    kabul += _turevle(veri, i, once, sorunlar, degerler, gizli, alan, butce, ortulu, zincir)
     girilen = dict(veri.get("proje_geneli") or {}, **veri["asansorler"][i])
     cozulen = {x for c in kabul for x in c["gider"]}
     oncelikli = {x for x in once[0] if x not in cozulen}

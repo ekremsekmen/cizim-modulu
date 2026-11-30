@@ -1037,7 +1037,13 @@ def _iceri_yerleri(Y, e):
         return geometri.olcu_yazisi_olcutleri(kopya)
 
     for o in iceri:
-        if not any(x is o for x, _q, _b in geometri.cizgiye_binen_yazilar(e)):
+        cizgide = any(x is o for x, _q, _b in geometri.cizgiye_binen_yazilar(e))
+        #  Yazı bir parçaya ( şasenin kirişi, karşı ağırlık ) biniyorsa da kayar ( 30 Kas, ilk gece
+        #  taraması:  arkadaki ağırlıkta "15" / "37,5" şase kirişinin üstündeydi, 3 düzen ) — adaylar
+        #  zaten parçaya binmeyenler;  o zaman çizgi sayısı artmamalı ( azalması gerekmez )
+        k0 = geometri.yazi_kutusu(o)
+        parcada = any(ortusur(k0, b) for b in parcalar) or kenarlar.kesisir(k0, 2.0)
+        if not (cizgide or parcada):
             continue
         diger = [x for x in e if x is not o]
         yazilar = [
@@ -1058,7 +1064,11 @@ def _iceri_yerleri(Y, e):
             ):
                 continue
             cizgi, uzak, silinen = deneme(o, aday)
-            if cizgi < cizgi0 and uzak <= uzak0 + 1e-6 and silinen <= silinen0 + 1e-6:
+            if (
+                (cizgi < cizgi0 or (not cizgide and cizgi <= cizgi0))
+                and uzak <= uzak0 + 1e-6
+                and silinen <= silinen0 + 1e-6
+            ):
                 o.update(aday)
                 break
 
