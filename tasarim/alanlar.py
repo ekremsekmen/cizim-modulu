@@ -912,19 +912,20 @@ _GRUPLAR = (
             #  Standartlarda böyle bir çizelge yoktur — TS EN 81-20 / 81-50 kabin
             #  kütlesini ( P ) hep GİRDİ olarak tanımlar;  tablo ofisin kendi
             #  imalatçı deneyimidir ve avan tarafında da aynı yerden okunur.
-            #  VARSAYILANI 700'DÜR:  örnek projenin değeri ve doğrulama testlerinin
-            #  dayanağı odur.  Beyan yükü değiştirildiğinde arayüz alanı tablodan
-            #  günceller.
+            #  VARSAYILANI YOK ( 1 Ara — bug denetimi B1–B3 ):  boş da gönderilmeyen de ofis
+            #  tablosundan dolar ( uygulama_istegi.asansor_girdileri ).  Hesabın örnek projesi
+            #  700'ü kendisi taşır ( mukavemet_girdi.ORNEK_KABIN_AGIRLIGI ).
             A(
                 "kabin_agirligi",
                 "Kabin ağırlığı",
                 "kg",
                 "sayi",
                 None,
-                700,
+                None,
                 kaynak=GIRDI,
                 sozlesme=MUK,
                 gelismis=True,
+                opsiyonel=True,
                 bolen=True,
                 bilgi=(
                     "P — kabinin BOŞ ağırlığı ( iskelet, döşeme, duvarlar, kapı ). Gezici kablo ve denge "
@@ -3289,6 +3290,9 @@ def azami_asimi(anahtar, d):
 #  alanda yakalanır.  Sayı uydurulmaz:  dayanağı olmayan alan bilerek aralıksızdır ( OLAGAN_YOK ).
 OLAGAN_KAT = 5
 OLAGAN_GOZLEM = {
+    #  Varsayılanı kalktı ( 1 Ara — boşsa ofis tablosundan );  aralık eskisi gibi 700'den ( 140 – 3.500 ):
+    #  ofis tablosunun 450 – 2.500 kg kütleleri ( 500 – 1.900 ) içinde
+    "kabin_agirligi": 700.0,
     "kuyu_duvar_on": 200.0,
     "kuyu_duvar_arka": 200.0,
     "kuyu_duvar_sol": 200.0,

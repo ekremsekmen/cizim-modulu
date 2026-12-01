@@ -447,6 +447,9 @@ SECENEKLER = {
 #  KAYNAK ÖRNEKTEN BİLEREK AYRILAN VARSAYILANLAR  ( anahtar → ( değer , neden ) ).
 BILEREK_DEGISEN_VARSAYILAN = {
     "yan_yatak": (140, "makine kirişi — sahada genelde NPU 140 ( kullanıcı kararı )"),
+    #  1 Ara ( bug denetimi B1–B3, kullanıcı onayı ):  alanın varsayılanı yok — boş da gönderilmeyen de
+    #  ofis tablosundan;  örnek projenin 700'ü mukavemet_girdi.ORNEK_KABIN_AGIRLIGI'nda ( TEST 9 / 10 aynı )
+    "kabin_agirligi": (None, "boş kabin kütlesi — boşsa ofis tablosundan ( kullanıcı kararı 1 Ara )"),
     #  Kaynak örnek 0,8 taşıyor;  o sayı ofis Excel'inin b = 0,67·v² + 0,13·v
     #  bağıntısının YALNIZ v = 1 m/s değeridir ve sabitlenmişti.  EN 81-50
     #  m.5.11.2.2.2 hesaba girecek en küçük yavaşlamayı 0,5 m/s² der;  referans

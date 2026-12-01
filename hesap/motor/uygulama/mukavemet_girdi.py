@@ -316,6 +316,12 @@ def arayuz_alanlari():
     }
 
 
+#  HESABIN ÖRNEK PROJESİNİN BOŞ KABİN KÜTLESİ ( kg ):  referans hesabın değeri — doğrulama testlerinin
+#  dayanağı.  1 Ara'dan beri alanın varsayılanı yok ( boşsa ofis tablosundan );  örnek proje onu kendisi
+#  taşır.  Uygulamanın istekleri ( uygulama_istegi ) bunu almaz:  gönderilmeyen kabin tablodandır.
+ORNEK_KABIN_AGIRLIGI = 700
+
+
 def varsayilanlar():
     """Örnek projenin girdileri — arayüzün açılış değerleri."""
     g = {}
@@ -323,6 +329,7 @@ def varsayilanlar():
         if tur == "hesap":
             continue
         g[anahtar] = var
+    g["kabin_agirligi"] = ORNEK_KABIN_AGIRLIGI
     g = tamamla(g)
     #  ÇİZİMDEN TÜRETİLENLER VARSAYILANDA BOŞ KALIR:  hesap varsayılanların
     #  üstüne girdiyi yazıp yeniden tamamlar;  burada doldurulsalardı

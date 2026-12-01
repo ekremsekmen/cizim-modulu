@@ -5,7 +5,9 @@ onlara bakar );  seçici ( uclar/avan_secici ) avan çizimine bunlardan başlar.
   · Çizim temiz;  hesap çalışır;  avanı bağlayan bölümler ( sığınma alanları, kabin alanı,
     tamponlar ) uygun.
   · Düşen bölümler dosyada yazanlardır ( "acik_bolumler" — yalnız ürün bölümleri ):  450 kg'da
-    hiç yok;  1600 kg ve üstünde tahrik / halat açık kalır ( kullanıcı, 14 Kas:  "çıksın" ).
+    hiç yok;  1600 kg ve üstünde halat / makine konstrüksiyonu ( 2500'de kabin rayı ) açık kalır
+    ( kullanıcı, 14 Kas:  "çıksın" ).  1 Ara:  boş kabin ofis tablosundan ( eskiden 700 ) — karşı
+    ağırlık ağırlaşır:  dolgu çift sıra ( derinlik 300 — iki 150lik blok ), paten arası 3.400.
   · Seçici her birini kendi kuyusunda "uygun" bulur.
 """
 

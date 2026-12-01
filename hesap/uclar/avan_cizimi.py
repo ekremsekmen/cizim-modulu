@@ -167,6 +167,9 @@ def mimari(a, ortak, sabitler=None):
     #  Kartın kabini ( boşsa seçici hazır asansörünkini alır ) ve trafiğin kişisi ( kabin taşımalı )
     m.update({p: a.get(k) for k, (p, _ad) in KABIN.items()})
     m["kisi"] = a.get("kapasite")
+    #  Kartın boş kabin kütlesi ( "Gk elle" ):  avan hesabıyla çizim aynı kabinle ( 1 Ara )
+    if _sayi(a.get("Gk_elle")) is not None:
+        m["kabin_agirligi"] = _sayi(a.get("Gk_elle"))
     if not m["mk_yok"]:
         m.update({k: ortak.get(k) for k in avan_secici.MIMARI_GENEL})
     m.update(_beyan(a, sabitler))

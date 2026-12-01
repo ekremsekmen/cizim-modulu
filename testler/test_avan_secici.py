@@ -230,13 +230,15 @@ class AvanSecici(unittest.TestCase):
 
     def test_urun_bolumu_avani_engellemez(self):
         """Kullanıcı ( 12 Kas ):  "tahrikle alakalı bir işimiz yok ki, avan projesi bu".
-        1600 kg'da tahrik yeteneği hiçbir seçimle geçmiyor;  asansör yine çizilir, geçmeyen bölüm
-        söylenir.  Avanı bağlayan bölüm ise hep engeldir.  ( 30 Kas'a dek 1250 kg 1,6 m/s'ydi:  taslaklar
-        boş kabini ofis tablosundan alınca 1250'de tahrik geçiyor. )"""
-        t = PAKETLER[(1600, True)]
+        2500 kg'da ürün bölümleri ( askı halatları, kabin rayları ) hiçbir seçimle geçmiyor;  asansör yine
+        çizilir, geçmeyen bölüm söylenir.  Avanı bağlayan bölüm ise hep engeldir.  ( Örnek 30 Kas'a dek
+        1250 kg 1,6 m/s, 1 Ara'ya dek 1600 kg'dı:  boş kabin ofis tablosundan alınınca ikisinde de seçici
+        her bölümü geçiriyor. )"""
+        t = PAKETLER[(2500, True)]
         r = avan_secici.sec(mimari(t))
         self.assertEqual(r["durum"], "uygun", r)
-        self.assertEqual(r["acik_bolumler"], ["tahrik_yetenegi"])
+        self.assertTrue(r["acik_bolumler"])
+        self.assertLessEqual(set(r["acik_bolumler"]), set(t["acik_bolumler"]))
         self.temiz(r)
 
     def test_beyan_aynen_durur(self):
