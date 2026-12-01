@@ -77,8 +77,13 @@
   "durum": "uygun"
  },
  "aski|1600-md|2": {
-  "agirlik": "Sağ",
-  "durum": "uygun"
+  "beyan": [
+   [
+    "aski_orani",
+    "1"
+   ]
+  ],
+  "durum": "beyan"
  },
  "aski|1600|1": {
   "beyan": [
@@ -98,8 +103,13 @@
   "durum": "uygun"
  },
  "aski|2000-md|2": {
-  "agirlik": "Sağ",
-  "durum": "uygun"
+  "beyan": [
+   [
+    "aski_orani",
+    "1"
+   ]
+  ],
+  "durum": "beyan"
  },
  "aski|2000|1": {
   "beyan": [
@@ -119,8 +129,13 @@
   "durum": "uygun"
  },
  "aski|2500-md|2": {
-  "agirlik": "Sağ",
-  "durum": "uygun"
+  "beyan": [
+   [
+    "aski_orani",
+    "1"
+   ]
+  ],
+  "durum": "beyan"
  },
  "aski|2500|1": {
   "beyan": [
@@ -2031,7 +2046,14 @@
  },
  "kuyu|1600-md|g-200|d-100|k0": {
   "agirlik": "Sağ",
-  "durum": "uygun"
+  "durum": "gereken",
+  "gereken": [
+   [
+    "kuyu_genisligi",
+    2160.0
+   ]
+  ],
+  "yeniden": "uygun"
  },
  "kuyu|1600|g+0|d+300|k0": {
   "agirlik": "Sağ",
@@ -2051,11 +2073,25 @@
  },
  "kuyu|1600|g-200|d+300|k0": {
   "agirlik": "Sağ",
-  "durum": "uygun"
+  "durum": "gereken",
+  "gereken": [
+   [
+    "kuyu_genisligi",
+    2160.0
+   ]
+  ],
+  "yeniden": "uygun"
  },
  "kuyu|1600|g-200|d-100|k0": {
   "agirlik": "Sağ",
-  "durum": "uygun"
+  "durum": "gereken",
+  "gereken": [
+   [
+    "kuyu_genisligi",
+    2160.0
+   ]
+  ],
+  "yeniden": "uygun"
  },
  "kuyu|2000-md|g+0|d+300|k0": {
   "agirlik": "Arka",
@@ -2872,7 +2908,7 @@
    ],
    [
     "mk_genislik",
-    2350.0
+    2580.0
    ]
   ],
   "yeniden": "uygun"
@@ -2884,10 +2920,6 @@
    [
     "mk_uzunluk",
     3850.0
-   ],
-   [
-    "mk_genislik",
-    2350.0
    ]
   ],
   "yeniden": "uygun"
@@ -2902,11 +2934,11 @@
   "gereken": [
    [
     "mk_uzunluk",
-    1950.0
+    2450.0
    ],
    [
     "mk_genislik",
-    2700.0
+    2450.0
    ]
   ],
   "yeniden": "uygun"
@@ -2916,8 +2948,12 @@
   "durum": "gereken",
   "gereken": [
    [
+    "mk_uzunluk",
+    2450.0
+   ],
+   [
     "mk_genislik",
-    2700.0
+    2280.0
    ]
   ],
   "yeniden": "uygun"
@@ -2932,11 +2968,11 @@
   "gereken": [
    [
     "mk_uzunluk",
-    1550.0
+    1540.0
    ],
    [
     "mk_genislik",
-    2750.0
+    2580.0
    ]
   ],
   "yeniden": "uygun"
@@ -2947,7 +2983,7 @@
   "gereken": [
    [
     "mk_genislik",
-    2750.0
+    2580.0
    ]
   ],
   "yeniden": "uygun"
@@ -2958,7 +2994,7 @@
   "gereken": [
    [
     "mk_genislik",
-    2750.0
+    2580.0
    ]
   ],
   "yeniden": "uygun"
