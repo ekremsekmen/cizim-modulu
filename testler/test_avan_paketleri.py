@@ -7,7 +7,7 @@ onlara bakar );  seçici ( uclar/avan_secici ) avan çizimine bunlardan başlar.
   · Düşen bölümler dosyada yazanlardır ( "acik_bolumler" — yalnız ürün bölümleri ):  450 kg'da
     hiç yok;  1600 kg ve üstünde halat / makine konstrüksiyonu ( 2500'de kabin rayı ) açık kalır
     ( kullanıcı, 14 Kas:  "çıksın" ).  1 Ara:  boş kabin ofis tablosundan ( eskiden 700 ) — karşı
-    ağırlık ağırlaşır:  dolgu çift sıraya yakın derinlikle ( 200 – 300 ), paten arası 3.400.
+    ağırlık ağırlaşır:  dolgu çift sıra ( derinlik 300 — iki 150lik blok ), paten arası 3.400.
   · Seçici her birini kendi kuyusunda "uygun" bulur.
 """
 

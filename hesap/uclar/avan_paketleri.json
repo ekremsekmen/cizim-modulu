@@ -59,7 +59,7 @@
       "kuyu_dibi_kotu": "-1,60",
       "kuyu_tavani_kotu": "+19,20",
       "agirlik_malzemesi": "Pik Döküm",
-      "agirlik_derinligi": "200"
+      "agirlik_derinligi": "300"
     },
     "proje_geneli": {
       "mk_yok": "true"
@@ -95,7 +95,7 @@
       "kuyu_dibi_kotu": "-1,60",
       "kuyu_tavani_kotu": "+19,20",
       "agirlik_malzemesi": "Pik Döküm",
-      "agirlik_derinligi": "250",
+      "agirlik_derinligi": "300",
       "agirlik_ray_profili": "70 x 65 x 9"
     },
     "proje_geneli": {
@@ -214,7 +214,7 @@
       "kuyu_tavani_kotu": "+19,20",
       "md_zemini_kotu": "+18,15",
       "agirlik_malzemesi": "Pik Döküm",
-      "agirlik_derinligi": "200"
+      "agirlik_derinligi": "300"
     },
     "proje_geneli": {
       "mk_yok": "false",
@@ -259,7 +259,7 @@
       "kuyu_tavani_kotu": "+19,20",
       "md_zemini_kotu": "+18,15",
       "agirlik_malzemesi": "Pik Döküm",
-      "agirlik_derinligi": "250"
+      "agirlik_derinligi": "300"
     },
     "proje_geneli": {
       "mk_yok": "false",
