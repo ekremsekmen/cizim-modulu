@@ -891,7 +891,7 @@ def ciz(g, cizim_sabitleri=None):
     geometri.yazilari_yerlestir(e, kaydir=True)
     #  Karşı ağırlık da engel ( 30 Kas, gece:  arkadaki ağırlıkta sığınma yerinin "45"i bloğun üstündeydi );
     #  sırasında yer yoksa kılavuzla ( parcadan_kaydir )
-    geometri.parcadan_kaydir(e, ek_katman=("KAPI", "AGIRLIK"), kilavuz=True)
+    geometri.parcadan_kaydir(e, ek_katman=("KAPI", "AGIRLIK", "KORKULUK"), kilavuz=True)
     return e
 
 

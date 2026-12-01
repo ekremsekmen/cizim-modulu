@@ -708,5 +708,97 @@
     0.43
    ]
   ]
+ },
+ {
+  "kimlik": "A/777@2026120111",
+  "tur": "cizim",
+  "veri": {
+   "asansorler": [
+    {
+     "beyan_yuku": 2000,
+     "kabin_genisligi": 1500,
+     "kabin_derinligi": 2700,
+     "kapi_genisligi": 1300,
+     "kuyu_genisligi": 2450,
+     "kuyu_derinligi": 3150,
+     "agirlik_yeri": "Sağ",
+     "aski_orani": 1,
+     "kat_kapisi_tipi": "Teleskopik 3 Kanat Sol",
+     "kolon_kesit": 5.88,
+     "tahrik_kasnak_capi": 320,
+     "kabin_kasnak_capi": 260,
+     "dikine_kiris": 50
+    }
+   ],
+   "proje_geneli": {
+    "mk_yok": false,
+    "mk_uzunluk": 4700,
+    "mk_genislik": 2700
+   },
+   "sabitler": {},
+   "asansor": 0
+  },
+  "tanim": "ana|2000 Sağ MD {'aski_orani': 1}  [('kolon_kesit', 5.88), ('tahrik_kasnak_capi', 320), ('kabin_kasnak_capi', 260), ('dikine_kiris', 50)] — 1 Ara ( tohum 2026120111 ):  makine dairesinde çalışma alanının 500'ü ile bakım alanının 600'ü aynı düşey hatta ( zincir kapanmıyor 1100 / 4651,5 )"
+ },
+ {
+  "kimlik": "A/2351@2026120111",
+  "tur": "cizim",
+  "veri": {
+   "asansorler": [
+    {
+     "beyan_yuku": 630,
+     "kabin_genisligi": 1100,
+     "kabin_derinligi": 1400,
+     "kapi_genisligi": 800,
+     "kuyu_genisligi": 2050,
+     "kuyu_derinligi": 2390,
+     "agirlik_yeri": "Sağ",
+     "siginma_tipi_ust": "Çömelme",
+     "siginma_tipi_dip": "Yatarak",
+     "kapi_montaji": "Kuyu içine",
+     "beyan_hizi": 1.6,
+     "kat_kapisi_tipi": "Teleskopik Sol",
+     "kabin_ray_arasi": 1220,
+     "agirlik_derinligi": 210,
+     "son_kat_yuksekligi": 4340
+    }
+   ],
+   "proje_geneli": {
+    "mk_yok": true
+   },
+   "sabitler": {},
+   "asansor": 0
+  },
+  "tanim": "diger|630 üst=Çömelme dip=Yatarak Kuyu içine v=1.6  [('kabin_ray_arasi', 1220), ('kuyu_derinligi', 2390), ('agirlik_derinligi', 210), ('son_kat_yuksekligi', 4340)] — 1 Ara ( tohum 2026120111 ):  kabin üstünde sığınma alanının '500'ü korkuluk çizgisinde ( kutusu olmayan parça )"
+ },
+ {
+  "kimlik": "A/2497@2026120111",
+  "tur": "cizim",
+  "veri": {
+   "asansorler": [
+    {
+     "beyan_yuku": 800,
+     "kabin_genisligi": 1500,
+     "kabin_derinligi": 1400,
+     "kapi_genisligi": 900,
+     "kuyu_genisligi": 2300,
+     "kuyu_derinligi": 2100,
+     "agirlik_yeri": "Arka",
+     "kat_kapisi_tipi": "Otomatik Merkezi 4 Kanat",
+     "aski_duzeni": "Kabin üstü",
+     "son_kat_yuksekligi": 5000,
+     "makine_raya_biniyor": "Bina yapısına",
+     "kapi_mekanizma_payi": 49.86,
+     "tahrik_kasnak_capi": 230,
+     "halat_capi": 14
+    }
+   ],
+   "proje_geneli": {
+    "mk_yok": true
+   },
+   "sabitler": {},
+   "asansor": 0
+  },
+  "tanim": "kapi|800 Arka Otomatik Merkezi 4 Kanat  [('kapi_mekanizma_payi', 49.86), ('tahrik_kasnak_capi', 230), ('kabin_genisligi', 1500), ('halat_capi', 14)] — 1 Ara ( tohum 2026120111 ):  kabin üstünde '70' konsol plakasının kolunda ( gerçek biçim kutunun dışında )"
  }
 ]
