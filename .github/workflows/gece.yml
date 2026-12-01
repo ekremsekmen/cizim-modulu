@@ -10,8 +10,10 @@
 #  Bilinen bulgular ( testler/gece_bilinen.json ) düşürmez.  Depo herkese açık:  bulgular issue olarak
 #  açılmaz ( K2 ) — iç hata ayrıntısı herkese görünürdü.
 #
-#  ZAMANLAMA ( K1;  30 Kas:  günde 4 koşu ):  6 saatte bir — 20:00, 02:00, 08:00, 14:00 TR ( 17, 23,
-#  05, 11 UTC ).  Koşu ~1,5 sa;  PR'ların CI'ıyla aynı anda koşunca ikisi de sıra bekleyebilir.  İlk koşu
+#  ZAMANLAMA ( K1;  30 Kas:  günde 4 koşu ):  6 saatte bir — 20:37, 02:37, 08:37, 14:37 TR ( 17, 23,
+#  05, 11 UTC, dakika 37 ).  1 Ara:  saat başında ( :00 ) GitHub'ın yükü en yüksek — zamanlanmış koşular
+#  gecikiyor ya da hiç başlamıyor ( belgesi:  "high load … some queued jobs may be dropped" ):  ilk gün
+#  23:00 ve 05:00 hiç başlamadı, 11:00 24 dk gecikti.  Koşu ~1,5 sa;  PR'ların CI'ıyla aynı anda koşunca ikisi de sıra bekleyebilir.  İlk koşu
 #  elle yapıldı ( 30 Kas, tohum 20261129 — 23 bulgu sınıflandı, düzeldi:  PR #182, #183 ), schedule sonra
 #  açıldı.  Elle de koşar ( Actions → Gece taraması → Run workflow ).
 #  TOHUM:  koşunun başladığı saat ( YYYYMMDDHH, UTC ) — günün dört koşusu başka düzenlere bakar.  Bir
@@ -37,7 +39,7 @@ on:
         description: "Katman C ( uç / bozuk değer ) düzen sayısı"
         default: "300"
   schedule:
-    - cron: "0 5,11,17,23 * * *"
+    - cron: "37 5,11,17,23 * * *"
 
 concurrency:
   group: gece
