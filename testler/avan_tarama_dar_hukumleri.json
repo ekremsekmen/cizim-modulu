@@ -119,14 +119,7 @@
  },
  "dar|1250-md|g-150|d+500|k+0": {
   "agirlik": "Sağ",
-  "durum": "gereken",
-  "gereken": [
-   [
-    "kuyu_genisligi",
-    1870.0
-   ]
-  ],
-  "yeniden": "uygun"
+  "durum": "uygun"
  },
  "dar|1250-md|g-150|d+500|k+100": {
   "agirlik": "Sağ",
@@ -145,7 +138,7 @@
   "gereken": [
    [
     "kuyu_genisligi",
-    1870.0
+    1850.0
    ]
   ],
   "yeniden": "uygun"
@@ -167,7 +160,7 @@
   "gereken": [
    [
     "kuyu_genisligi",
-    1880.0
+    1850.0
    ]
   ],
   "yeniden": "uygun"
@@ -178,51 +171,51 @@
   "gereken": [
    [
     "kuyu_genisligi",
-    1880.0
+    1850.0
    ]
   ],
   "yeniden": "uygun"
  },
  "dar|1250-md|g-400|d+850|oda": {
-  "agirlik": "Sağ",
+  "agirlik": "Arka",
   "durum": "gereken",
   "gereken": [
    [
     "kuyu_genisligi",
-    1880.0
+    1900.0
    ]
   ],
   "yeniden": "uygun"
  },
  "dar|1250-md|g-500|d+500|k+0": {
-  "agirlik": "Sağ",
+  "agirlik": "Arka",
   "durum": "gereken",
   "gereken": [
    [
     "kuyu_genisligi",
-    1870.0
+    1860.0
    ]
   ],
   "yeniden": "uygun"
  },
  "dar|1250-md|g-500|d+850|k+0": {
-  "agirlik": "Sağ",
+  "agirlik": "Arka",
   "durum": "gereken",
   "gereken": [
    [
     "kuyu_genisligi",
-    1870.0
+    1860.0
    ]
   ],
   "yeniden": "uygun"
  },
  "dar|1250-md|g-500|d+850|oda": {
-  "agirlik": "Sağ",
+  "agirlik": "Arka",
   "durum": "gereken",
   "gereken": [
    [
     "kuyu_genisligi",
-    1880.0
+    1900.0
    ]
   ],
   "yeniden": "uygun"
@@ -316,60 +309,46 @@
   "yeniden": "uygun"
  },
  "dar|1275-md|g-150|d+500|k+0": {
-  "agirlik": "Sol",
+  "agirlik": "Arka",
   "durum": "uygun"
  },
  "dar|1275-md|g-150|d+500|k+100": {
-  "agirlik": "Sol",
-  "durum": "uygun"
- },
- "dar|1275-md|g-250|d+500|k+0": {
-  "agirlik": "Sol",
-  "durum": "uygun"
- },
- "dar|1275-md|g-250|d+500|k+100": {
-  "agirlik": "Sol",
+  "agirlik": "Arka",
   "durum": "gereken",
   "gereken": [
    [
     "kuyu_genisligi",
-    2050.0
+    2070.0
+   ]
+  ],
+  "yeniden": "uygun"
+ },
+ "dar|1275-md|g-250|d+500|k+0": {
+  "agirlik": "Arka",
+  "durum": "uygun"
+ },
+ "dar|1275-md|g-250|d+500|k+100": {
+  "agirlik": "Arka",
+  "durum": "gereken",
+  "gereken": [
+   [
+    "kuyu_genisligi",
+    2070.0
    ]
   ],
   "yeniden": "uygun"
  },
  "dar|1275-md|g-400|d+500|k+0": {
   "agirlik": "Sol",
-  "durum": "gereken",
-  "gereken": [
-   [
-    "kuyu_genisligi",
-    1880.0
-   ]
-  ],
-  "yeniden": "uygun"
+  "durum": "uygun"
  },
  "dar|1275-md|g-400|d+850|k+0": {
   "agirlik": "Sol",
-  "durum": "gereken",
-  "gereken": [
-   [
-    "kuyu_genisligi",
-    1880.0
-   ]
-  ],
-  "yeniden": "uygun"
+  "durum": "uygun"
  },
  "dar|1275-md|g-400|d+850|oda": {
   "agirlik": "Sol",
-  "durum": "gereken",
-  "gereken": [
-   [
-    "kuyu_genisligi",
-    1880.0
-   ]
-  ],
-  "yeniden": "uygun"
+  "durum": "uygun"
  },
  "dar|1275-md|g-500|d+500|k+0": {
   "agirlik": "Sol",
@@ -377,7 +356,7 @@
   "gereken": [
    [
     "kuyu_genisligi",
-    1850.0
+    1840.0
    ]
   ],
   "yeniden": "uygun"
@@ -388,7 +367,7 @@
   "gereken": [
    [
     "kuyu_genisligi",
-    1850.0
+    1840.0
    ]
   ],
   "yeniden": "uygun"
@@ -399,7 +378,7 @@
   "gereken": [
    [
     "kuyu_genisligi",
-    1850.0
+    1840.0
    ]
   ],
   "yeniden": "uygun"
@@ -440,7 +419,7 @@
   "gereken": [
    [
     "kuyu_genisligi",
-    1910.0
+    1900.0
    ]
   ],
   "yeniden": "uygun"
@@ -451,7 +430,7 @@
   "gereken": [
    [
     "kuyu_genisligi",
-    1910.0
+    1900.0
    ]
   ],
   "yeniden": "uygun"

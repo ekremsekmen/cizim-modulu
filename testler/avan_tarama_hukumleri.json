@@ -30,8 +30,13 @@
   "durum": "uygun"
  },
  "aski|1250-md|2": {
-  "agirlik": "Sağ",
-  "durum": "uygun"
+  "beyan": [
+   [
+    "aski_orani",
+    "1"
+   ]
+  ],
+  "durum": "beyan"
  },
  "aski|1250|1": {
   "beyan": [
@@ -51,7 +56,7 @@
   "durum": "uygun"
  },
  "aski|1275-md|2": {
-  "agirlik": "Sol",
+  "agirlik": "Arka",
   "durum": "uygun"
  },
  "aski|1275|1": {
@@ -237,7 +242,7 @@
   "gereken": [
    [
     "kuyu_tavani_kotu",
-    "+19,30"
+    "+19,29"
    ]
   ],
   "yeniden": "uygun"
@@ -282,19 +287,19 @@
   "yeniden": "uygun"
  },
  "hiz|1275-md|0.63": {
-  "agirlik": "Sol",
+  "agirlik": "Arka",
   "durum": "uygun"
  },
  "hiz|1275-md|1.6": {
-  "agirlik": "Sol",
+  "agirlik": "Arka",
   "durum": "uygun"
  },
  "hiz|1275-md|2": {
-  "agirlik": "Sol",
+  "agirlik": "Arka",
   "durum": "uygun"
  },
  "hiz|1275-md|2.5": {
-  "agirlik": "Sol",
+  "agirlik": "Arka",
   "durum": "uygun"
  },
  "hiz|1275|0.63": {
@@ -315,7 +320,7 @@
   "gereken": [
    [
     "kuyu_tavani_kotu",
-    "+19,39"
+    "+19,40"
    ]
   ],
   "yeniden": "uygun"
@@ -483,7 +488,7 @@
   "durum": "uygun"
  },
  "kabin|1275-md": {
-  "agirlik": "Sol",
+  "agirlik": "Arka",
   "durum": "uygun"
  },
  "kabin|1600": {
@@ -747,11 +752,11 @@
   "durum": "uygun"
  },
  "kapi|1275-md|Otomatik Merkezi|1000": {
-  "agirlik": "Sol",
+  "agirlik": "Arka",
   "durum": "uygun"
  },
  "kapi|1275-md|Otomatik Merkezi|1100": {
-  "agirlik": "Sol",
+  "agirlik": "Arka",
   "durum": "gereken",
   "gereken": [
    [
@@ -762,27 +767,27 @@
   "yeniden": "uygun"
  },
  "kapi|1275-md|Otomatik Merkezi|800": {
-  "agirlik": "Sol",
+  "agirlik": "Arka",
   "durum": "uygun"
  },
  "kapi|1275-md|Otomatik Merkezi|900": {
-  "agirlik": "Sol",
+  "agirlik": "Arka",
   "durum": "uygun"
  },
  "kapi|1275-md|Teleskopik Sol|1000": {
-  "agirlik": "Sol",
+  "agirlik": "Arka",
   "durum": "uygun"
  },
  "kapi|1275-md|Teleskopik Sol|1100": {
-  "agirlik": "Sol",
+  "agirlik": "Arka",
   "durum": "uygun"
  },
  "kapi|1275-md|Teleskopik Sol|800": {
-  "agirlik": "Sol",
+  "agirlik": "Arka",
   "durum": "uygun"
  },
  "kapi|1275-md|Teleskopik Sol|900": {
-  "agirlik": "Sol",
+  "agirlik": "Arka",
   "durum": "uygun"
  },
  "kapi|1275|Otomatik Merkezi|1000": {
@@ -1321,11 +1326,11 @@
   "durum": "uygun"
  },
  "kuyu|1250-md|g+0|d+300|k0": {
-  "agirlik": "Sağ",
+  "agirlik": "Arka",
   "durum": "uygun"
  },
  "kuyu|1250-md|g+0|d+300|k1": {
-  "agirlik": "Sağ",
+  "agirlik": "Arka",
   "durum": "uygun"
  },
  "kuyu|1250-md|g+0|d-100|k0": {
@@ -1359,11 +1364,11 @@
   "durum": "uygun"
  },
  "kuyu|1250-md|g+100|d+300|k0": {
-  "agirlik": "Sağ",
+  "agirlik": "Arka",
   "durum": "uygun"
  },
  "kuyu|1250-md|g+100|d+300|k1": {
-  "agirlik": "Sağ",
+  "agirlik": "Arka",
   "durum": "uygun"
  },
  "kuyu|1250-md|g+100|d-100|k0": {
@@ -1397,11 +1402,11 @@
   "durum": "uygun"
  },
  "kuyu|1250-md|g+300|d+300|k0": {
-  "agirlik": "Sağ",
+  "agirlik": "Arka",
   "durum": "uygun"
  },
  "kuyu|1250-md|g+300|d+300|k1": {
-  "agirlik": "Sağ",
+  "agirlik": "Arka",
   "durum": "uygun"
  },
  "kuyu|1250-md|g+300|d-100|k0": {
@@ -1435,11 +1440,11 @@
   "durum": "uygun"
  },
  "kuyu|1250-md|g+600|d+300|k0": {
-  "agirlik": "Sağ",
+  "agirlik": "Arka",
   "durum": "uygun"
  },
  "kuyu|1250-md|g+600|d+300|k1": {
-  "agirlik": "Sağ",
+  "agirlik": "Arka",
   "durum": "uygun"
  },
  "kuyu|1250-md|g+600|d-100|k0": {
@@ -1470,7 +1475,7 @@
   "gereken": [
    [
     "kuyu_genisligi",
-    1870.0
+    1860.0
    ]
   ],
   "yeniden": "uygun"
@@ -1481,7 +1486,7 @@
   "gereken": [
    [
     "kuyu_genisligi",
-    1870.0
+    1860.0
    ]
   ],
   "yeniden": "uygun"
@@ -1492,7 +1497,7 @@
   "gereken": [
    [
     "kuyu_genisligi",
-    1870.0
+    1860.0
    ]
   ],
   "yeniden": "uygun"
@@ -1503,7 +1508,7 @@
   "gereken": [
    [
     "kuyu_genisligi",
-    1870.0
+    1860.0
    ]
   ],
   "yeniden": "uygun"
@@ -1514,7 +1519,7 @@
   "gereken": [
    [
     "kuyu_genisligi",
-    1870.0
+    1860.0
    ],
    [
     "kuyu_derinligi",
@@ -1529,7 +1534,7 @@
   "gereken": [
    [
     "kuyu_genisligi",
-    1870.0
+    1860.0
    ],
    [
     "kuyu_derinligi",
@@ -1765,123 +1770,123 @@
   "yeniden": "uygun"
  },
  "kuyu|1275-md|g+0|d+0|k0": {
-  "agirlik": "Sol",
+  "agirlik": "Arka",
   "durum": "uygun"
  },
  "kuyu|1275-md|g+0|d+0|k1": {
-  "agirlik": "Sol",
+  "agirlik": "Arka",
   "durum": "uygun"
  },
  "kuyu|1275-md|g+0|d+300|k0": {
-  "agirlik": "Sol",
+  "agirlik": "Arka",
   "durum": "uygun"
  },
  "kuyu|1275-md|g+0|d+300|k1": {
-  "agirlik": "Sol",
+  "agirlik": "Arka",
   "durum": "uygun"
  },
  "kuyu|1275-md|g+0|d-100|k0": {
-  "agirlik": "Sol",
+  "agirlik": "Arka",
   "durum": "uygun"
  },
  "kuyu|1275-md|g+0|d-100|k1": {
-  "agirlik": "Sol",
+  "agirlik": "Arka",
   "durum": "uygun"
  },
  "kuyu|1275-md|g+100|d+0|k0": {
-  "agirlik": "Sol",
+  "agirlik": "Arka",
   "durum": "uygun"
  },
  "kuyu|1275-md|g+100|d+0|k1": {
-  "agirlik": "Sol",
+  "agirlik": "Arka",
   "durum": "uygun"
  },
  "kuyu|1275-md|g+100|d+300|k0": {
-  "agirlik": "Sol",
+  "agirlik": "Arka",
   "durum": "uygun"
  },
  "kuyu|1275-md|g+100|d+300|k1": {
-  "agirlik": "Sol",
+  "agirlik": "Arka",
   "durum": "uygun"
  },
  "kuyu|1275-md|g+100|d-100|k0": {
-  "agirlik": "Sol",
+  "agirlik": "Arka",
   "durum": "uygun"
  },
  "kuyu|1275-md|g+100|d-100|k1": {
-  "agirlik": "Sol",
+  "agirlik": "Arka",
   "durum": "uygun"
  },
  "kuyu|1275-md|g+300|d+0|k0": {
-  "agirlik": "Sol",
+  "agirlik": "Arka",
   "durum": "uygun"
  },
  "kuyu|1275-md|g+300|d+0|k1": {
-  "agirlik": "Sol",
+  "agirlik": "Arka",
   "durum": "uygun"
  },
  "kuyu|1275-md|g+300|d+300|k0": {
-  "agirlik": "Sol",
+  "agirlik": "Arka",
   "durum": "uygun"
  },
  "kuyu|1275-md|g+300|d+300|k1": {
-  "agirlik": "Sol",
+  "agirlik": "Arka",
   "durum": "uygun"
  },
  "kuyu|1275-md|g+300|d-100|k0": {
-  "agirlik": "Sol",
+  "agirlik": "Arka",
   "durum": "uygun"
  },
  "kuyu|1275-md|g+300|d-100|k1": {
-  "agirlik": "Sol",
+  "agirlik": "Arka",
   "durum": "uygun"
  },
  "kuyu|1275-md|g+600|d+0|k0": {
-  "agirlik": "Sol",
+  "agirlik": "Arka",
   "durum": "uygun"
  },
  "kuyu|1275-md|g+600|d+0|k1": {
-  "agirlik": "Sol",
+  "agirlik": "Arka",
   "durum": "uygun"
  },
  "kuyu|1275-md|g+600|d+300|k0": {
-  "agirlik": "Sol",
+  "agirlik": "Arka",
   "durum": "uygun"
  },
  "kuyu|1275-md|g+600|d+300|k1": {
-  "agirlik": "Sol",
+  "agirlik": "Arka",
   "durum": "uygun"
  },
  "kuyu|1275-md|g+600|d-100|k0": {
-  "agirlik": "Sol",
+  "agirlik": "Arka",
   "durum": "uygun"
  },
  "kuyu|1275-md|g+600|d-100|k1": {
-  "agirlik": "Sol",
+  "agirlik": "Arka",
   "durum": "uygun"
  },
  "kuyu|1275-md|g-200|d+0|k0": {
-  "agirlik": "Sol",
+  "agirlik": "Arka",
   "durum": "uygun"
  },
  "kuyu|1275-md|g-200|d+0|k1": {
-  "agirlik": "Sol",
+  "agirlik": "Arka",
   "durum": "uygun"
  },
  "kuyu|1275-md|g-200|d+300|k0": {
-  "agirlik": "Sol",
+  "agirlik": "Arka",
   "durum": "uygun"
  },
  "kuyu|1275-md|g-200|d+300|k1": {
-  "agirlik": "Sol",
+  "agirlik": "Arka",
   "durum": "uygun"
  },
  "kuyu|1275-md|g-200|d-100|k0": {
-  "agirlik": "Sol",
+  "agirlik": "Arka",
   "durum": "uygun"
  },
  "kuyu|1275-md|g-200|d-100|k1": {
-  "agirlik": "Sol",
+  "agirlik": "Arka",
   "durum": "uygun"
  },
  "kuyu|1275|g+0|d+0|k0": {
@@ -2807,7 +2812,7 @@
    ],
    [
     "mk_genislik",
-    2020.0
+    2000.0
    ]
   ],
   "yeniden": "uygun"
@@ -2818,10 +2823,17 @@
  },
  "oda|1250-md|3000x2500": {
   "agirlik": "Sağ",
-  "durum": "uygun"
+  "durum": "gereken",
+  "gereken": [
+   [
+    "mk_uzunluk",
+    3400.0
+   ]
+  ],
+  "yeniden": "uygun"
  },
  "oda|1275-md|1000x1000": {
-  "agirlik": "Sol",
+  "agirlik": "Arka",
   "durum": "gereken",
   "gereken": [
    [
@@ -2830,28 +2842,24 @@
    ],
    [
     "mk_genislik",
-    2500.0
+    1790.0
    ]
   ],
   "yeniden": "uygun"
  },
  "oda|1275-md|2200x2200": {
-  "agirlik": "Sol",
+  "agirlik": "Arka",
   "durum": "gereken",
   "gereken": [
    [
     "mk_uzunluk",
     3700.0
-   ],
-   [
-    "mk_genislik",
-    2500.0
    ]
   ],
   "yeniden": "uygun"
  },
  "oda|1275-md|3000x2500": {
-  "agirlik": "Sol",
+  "agirlik": "Arka",
   "durum": "uygun"
  },
  "oda|1600-md|1000x1000": {

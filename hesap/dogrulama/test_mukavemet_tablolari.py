@@ -84,7 +84,9 @@ GENISLETILEN = {
     #  ( Tiraslift · Egeser katalogları ) — kullanıcı kararı ( karar 11 ):
     #  dolgunun sığma denetimi bu bloğun yoğunluğuyla, derinliğin başlangıç
     #  değeri bloğunki.
-    "AGIRLIK_MALZEMESI": {"eklenen": (), "degisen": {"Barit": (155, 120)}},
+    #  PİK DÖKÜM ( 30 Kas, kullanıcı onayı ):  kaynak 100 · 100 ( katalogsuz );  piyasadaki
+    #  demir döküm blok 960 × 150 × 60 mm, 33 kg ( RATE D4 96 ).
+    "AGIRLIK_MALZEMESI": {"eklenen": (), "degisen": {"Barit": (155, 120), "Pik Döküm": (150, 60)}},
     #  NPU:  üç değer DIN 1026-1'e göre düzeltildi ( bkz. mukavemet_tablolari ).
     #  Düzeltmeyi satırın KENDİ öteki sütunları doğrular ( aşağıda
     #  _profil_tutarliligi ):  30x15'in ix'i ancak Ix = 2,53 ile, 280 · 300'ün

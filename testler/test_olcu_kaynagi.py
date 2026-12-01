@@ -148,12 +148,44 @@ def _kapiya_bagli(r):
     raise AssertionError("kapıya bağlı ölçü yok")
 
 
+#  TASLAKLARIN 30 KAS ÖNCESİ GİRDİLERİ:  taslaklar boş kabin kütlesini ofis tablosundan alınca
+#  1250'nin karşı ağırlığı pik döküme ( derinlik 100 ), 1275-md 1:1 dişliye ( 500 ) geçti.  Aşağıdaki
+#  durumlar eski düzenlerin ölçüleri üzerine kurulu:  ( kimlik , eski hâli ) — ( eklenen / değişen ,
+#  düşen alanlar ).
+_ESKI = {
+    "1250 eski": (
+        "1250",
+        {
+            "agirlik_derinligi": "150",
+            "halat_adedi": "8",
+            "kabin_ray_profili": "70 x 65 x 9",
+            "kanal_isleme": "Sertleştirilmiş",
+        },
+        ("agirlik_malzemesi", "yan_yatak", "kabin_agirligi"),
+    ),
+    "1275-md 2:1": (
+        "1275-md",
+        {
+            "aski_orani": "2",
+            "halat_adedi": "7",
+            "kabin_kasnak_capi": "320",
+            "tahrik_kasnak_capi": "320",
+            "yan_yatak": "140",
+        },
+        (),
+    ),
+}
+
+
 def _taslak(kimlik):
-    """Açılışın taslağı ( on-yuz/src/lib/taslaklar.json — test_taslaklar'daki istek )."""
+    """Açılışın taslağı ( on-yuz/src/lib/taslaklar.json — test_taslaklar'daki istek );  _ESKI'deki
+    adla taslağın eski girdileri."""
+    kimlik, ek, dusen = _ESKI.get(kimlik, (kimlik, {}, ()))
     with open(os.path.join(KOK, "on-yuz", "src", "lib", "taslaklar.json"), encoding="utf-8") as f:
         t = next(t for t in json.load(f) if t["kimlik"] == kimlik)
+    a = {k: v for k, v in t["asansor"].items() if k not in dusen}
     return {
-        "asansorler": [dict(t["asansor"])],
+        "asansorler": [{**a, **ek}],
         "proje_geneli": dict(t["proje_geneli"]),
         "sabitler": {},
         "asansor": 0,
@@ -598,7 +630,7 @@ class Degistirme(unittest.TestCase):
         for kimlik, ad, metin, hedef, nasil, sabit in (
             ("1275", "kuyu_plani", "400", 450, "dogrulandi", {}),
             ("630", "kuyu_dibi", "525", 575, "dogrulandi", {}),
-            ("1250", "kuyu_plani", "185", 85, None, {}),
+            ("1250 eski", "kuyu_plani", "185", 85, None, {}),
             ("1000-md", "kuyu_dibi", "575", 625, "dogrulandi", {}),
             ("1000-md", "kuyu_dibi", "575", 625, "bolundu", {"merdiven_eni": 350}),
         ):
@@ -697,7 +729,7 @@ class Degistirme(unittest.TestCase):
         #  1275 kg makine daireli yan kesitte «845»:  D1 320 → 370 gerekir, o çapla çizim
         #  kurulamıyor ( halat aralığı kasnak çapından küçük ) — ileti bunu söyler ( eskiden
         #  yalnız "düzgün değişmiyor" ).
-        v = _taslak("1275-md")
+        v = _taslak("1275-md 2:1")
         r = cizim_uclari._cozumleme(v, "kuyu_kesiti_yan")
         i = next(j for j, o in enumerate(r["taban"]) if o["metin"] == "845")
         y = _degistir(v, "kuyu_kesiti_yan", i, r, "tahrik_kasnak_capi", 820)

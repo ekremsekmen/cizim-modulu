@@ -44,9 +44,13 @@ class Taslaklar(unittest.TestCase):
                 self.assertEqual(t["duzen"], "Makine daireli" if md else "Makine dairesiz")
                 self.assertEqual(t["proje_geneli"].get("mk_yok"), "false" if md else "true")
                 #  Özetteki askı ve makine taslağın kendisi ( 3 Kas:  makine dairelide 1:1 dişli
-                #  yaygın — 1250 ve 1275 2:1, taslak_secici )
+                #  yaygın;  30 Kas:  1250 ve 1275 de 1:1 — taslak_secici )
                 aski = f"{a.get('aski_orani', '2')}:1 {a.get('makine_tipi', 'Dişlisiz').lower()}"
                 self.assertTrue(t["ozet"].endswith(aski), (t["ozet"], aski))
+                #  BOŞ KABİN KÜTLESİ OFİS TABLOSUNDAN ( 30 Kas ):  alan taslakta yoksa sunucu varsayılanı
+                #  700'ü alıyordu — 1250'lik kabin 700 kg hesaplanıyor, 1:1'de tahrik geçmiyordu.  Boş
+                #  metin "tablodan al" demektir ( uygulama_istegi.BOS_TABLODAN )
+                self.assertEqual(a.get("kabin_agirligi"), "")
                 self.assertEqual(float(a["beyan_hizi"]), 1.0)
                 self.assertEqual(len(a["durak_kotlari"].split(";")), 6)
 

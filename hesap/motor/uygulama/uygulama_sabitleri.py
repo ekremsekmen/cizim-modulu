@@ -163,12 +163,16 @@ VARSAYILAN = {
     #  kulaklar çerçeve profilinin içinde durur, Gy çerçevenin dış eni ).
     #  BARİT:  Türk piyasasının standart bloğu 960 × 155 × 120 mm, 50 kg
     #  ( Tiraslift ve Egeser katalogları;  özel üretim 60 – 70 kg ) →
-    #  50 / ( 0,960 · 0,155 · 0,120 ) = 2.800 kg/m³.  PİK DÖKÜM:  blok kataloğu
-    #  yok;  gri dökme demirin kendi yoğunluğu ( 7,2 – 7,5 g/cm³ ) alt ucuyla —
-    #  blok şekli bilinmediği için bu değerle denetim İYİMSERDİR, katalog
-    #  gelince buradan değiştirilir.
+    #  50 / ( 0,960 · 0,155 · 0,120 ) = 2.800 kg/m³ — piyasa aralığının temkinli
+    #  ucu ( 30 Kas katalog taraması:  Enda 96'lık 960 × 150 × 130, 50 kg → 2.670 ·
+    #  Okka OPD 96-2 960 × 150 × 100, 50 kg → 3.470;  tedarikçinin bloğu biliniyorsa
+    #  ofis sabitinden ).  PİK DÖKÜM ( 30 Kas, kullanıcı onayı ):  piyasadaki "demir
+    #  döküm" karşı ağırlık bloğu — RATE D4 96 "yüksek yoğunluklu demir döküm"
+    #  960 × 150 × 60 mm, 33 kg → 3.820 ( RATE'in kendi notu ~3,6 g/cm³ ).  Eskiden
+    #  7.200 ( dolu gri dökme demir ):  blok o yoğunlukta değil, denetim neredeyse
+    #  iki kat iyimserdi — ağır MRL'de dolgu sığıyor görünüyordu.
     "dolgu_yogunlugu_barit": 2800,  # kg/m³
-    "dolgu_yogunlugu_pik": 7200,  # kg/m³
+    "dolgu_yogunlugu_pik": 3800,  # kg/m³
     # ── ③ ÇİZİMİN ÜRÜN ÖLÇÜLERİ  ( tek katalog — karar 12 ) ───────────
     #  BİRLEŞİK PROGRAM:  çizimin bütün ürün ölçüleri ( konsollar, kabin,
     #  kapı, makine, kuyu üstü … ) burada, çizim modülünün bölümleriyle
@@ -533,8 +537,8 @@ ETIKET = {
     ),
     "dolgu_yogunlugu_pik": (
         "Pik döküm dolgu yoğunluğu ρ (kg/m³)",
-        "gri dökme demir 7,2 – 7,5 g/cm³ — blok kataloğu yok, denetim "
-        "iyimser;  kataloğun blok kütlesi / dış hacmi girilmeli",
+        "piyasadaki demir döküm blok ( RATE D4 96:  960 × 150 × 60 mm, 33 kg ) — "
+        "tedarikçinin blok kütlesi / dış hacmi girilebilir",
     ),
     "kabin_armatur_W": ("Kabin armatürü (W)", ""),
     "kabin_armatur_lm": ("Kabin armatürü ışık akısı (lm)", ""),

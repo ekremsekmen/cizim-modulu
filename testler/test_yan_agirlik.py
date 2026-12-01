@@ -15,6 +15,35 @@ from testler import altin_cizim
 from uclar import cizim_uclari, uygulama_istegi
 
 TASLAK = {t["kimlik"]: t for t in json.load(open("on-yuz/src/lib/taslaklar.json", encoding="utf-8"))}
+#  2:1 DÜZENLERİ ( 30 Kas ):  1250-md ve 1275-md taslakları 1:1 dişliye geçti ( boş kabin ofis
+#  tablosundan — 1:1'de tahrik artık geçiyor ).  Buradaki 2:1 kuralları ( kabin altında halat
+#  düşey, açı 180° ) taslakların eski askısıyla sınanır:  aynı kuyu, eski 2:1 girdileri.
+_ESKI_2_1 = {
+    "1250-md": {
+        "aski_orani": "2",
+        "aski_duzeni": "Kabin altı",
+        "makine_tipi": "Dişlisiz",
+        "halat_capi": "6.5",
+        "kasnak_belgesi": "Var",
+        "halat_adedi": "8",
+        "denge_zinciri": "Var",
+        "motor_gucu": "7.5",
+        "yan_yatak": "140",
+        "agirlik_derinligi": "150",
+    },
+    "1275-md": {
+        "aski_orani": "2",
+        "halat_adedi": "7",
+        "kabin_kasnak_capi": "320",
+        "tahrik_kasnak_capi": "320",
+        "yan_yatak": "140",
+    },
+}
+for _k, _ek in _ESKI_2_1.items():
+    _t = TASLAK[_k]
+    #  1:1'le gelen alanlar düşer ( eski 2:1 taslağında yoktu )
+    _a = {x: y for x, y in _t["asansor"].items() if x not in ("agirlik_paten_arasi", "tahrik_kasnak_capi")}
+    TASLAK[_k + " 2:1"] = {**_t, "asansor": {**_a, **_ek}}
 
 
 def _istek(kimlik, asansor_ek=None, proje_ek=None, sil=()):
@@ -56,11 +85,12 @@ def _genis(kimlik, ek, **diger):
 
 class YanAgirlikKabineGore(unittest.TestCase):
     def test_aci_zaten_180_ise_kaydirilmaz(self):
-        """1275-md:  dar kuyuda açı 180° — 33 mm kaydırmak makine konstrüksiyonunu düşürüyordu."""
-        g, hata = _girdi(_istek("1275-md"))
+        """1275-md ( eski 2:1 askısıyla ):  dar kuyuda açı 180° — 33 mm kaydırmak makine konstrüksiyonunu düşürüyordu."""
+        g, hata = _girdi(_istek("1275-md 2:1"))
         self.assertEqual(hata, [])
         self.assertEqual(kopru.sarim_acisi(g), 180.0)
-        self.assertAlmostEqual(g["agirlik"]["ray_duvar"], 100.0, places=6)
+        #  Rayı – duvar kuralın kendisi ( bloğun yarısı + 50 ):  pik döküm 150 ( 30 Kas;  eskiden 100 → 100 )
+        self.assertAlmostEqual(g["agirlik"]["ray_duvar"], 125.0, places=6)
 
     def test_dar_kuyuda_eski_yer(self):
         """Hazır 1:1 asansörlerde açıklık zaten sınırın altında:  ağırlık yerinde."""
@@ -79,16 +109,22 @@ class YanAgirlikKabineGore(unittest.TestCase):
                     g, hata = _girdi(_genis(kimlik, ek))
                     self.assertEqual(hata, [])
                     aci = kopru.sarim_acisi(g)
-                    self.assertGreaterEqual(aci, a0 - 0.5)
+                    if kimlik == "1275-md":
+                        #  30 Kas:  150'lik pik döküm ağırlık dar kuyuda ara kirişe 43 mm ( sınırın
+                        #  altında );  genişte sınıra ( 60 ) konur, açı 150,9 → 150,1° — sınır ölçülmüş
+                        #  çizim kabulüdür, açı kuralın ( ≥ 150° ) üstünde kalır
+                        self.assertGreaterEqual(aci, 150.0)
+                    else:
+                        self.assertGreaterEqual(aci, a0 - 0.5)
                     #  Açı zaten 180° ise kaydırılmaz ( makine kirişinin yükü değişirdi )
                     if aci < 180.0:
                         self.assertLessEqual(_ara_kiris_boslugu(g), kopru.YAN_AGIRLIK_ARA_KIRIS_AZAMI + 0.5)
 
     def test_iki_bir_kabin_altinda_halat_duseyde(self):
-        """1250-md'nin rayı – duvarı boşaltılınca kural:  her genişlikte 180°."""
+        """1250-md ( eski 2:1 kabin altı askısıyla ):  rayı – duvarı boşaltılınca kural:  her genişlikte 180°."""
         for ek in (0, 200, 400):
             with self.subTest(ek=ek):
-                v = _genis("1250-md", ek)
+                v = _genis("1250-md 2:1", ek)
                 v["asansorler"][0].pop("agirlik_ray_duvar")
                 g, hata = _girdi(v)
                 self.assertEqual(hata, [])

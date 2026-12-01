@@ -61,6 +61,13 @@ def yavas_saat(adim=30.0):
         yield saat
 
 
+#  30 Kas:  1250-md / 1275-md 1:1 dişli ( taslaklar boş kabini ofis tablosundan alır ).  Kendi
+#  kuyusunda önce denenen arkanın sığdığı paket ve yerleşim adaylarının sınama sayısı ( varsayılanı
+#  makine daireli 1:1'de 2, öbürlerinde 1 ).
+ARKA_SIGAN = {"1275-md": "Arka"}
+KENDI_SINAMA = {"1250-md": 3, "1275-md": 1}
+
+
 class AvanSecici(unittest.TestCase):
     def temiz(self, r):
         """Uygulamanın uçlarından:  çizim sorunsuz;  hesabın düşen bölümleri seçicinin
@@ -105,13 +112,17 @@ class AvanSecici(unittest.TestCase):
                 self.mimari_aynen(m, r["istek"])
                 a = r["istek"]["asansorler"][0]
                 self.assertEqual({k: a[k] for k in KABIN}, {k: t["asansor"][k] for k in KABIN})
-                #  Kendi kuyusunda ağırlık paketin yerinde ( yanda ):  arka sığmaz
-                self.assertEqual(a["agirlik_yeri"], t["asansor"]["agirlik_yeri"])
-                #  Kendi kuyusunda ürün araması yok:  tek sınamada bulunur — makine daireli 1:1'de
-                #  önce arka denenir ( 13 Kas ), o da bir sınama
+                #  Kendi kuyusunda ağırlık paketin yerinde ( yanda ):  arka sığmaz — 1275-md'nin kuyusu
+                #  kabinden 600 derin, makine daireli 1:1'de önce denenen arka sığar ( 30 Kas )
+                self.assertEqual(a["agirlik_yeri"], ARKA_SIGAN.get(t["kimlik"], t["asansor"]["agirlik_yeri"]))
+                #  Kendi kuyusunda ürün araması yok — sınama sayısı yerleşim adaylarınınki:  makine daireli
+                #  1:1'de önce arka denenir ( 13 Kas ), o da bir sınama;  1250-md'de yanın ilk adayı
+                #  ( kabin ağırlığın yanına kaymış ) da sığmaz
                 once_arka = avan_secici._once_arka(t, m)
-                self.assertEqual(once_arka, t["kimlik"] in ("630-md", "800-md", "1000-md"))
-                self.assertEqual(r["sinama"], 2 if once_arka else 1)
+                self.assertEqual(
+                    once_arka, t["kimlik"] in ("630-md", "800-md", "1000-md", "1250-md", "1275-md")
+                )
+                self.assertEqual(r["sinama"], KENDI_SINAMA.get(t["kimlik"], 2 if once_arka else 1))
 
     def test_genis_kuyu(self):
         """12 Kas ölçümü:  paket 100 mm geniş kuyuda bile düşüyordu ( makine dairesizde halat
@@ -219,19 +230,11 @@ class AvanSecici(unittest.TestCase):
 
     def test_urun_bolumu_avani_engellemez(self):
         """Kullanıcı ( 12 Kas ):  "tahrikle alakalı bir işimiz yok ki, avan projesi bu".
-        1250 kg 1,6 m/s'de tahrik yeteneği hiçbir seçimle geçmiyor ( acil frenleme );  asansör
-        yine çizilir, geçmeyen bölüm söylenir.  Avanı bağlayan bölüm ise hep engeldir."""
-        t = PAKETLER[(1250, True)]
-        n, h = 10, 2900
-        son = (n - 1) * h
-        m = mimari(
-            t,
-            beyan_hizi=1.6,
-            durak_kotlari="; ".join(katlar.kot_metni(j * h) for j in range(n)),
-            kuyu_dibi_kotu=katlar.kot_metni(-1800),
-            kuyu_tavani_kotu=katlar.kot_metni(son + 4600),
-        )
-        r = avan_secici.sec(m)
+        1600 kg'da tahrik yeteneği hiçbir seçimle geçmiyor;  asansör yine çizilir, geçmeyen bölüm
+        söylenir.  Avanı bağlayan bölüm ise hep engeldir.  ( 30 Kas'a dek 1250 kg 1,6 m/s'ydi:  taslaklar
+        boş kabini ofis tablosundan alınca 1250'de tahrik geçiyor. )"""
+        t = PAKETLER[(1600, True)]
+        r = avan_secici.sec(mimari(t))
         self.assertEqual(r["durum"], "uygun", r)
         self.assertEqual(r["acik_bolumler"], ["tahrik_yetenegi"])
         self.temiz(r)
@@ -318,8 +321,9 @@ class AvanSecici(unittest.TestCase):
                 self.assertEqual(r["durum"], "uygun", r)
                 self.assertEqual(r["istek"]["asansorler"][0]["agirlik_yeri"], beklenen)
                 self.temiz(r)
-        #  Makine daireli 2:1 ( 1250 / 1275 paketleri ) ve makine dairesiz 1:1:  önce yan
-        self.assertFalse(avan_secici._once_arka(PAKETLER[(1250, False)], mimari(PAKETLER[(1250, False)])))
+        #  30 Kas:  1250 / 1275 makine daireli paketleri de 1:1 dişli — önce arka;  makine dairesiz 1:1:  önce yan
+        for anahtar in ((1250, False), (1275, False)):
+            self.assertTrue(avan_secici._once_arka(PAKETLER[anahtar], mimari(PAKETLER[anahtar])))
         t = PAKETLER[(630, True)]
         self.assertFalse(avan_secici._once_arka(t, mimari(t, aski_orani=1)))
         #  Makine daireli pakete avanın 2:1 beyanı:  önce yan
