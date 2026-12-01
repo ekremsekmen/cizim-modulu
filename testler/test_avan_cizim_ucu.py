@@ -25,6 +25,7 @@ from uclar import (
     uc_ortak,
     uygulama_istegi,
 )
+from testler.yavas import yavas
 
 T630 = avan_secici.paketler()[(630, True)]["asansor"]
 #  Kuyu üstü yetmeyen geniş kuyu:  2350, son kat 3.700 ( 24 Kas:  korkuluğun dışındaki parçaya
@@ -192,6 +193,7 @@ class AvanCizimUcu(unittest.TestCase):
         tablo = [y for y in yazilar(r["cizim"]) if "2:1" in y or "Dişlisiz" in y]
         self.assertTrue(any("2:1" in y for y in tablo) and any("Dişlisiz" in y for y in tablo), tablo)
 
+    @yavas("3 dk")
     def test_kartin_askisiyla_kurulamayan(self):
         """Kartın askısıyla asansör kurulamıyorsa çizim ÇIKMAZ ( paketin askısıyla çizip hesap
         sayfasıyla çelişmek yerine );  kartta seçilecek değer döner, uygulanınca çizim çıkar.
@@ -726,6 +728,7 @@ class AvanCizimAkisi(unittest.TestCase):
             sonuc += [json.loads(s) for s in metin.splitlines() if s.strip()]
         return sonuc
 
+    @yavas("2,5 dk")
     def test_sonuc_tek_jsonla_ayni_asamalar_aninda(self):
         g = govde(kart(T630, **self.GENIS))
         basliklar, parcalar = akisli_istek(g)
@@ -773,6 +776,7 @@ class AvanCizimAkisi(unittest.TestCase):
         self.assertLess(time.monotonic() - t0, 10)
         self.assertEqual(len(avan_secici._ONBELLEK), 0)
 
+    @yavas("2,5 dk")
     def test_asama_bildirimi_secimi_etkilemez(self):
         m = avan_cizimi.secim(avan_uclari.avan_girdisi(govde(kart(T630, **self.GENIS)))[0], 0)
         i = asamalar.Ilerleme(avan_secici.ASAMALAR)

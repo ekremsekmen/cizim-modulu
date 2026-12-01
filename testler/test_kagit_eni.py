@@ -27,6 +27,7 @@ from testler.test_gercek_projeler import CIZILENLER
 from testler.test_taslaklar import TASLAKLAR, istek
 from testler.test_yerlesim_saglamligi import standart_istek
 from uclar import cizim_uclari, uygulama_istegi
+from testler.yavas import yavas
 
 #  Kâğıda göre kırılan çizimler ( pafta.cizim_listesi:  azami = sütunun yüksekliği × 50 )
 KESITLER = ("kuyu_kesiti_yan", "kuyu_kesiti_on")
@@ -81,6 +82,7 @@ def _ortusur(a, b, pay=0.0):
     )
 
 
+@yavas("2 dk ( setUpClass )")
 class KagitEni(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
