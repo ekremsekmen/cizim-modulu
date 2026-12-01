@@ -123,14 +123,21 @@ class AvanCizimUcu(unittest.TestCase):
         self.assertFalse(avan_kipi.acik())
 
     def test_acik_urun_bolumu_isaretlenmez(self):
-        """1600 kg ( Q elle ):  tahrik yeteneği geçmiyor ( acik_bolumler );  avanın çiziminde hesap
+        """2500 kg ( Q elle ):  ürün bölümü geçmiyor ( acik_bolumler );  avanın çiziminde hesap
         notu da turuncu işaret de yok.  ( 30 Kas'a dek 1250 kg 1,6 m/s'ydi:  taslaklar boş kabini ofis
         tablosundan alınca 1250'de tahrik geçiyor. )"""
-        t = avan_secici.paketler()[(1600, True)]["asansor"]
+        #  1 Ara:  boş kabin ofis tablosundan — 1600'de seçicinin ürün araması her bölümü geçiriyor;
+        #  2500'de askı halatları ve kabin rayları açık kalıyor
+        t = avan_secici.paketler()[(2500, True)]["asansor"]
         k = {a: t[a] for a in avan_cizimi.KART if a in t}
-        k.update(Q_elle="1600", kapasite="21", V=t["beyan_hizi"])
+        k.update(Q_elle="2500", kapasite="33", V=t["beyan_hizi"])
         r = yanit(govde(k))
-        self.assertEqual((r["durum"], r["acik_bolumler"]), ("uygun", ["tahrik_yetenegi"]), r)
+        self.assertEqual(r["durum"], "uygun", r)
+        #  1 Ara:  açık bölüm paketin kendisininki ( boş kabin tablodan — tahrik geçer, halat açık )
+        self.assertTrue(r["acik_bolumler"])
+        self.assertLessEqual(
+            set(r["acik_bolumler"]), set(avan_secici.paketler()[(2500, True)]["acik_bolumler"])
+        )
         self.assertEqual(r["cizim"]["hesap_parcalari"], {})
         self.assertEqual([t for t in yazilar(r["cizim"]) if "HESAP" in t or "UYGUN DEĞİL" in t], [])
         #  Uygulamada aynı istek notunu taşır
@@ -452,7 +459,11 @@ class AvanCizimUcu(unittest.TestCase):
             self.assertEqual(r["istek"]["asansorler"][0]["beyan_yuku"], str(yuk))
             #  Makine dairesizin bütün paftası ( kasnak düzenlemesi dahil — 17 Kas )
             self.assertEqual([c["ad"] for c in r["cizim"]["cizimler"]], list(pafta.SIRA_MRL))
-            self.assertEqual(bool(r["acik_bolumler"]), yuk >= 1600)
+            #  450 kg'da açık bölüm yok;  1600'de seçicinin ürün araması geçirebilir ( 1 Ara:  boş kabin
+            #  tablodan ) — açık kalan hep ürün bölümüdür, avanı bağlamaz
+            self.assertFalse(set(r["acik_bolumler"]) & avan_secici.AVAN_BOLUMLERI)
+            if yuk < 1600:
+                self.assertEqual(r["acik_bolumler"], [])
             self.assertIn(f"{yuk} kg  ·  {kisi} kişi", yazilar(r["cizim"]))
         #  Uygulamada ( avan kipi kapalı ) aynı istek kabinin kişisini yazar:  1600 kg'ın kabini 21 kişi
         self.assertIn("1600 kg  ·  21 kişi", yazilar(json.loads(cizim_uclari.api_cizimler(r["istek"]).body)))

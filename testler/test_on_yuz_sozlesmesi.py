@@ -113,15 +113,16 @@ class BosAlanVarsayilandir(unittest.TestCase):
 
 
 class BosMetinTablodan(unittest.TestCase):
-    """Boş metin ile gönderilmeyen alan bir tek bos_tablodan alanlarında ayrışır:
-    gönderilmeyen varsayılandır, boş metin tablonun değeridir.  Yeni ön yüz bu
-    alanlarda boşu boş gönderir ( 18 Eki:  boş kabin kütlesi gönderilmiyordu,
-    beyan yükü 1275 kg iken hesap tablonun 1100'ü yerine 700 ile yapılıyordu ).
-    """
+    """bos_tablodan alanlarında boş metin tablonun değeridir ( 18 Eki:  boş kabin kütlesi
+    gönderilmiyordu, beyan yükü 1275 kg iken hesap tablonun 1100'ü yerine 700 ile yapılıyordu ).
+    1 Ara ( bug denetimi B1–B3, kullanıcı onayı ):  GÖNDERİLMEYEN de tablonun değeridir — eskiden
+    varsayılan 700'dü:  taslaklar, avan paketleri, taramalar, yeni boş proje her yükte 700 kg
+    kabinle hesaplanıyordu.  Alanın varsayılanı yok ( boş = gönderilmeyen = tablo )."""
 
     def test_liste_taramayla_esit(self):
-        """Boş metnin HESAP EKSİK demeden başka bir hesap verdiği alanlar listede
-        olmalı — yenisi eklenirse ön yüz onu da boş göndermeyi öğrenir."""
+        """Tablodan dolan alanların varsayılanı yoktur ve boş metni gönderilmemesiyle aynıdır;
+        varsayılanı olan başka alanın boş metni HESAP EKSİK demeden ayrışmaz ( yenisi eklenirse ön
+        yüz onu da boş göndermeyi öğrenir )."""
         bos = _ozet(_hesap({}, {}))
         ayrisan = []
         for a in SEMA_ALANLARI:
@@ -133,14 +134,21 @@ class BosMetinTablodan(unittest.TestCase):
             if any(str(b[1]).startswith("HESAP EKSİK") for b in o):
                 continue  # boş = eksik girdi ( kuyu genişliği gibi ):  sunucu söyler
             ayrisan.append(a["anahtar"])
-        self.assertEqual(sorted(ayrisan), sorted(ALANLAR["bos_tablodan"]))
+        self.assertEqual(ayrisan, [])
+        varsayilan = {a["anahtar"]: a["varsayilan"] for a in SEMA_ALANLARI}
+        for k in ALANLAR["bos_tablodan"]:
+            with self.subTest(k):
+                self.assertIsNone(varsayilan[k])
+                self.assertEqual(_ozet(_hesap(*_istek({k: ""}))), bos)
 
     def test_bos_kabin_kutlesi_tablonun_degeri(self):
         tablo = ofis.bos_kabin_kutlesi(1275)
         bos = _ozet(_hesap({"beyan_yuku": "1275", "kabin_agirligi": ""}, {}))
         yazili = _ozet(_hesap({"beyan_yuku": "1275", "kabin_agirligi": _eski_arayuz_yazimi(tablo)}, {}))
         self.assertEqual(bos, yazili)
-        self.assertNotEqual(bos, _ozet(_hesap({"beyan_yuku": "1275"}, {})))
+        #  Gönderilmeyen de tablonun değeri ( 1 Ara );  başka bir kütle başka hesap
+        self.assertEqual(bos, _ozet(_hesap({"beyan_yuku": "1275"}, {})))
+        self.assertNotEqual(bos, _ozet(_hesap({"beyan_yuku": "1275", "kabin_agirligi": "700"}, {})))
 
 
 class SecimYazimi(unittest.TestCase):

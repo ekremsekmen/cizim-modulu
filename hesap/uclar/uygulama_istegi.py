@@ -62,8 +62,8 @@ def alanlar():
     #  tablosuna bakamıyordu.
     veri["tablolar"] = tablolar_gorunum.arayuz_tablolari()
     veri["asansor_azami"] = uygulama_hesabi.ASANSOR_AZAMI
-    #  BOŞ METNİN ANLAMI OLAN ALANLAR.  Gönderilmeyen alan varsayılandır
-    #  ( boş kabin kütlesinde 700 );  BOŞ METİN ise "tablodan al" demektir
+    #  BOŞ METNİN ANLAMI OLAN ALANLAR.  BOŞ METİN "tablodan al" demektir;  1 Ara'dan
+    #  beri gönderilmeyen alan da ( asansor_girdileri — eskiden varsayılan 700 )
     #  ( mukavemet_girdi.tamamla:  beyan yükünün ofis tablosu değeri ).  Ön yüz
     #  bu alanlarda boşu boş olarak gönderir — beyan yükü değişince de, eski
     #  dosyadaki boş kutu da tablo değerini verir.  Liste
@@ -322,7 +322,14 @@ def asansor_girdileri(veri):
         h = []
         ad = str(x.get("asansor_adi") or "").strip() or f"{i} nolu asansör"
         once = (len(_BELIRSIZ.kalemler), len(_RED.kalemler))
-        asansorler.append(_girdi_coz(x, veri, atla, h))
+        g = _girdi_coz(x, veri, atla, h)
+        #  GÖNDERİLMEYEN DE BOŞ METİN GİBİ ( 1 Ara — bug denetimi B1–B3 ):  tablodan dolan alan
+        #  istekte yoksa varsayılan projenin değeri ( boş kabin 700 ) her yüke taşınıyordu —
+        #  taslaklar, avan paketleri, taramalar, yeni boş proje.  Motora doğrudan verilen örnek
+        #  proje ( hesabın referans testleri ) 700'le kalır:  bu yalnız isteğin kapısıdır.
+        for k in BOS_TABLODAN:
+            g.setdefault(k, None)
+        asansorler.append(g)
         #  OKUNAMAYAN YAZIM DA ASANSÖRÜYLE ( 22 Kas denetimi ):  iki asansörlü projede
         #  "Kabin genişliği = abc" hangi asansörde söylemiyordu ( kural dışı değer söylüyordu ).
         #  Bina alanı ( ilk asansörde taşınıyorsa ) yukarıda adsız söylendi:  tekrarı düşer.

@@ -335,6 +335,11 @@ def _istek(taslak, m, ek=None):
     for k in KABIN:
         if _olcu(m.get(k)):
             a[k] = _metin(_sayi(m[k]))
+    #  KARTIN BOŞ KABİN KÜTLESİ ( "Gk elle" — 1 Ara, bug denetimi B1 ):  verilmişse çizim ve
+    #  uygulamanın hesabı onunla;  yoksa ofis tablosundan ( uygulamanın kapısı — paketlerde alan
+    #  yok ).  Eskiden kart avan hesabında kullanılıyor, çizime hiç geçmiyordu ( çizim 700 ).
+    if _olcu(m.get("kabin_agirligi")):
+        a["kabin_agirligi"] = _metin(_sayi(m["kabin_agirligi"]))
     for k in MIMARI_GENEL:
         if m.get(k) not in (None, "") and pg.get("mk_yok") != "true":
             pg[k] = _metin(m[k])

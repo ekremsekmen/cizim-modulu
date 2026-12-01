@@ -36,7 +36,7 @@
     "kaynak": "Kabin ve kapı ISO 4190 / TS EN 81-20 Çizelge 6;  kuyu formun kuralı",
     "acik_bolumler": [
       "aski_halatlari",
-      "tahrik_yetenegi"
+      "makine_konstruksiyonu"
     ],
     "asansor": {
       "beyan_yuku": "1600",
@@ -58,7 +58,8 @@
       "durak_kotlari": "±0,00; +3,00; +6,00; +9,00; +12,00; +15,00",
       "kuyu_dibi_kotu": "-1,60",
       "kuyu_tavani_kotu": "+19,20",
-      "agirlik_malzemesi": "Pik Döküm"
+      "agirlik_malzemesi": "Pik Döküm",
+      "agirlik_derinligi": "200"
     },
     "proje_geneli": {
       "mk_yok": "true"
@@ -71,7 +72,7 @@
     "kaynak": "Kabin ve kapı ISO 4190 / TS EN 81-20 Çizelge 6;  kuyu formun kuralı",
     "acik_bolumler": [
       "aski_halatlari",
-      "tahrik_yetenegi"
+      "makine_konstruksiyonu"
     ],
     "asansor": {
       "beyan_yuku": "2000",
@@ -87,14 +88,15 @@
       "kabin_konsol_arasi": "1800",
       "agirlik_konsol_arasi": "1800",
       "motor_gucu": "15",
-      "kabin_ray_profili": "125 x 82 x 16",
+      "kabin_ray_profili": "127 x 89 x 16",
       "kanal_isleme": "Sertleştirilmiş",
       "denge_zinciri": "Var",
       "durak_kotlari": "±0,00; +3,00; +6,00; +9,00; +12,00; +15,00",
       "kuyu_dibi_kotu": "-1,60",
       "kuyu_tavani_kotu": "+19,20",
       "agirlik_malzemesi": "Pik Döküm",
-      "agirlik_paten_arasi": "3500"
+      "agirlik_derinligi": "250",
+      "agirlik_ray_profili": "70 x 65 x 9"
     },
     "proje_geneli": {
       "mk_yok": "true"
@@ -107,8 +109,8 @@
     "kaynak": "Kabin ve kapı ISO 4190 / TS EN 81-20 Çizelge 6;  kuyu formun kuralı",
     "acik_bolumler": [
       "aski_halatlari",
-      "makine_konstruksiyonu",
-      "tahrik_yetenegi"
+      "kabin_raylari",
+      "makine_konstruksiyonu"
     ],
     "asansor": {
       "beyan_yuku": "2500",
@@ -131,7 +133,8 @@
       "kuyu_dibi_kotu": "-1,60",
       "kuyu_tavani_kotu": "+19,20",
       "agirlik_malzemesi": "Pik Döküm",
-      "agirlik_paten_arasi": "3900"
+      "agirlik_derinligi": "300",
+      "agirlik_ray_profili": "70 x 65 x 9"
     },
     "proje_geneli": {
       "mk_yok": "true"
@@ -181,7 +184,8 @@
     "ad": "1600 kg · 20 kişi",
     "kaynak": "Kabin ve kapı ISO 4190 / TS EN 81-20 Çizelge 6;  kuyu formun kuralı",
     "acik_bolumler": [
-      "tahrik_yetenegi"
+      "aski_halatlari",
+      "makine_konstruksiyonu"
     ],
     "asansor": {
       "beyan_yuku": "1600",
@@ -209,7 +213,8 @@
       "kuyu_dibi_kotu": "-1,60",
       "kuyu_tavani_kotu": "+19,20",
       "md_zemini_kotu": "+18,15",
-      "agirlik_malzemesi": "Pik Döküm"
+      "agirlik_malzemesi": "Pik Döküm",
+      "agirlik_derinligi": "200"
     },
     "proje_geneli": {
       "mk_yok": "false",
@@ -223,8 +228,9 @@
     "ad": "2000 kg · 25 kişi",
     "kaynak": "Kabin ve kapı ISO 4190 / TS EN 81-20 Çizelge 6;  kuyu formun kuralı",
     "acik_bolumler": [
+      "aski_halatlari",
       "gerilim_dusumu",
-      "tahrik_yetenegi"
+      "makine_konstruksiyonu"
     ],
     "asansor": {
       "beyan_yuku": "2000",
@@ -243,7 +249,7 @@
       "agirlik_konsol_arasi": "1800",
       "tahrik_kasnak_capi": "500",
       "motor_gucu": "22",
-      "kabin_ray_profili": "125 x 82 x 16",
+      "kabin_ray_profili": "127 x 89 x 16",
       "yan_yatak": "200",
       "halat_adedi": "11",
       "kanal_isleme": "Sertleştirilmiş",
@@ -252,7 +258,8 @@
       "kuyu_dibi_kotu": "-1,60",
       "kuyu_tavani_kotu": "+19,20",
       "md_zemini_kotu": "+18,15",
-      "agirlik_malzemesi": "Pik Döküm"
+      "agirlik_malzemesi": "Pik Döküm",
+      "agirlik_derinligi": "250"
     },
     "proje_geneli": {
       "mk_yok": "false",
@@ -267,8 +274,9 @@
     "kaynak": "Kabin ve kapı ISO 4190 / TS EN 81-20 Çizelge 6;  kuyu formun kuralı",
     "acik_bolumler": [
       "aski_halatlari",
-      "motor_gucu",
-      "tahrik_yetenegi"
+      "kabin_raylari",
+      "makine_konstruksiyonu",
+      "motor_gucu"
     ],
     "asansor": {
       "beyan_yuku": "2500",
@@ -295,7 +303,7 @@
       "kuyu_tavani_kotu": "+19,20",
       "md_zemini_kotu": "+18,15",
       "agirlik_malzemesi": "Pik Döküm",
-      "agirlik_paten_arasi": "3600"
+      "agirlik_derinligi": "300"
     },
     "proje_geneli": {
       "mk_yok": "false",
