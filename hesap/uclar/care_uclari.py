@@ -223,6 +223,14 @@ AZAMI_SECIM = 12
 SECIM_CIFTLERI = (("siginma_tipi_dip", "aski_duzeni"),)
 #  Bir istekte en çok sınanan çift
 AZAMI_CIFT = 6
+#  KASNAK ALT SINIRI ( 2 Ara ):  kasnak çapı halat çapının en az 40 katı ( EN 81-20 m.5.5.2.1 ).
+#  Kasnak belgesi "Var" iken hesap sapmayı belgeyle kabul eder, alt sınır koymaz;  çare bulucu
+#  bu yüzden 240 mm kabin kasnağını 70 mm'ye indirmeyi öneriyordu ( katlanır etek planı § 5 ).
+#  Belge kullanıcının seçtiği ürünü onaylar, çare bulucunun uydurduğu çapı değil:  öneri
+#  40 × halat çapının altına inmez.  Kullanıcı ( belgeyle ) daha küçüğünü girdiyse onun altına da
+#  inmez.  Büyütme önerileri, hesap ve çizim değişmez.
+KASNAKLAR = ("kabin_kasnak_capi", "agirlik_kasnak_capi", "tahrik_kasnak_capi")
+KASNAK_HALAT_ORANI = 40
 
 
 def _kisa_etiket(a):
@@ -433,9 +441,35 @@ def _form_kurali_uyar(anahtar, deger, alan):
     )
 
 
-def _turevle(veri, i, once, sorunlar, degerler, gizli, alan, butce, ortulu, zincir=False):
+def _kasnak_tabani(girilen, degerler, alan):
+    """{ kasnak anahtarı:  önerinin inemeyeceği çap } ( KASNAKLAR ):  bugünkü değer ile
+    40 × halat çapının küçüğü."""
+
+    def etkin(k):
+        v = degerler.get(k)
+        if v is None:
+            v = _sayi(girilen.get(k))
+        return alan[k]["varsayilan"] if v is None and k in alan else v
+
+    halat = etkin("halat_capi")
+    taban = {}
+    for k in KASNAKLAR:
+        bugun = etkin(k)
+        if halat is None or bugun is None:
+            continue
+        taban[k] = min(bugun, KASNAK_HALAT_ORANI * halat)
+    return taban
+
+
+def _tabanin_ustunde(k, v, taban):
+    return k not in taban or v >= taban[k] - 1e-9
+
+
+def _turevle(veri, i, once, sorunlar, degerler, gizli, alan, butce, ortulu, zincir=False, taban=None):
     """Türev adaylarını sınar:  [ { anahtar , yeni , gider , yontem } ] ( kabul edilenler ).
-    zincir:  yeni sorun açan aday da kabul ( yeni sorunlar "ortaya"da ) — yalnız seçici ( coz )."""
+    zincir:  yeni sorun açan aday da kabul ( yeni sorunlar "ortaya"da ) — yalnız seçici ( coz ).
+    taban:  kasnakların inemeyeceği çaplar ( _kasnak_tabani ) — altındaki aday sınanmaz."""
+    taban = taban or {}
     adaylar = _turev_adaylari(sorunlar, degerler, gizli, alan)
 
     def sira(ka):
@@ -449,7 +483,7 @@ def _turevle(veri, i, once, sorunlar, degerler, gizli, alan, butce, ortulu, zinc
     for k, adim in secilen:
         for carpan in (1.0,) + YENIDEN:
             v = _deger(degerler[k], adim, carpan, alan[k]["birim"])
-            if (k, v) in denenen or not _form_kurali_uyar(k, v, alan):
+            if (k, v) in denenen or not _form_kurali_uyar(k, v, alan) or not _tabanin_ustunde(k, v, taban):
                 continue
             if not butce.var():
                 return kabul
@@ -743,9 +777,10 @@ def coz(veri, i=0, onceki=None, butce=None, zincir=False, cift=True):
     alan = {a["anahtar"]: a for gr in uygulama_istegi.alanlar()["gruplar"] for a in gr["alanlar"]}
     #  Denetim ilk hatada durduğu için bugün görünmeyen ( ama var olan ) sorunlar
     ortulu = {kimlik(h) for h in cizim_uclari.genis_sorunlar(veri, i)} - set(once[0])
-    kabul = _son_degisiklikle(veri, i, once, onceki, alan, gizli, butce, ortulu)
-    kabul += _turevle(veri, i, once, sorunlar, degerler, gizli, alan, butce, ortulu, zincir)
     girilen = dict(veri.get("proje_geneli") or {}, **veri["asansorler"][i])
+    taban = _kasnak_tabani(girilen, degerler, alan)
+    kabul = _son_degisiklikle(veri, i, once, onceki, alan, gizli, butce, ortulu)
+    kabul += _turevle(veri, i, once, sorunlar, degerler, gizli, alan, butce, ortulu, zincir, taban)
     cozulen = {x for c in kabul for x in c["gider"]}
     oncelikli = {x for x in once[0] if x not in cozulen}
     kabul += _secimle(veri, i, once, sorunlar, alan, gizli, girilen, butce, oncelikli, ortulu)
@@ -754,6 +789,8 @@ def coz(veri, i=0, onceki=None, butce=None, zincir=False, cift=True):
         kabul += _ciftle(veri, i, once, sorunlar, alan, gizli, girilen, butce, secimle_giden, ortulu)
     cozulen = {x for c in kabul for x in c["gider"]}
     kabul += _taramayla(veri, i, once, sorunlar, degerler, gizli, alan, butce, cozulen, ortulu)
+    #  Kasnak alt sınırı bütün yollarda ( son değişiklik, tarama da ) — KASNAKLAR
+    kabul = [c for c in kabul if _tabanin_ustunde(c["anahtar"], c["yeni"], taban)]
     careler = []
     for kim, metin in once[0].items():
         oneriler = _sirala([c for c in kabul if kim in c["gider"]], degerler)

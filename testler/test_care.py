@@ -224,6 +224,35 @@ class Care(unittest.TestCase):
         r2 = care_uclari.coz(veri, 0, cift=False)
         self.assertFalse([o for c in r2["careler"] for o in c["oneriler"] if o["ek"]])
 
+    def test_kasnak_40_kat_halatin_altina_inmez(self):
+        """2 Ara:  aynı sığ kuyuda çare kabin kasnağını 240 → 70 mm önerdi.  Kasnak belgesi "Var"
+        iken hesap D/d < 40'ı belgeyle kabul eder;  belge seçilen ürünü onaylar, çarenin
+        uydurduğu çapı değil.  Öneri 40 × halat çapının ( ya da girilen daha küçük çapın ) altına
+        inmez."""
+        _veri, r = self.coz("taslak630", "kuyu_dibi_kotu", "-1,20")
+        kucuk = [
+            (o["anahtar"], o["yeni"])
+            for c in r["careler"]
+            for o in c["oneriler"]
+            if o["anahtar"] in care_uclari.KASNAKLAR and o["yeni"] < 240
+        ]
+        self.assertEqual(kucuk, [])
+
+    def test_kasnak_tabani(self):
+        alan = {a["anahtar"]: a for gr in uygulama_istegi.alanlar()["gruplar"] for a in gr["alanlar"]}
+        taban = care_uclari._kasnak_tabani
+        #  Varsayılanlar:  halat 6,5 → 260;  kasnaklar bugünkü değerlerinin altına inmez
+        self.assertEqual(
+            taban({}, {}, alan),
+            {"kabin_kasnak_capi": 240, "agirlik_kasnak_capi": 260, "tahrik_kasnak_capi": 240},
+        )
+        #  Halat 8:  320;  belgeyle girilmiş 200 kabin kasnağı:  onun altına inmez
+        t = taban({"halat_capi": "8", "kabin_kasnak_capi": "200"}, {"agirlik_kasnak_capi": 500.0}, alan)
+        self.assertEqual(t, {"kabin_kasnak_capi": 200, "agirlik_kasnak_capi": 320, "tahrik_kasnak_capi": 240})
+        self.assertFalse(care_uclari._tabanin_ustunde("kabin_kasnak_capi", 190, t))
+        self.assertTrue(care_uclari._tabanin_ustunde("kabin_kasnak_capi", 200, t))
+        self.assertTrue(care_uclari._tabanin_ustunde("kuyu_dibi", 1, t))
+
     def test_mrl_de_bir_bir_askinin_caresi_aski_orani(self):
         """30 Eki taraması:  ileti "askı oranını 2 seçin" diyordu, öneri gelmiyordu
         ( 27 çaresiz sorun )."""
