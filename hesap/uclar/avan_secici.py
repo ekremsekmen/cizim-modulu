@@ -532,7 +532,7 @@ def _oneri_sec(v, kapi_kilidi=False, bina_once=False, yalniz_yerlesim=False, kil
     def oneriler_(zincir):
         #  Çare araması seçicinin uyarlama aşamasının parçası:  kendi aşamaları ve sınamaları ekrana gitmez
         with asamalar.sessiz():
-            careler = care_uclari.coz(v, 0, None, _CareButcesi(), zincir=zincir)["careler"]
+            careler = care_uclari.coz(v, 0, None, _CareButcesi(), zincir=zincir, cift=False)["careler"]
         return _suz(careler, v, kapi_kilidi, yalniz_yerlesim, kilit)
 
     #  Yeni sorun açmayan öneri yoksa yeni sorun açanı ( zincir — care_uclari.coz ):  açtığı sorunu

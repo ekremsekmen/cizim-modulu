@@ -2867,6 +2867,56 @@ class OnYuzUctanUca(unittest.TestCase):
         kart.get_by_role("list", name="Düzeltmeler").first.wait_for()
         self.assertIn("hesapta 1 bölüm uygun değil çıkar", kart.inner_text())
 
+    def test_secim_ciftinin_kutulari_birlikte_yazilir(self):
+        """Seçim çifti ( 2 Ara — care_uclari.SECIM_CIFTLERI ):  öneri ikinci kutuyu "ek"te taşır;
+        kartta ikisi de yazılır, "Uygula" ikisini TEK adımda yazar ( biri tek başına sorunu
+        gidermez ).  Yanıt yamalanır:  örnek projede çift gerekmez."""
+        self.ornek_projeyi_ac()
+        self.kuyu_dibi_kotu("-1,40")
+        self.iz.sakin()
+        sig = self.ad("siginma_tipi_dip")
+        ek = [
+            {
+                "anahtar": "siginma_tipi_dip",
+                "etiket": sig,
+                "eski": "Çömelme",
+                "girilmis": False,
+                "yeni": "Yatarak",
+            }
+        ]
+
+        def ekle(d):
+            #  Çarpma arasının önerisine ( sıradaki yeri sabit değil )
+            o = next(o for c in d["careler"] for o in c["oneriler"] if o["anahtar"] == "kabin_carpma_arasi")
+            o["ek"] = ek
+
+        def yama(route):
+            yanit = route.fetch()
+            if "application/x-ndjson" not in (yanit.headers.get("content-type") or ""):
+                d = yanit.json()
+                ekle(d)
+                return route.fulfill(response=yanit, json=d)
+            satirlar = [json.loads(s) for s in yanit.text().splitlines() if s.strip()]
+            ekle(satirlar[-1]["sonuc"])
+            govde = "".join(json.dumps(s, ensure_ascii=False) + "\n" for s in satirlar)
+            route.fulfill(status=200, content_type="application/x-ndjson", body=govde)
+
+        self.sayfa.route("**/api/uygulama/care", yama)
+        kart = self.sayfa.get_by_role("alert")
+        kart.get_by_role("button", name="Düzeltme öner").click()
+        kart.get_by_role("list", name="Düzeltmeler").first.wait_for()
+        self.assertIn("birlikte uygulanır", kart.inner_text())
+        carpma = re.escape(self.ad("kabin_carpma_arasi"))
+        dugme = kart.get_by_role(
+            "button", name=re.compile(rf"^{carpma} 135 ve {re.escape(sig)} Yatarak yap$")
+        )
+        dugme.first.click()
+        self.iz.sakin()
+        istek, _cizim = self.iz.son("/api/uygulama/cizimler")
+        a = istek["asansorler"][0]
+        self.assertEqual((a.get("kabin_carpma_arasi"), a.get("siginma_tipi_dip")), ("135", "Yatarak"))
+        self.sayfa.unroute("**/api/uygulama/care")
+
     def test_duzeltme_asansorune_yazilir(self):
         """İkiz asansörler ( eklenen asansör 1. asansörün kopyası ):  sorunun
         metni ikisinde aynı.  1.'nin düzeltmeleri 2.'nin kartında görünmez —

@@ -286,7 +286,14 @@ function CalismaIc({ sema, baslangic, bildirim }: { sema: AlanSemasi; baslangic:
     s.cizimIstegi && cizimGirdisinde
       ? () => care.mutate({ istek: s.cizimIstegi!, asansor: a, onceki: s.oncekiTemiz })
       : undefined;
-  const careUygula = (o: CareOnerisi) => yaz(o.anahtar, typeof o.yeni === "number" ? kutuyaYaz(o.yeni) : o.yeni);
+  //  Seçim çifti ( o.ek ):  kutular TEK adımda yazılır — biri tek başına sorunu gidermez
+  const careUygula = (o: CareOnerisi) => {
+    const metin = (v: number | string) => (typeof v === "number" ? kutuyaYaz(v) : v);
+    guncelle((p) =>
+      (o.ek ?? []).reduce((q, e) => alanYaz(q, sema, a, e.anahtar, metin(e.yeni)), alanYaz(p, sema, a, o.anahtar, metin(o.yeni))),
+    );
+    setGeriAl(null);
+  };
   const sorunuGoster = (m: CizimSorunu) => {
     if (gorunum !== "cizim") gorunumSec("cizim");
     setSorunOdak((o) => ({ sorun: m, n: (o?.n ?? 0) + 1 }));
@@ -973,11 +980,12 @@ function CareListesi({
         //  "Uygula"nın altına giriyordu ):  alanın adı, eski → yeni, notlar;  "Uygula" sağda sabit
         const notlar = [
           o.gider.length > 1 && `${o.gider.length} sorun birden gider`,
+          (o.ek ?? []).length > 0 && "birlikte uygulanır",
           o.yontem === "son değişiklik" && "son değişikliğin sınırı",
         ].filter(Boolean);
         return (
           <li
-            key={o.anahtar}
+            key={[o.anahtar, ...(o.ek ?? []).map((e) => e.anahtar)].join("+")}
             className={cn(
               "flex items-center gap-2 rounded-kucuk px-2 py-1.5 text-[12px]",
               koyu ? "bg-white/[0.06]" : "bg-black/[0.03]",
@@ -995,6 +1003,12 @@ function CareListesi({
               <span className={cn("block [overflow-wrap:anywhere]", typeof o.yeni === "number" && "sayi")}>
                 {o.girilmis ? degerYaz(o.eski) : `boş ( ${degerYaz(o.eski)} )`} → <b>{degerYaz(o.yeni)}</b>
               </span>
+              {(o.ek ?? []).map((e) => (
+                <span key={e.anahtar} className="block [overflow-wrap:anywhere]">
+                  <span className="font-medium">+ {etiketBol(e.etiket)[0]}:</span>{" "}
+                  {e.girilmis ? degerYaz(e.eski) : `boş ( ${degerYaz(e.eski)} )`} → <b>{degerYaz(e.yeni)}</b>
+                </span>
+              ))}
               {(notlar.length > 0 || o.ortaya_cikan.length > 0 || o.hesapta_ortaya_cikan.length > 0) && (
                 <span className="block text-[11.5px] opacity-70">
                   {notlar.join("  ·  ")}
@@ -1015,7 +1029,7 @@ function CareListesi({
             <button
               type="button"
               onClick={() => uygula(o)}
-              aria-label={`${etiketBol(o.etiket)[0]} ${degerYaz(o.yeni)} yap`}
+              aria-label={[o, ...(o.ek ?? [])].map((x) => `${etiketBol(x.etiket)[0]} ${degerYaz(x.yeni)}`).join(" ve ") + " yap"}
               className={cn(
                 "shrink-0 rounded-kucuk border px-2 py-0.5 text-[11.5px] font-medium",
                 koyu ? "border-white/20 text-white hover:bg-white/10" : "border-cizgi hover:bg-black/[0.04]",

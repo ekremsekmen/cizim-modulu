@@ -19,6 +19,7 @@ Değişmezler:
 """
 
 import json
+import os
 import unittest
 from unittest import mock
 
@@ -32,6 +33,8 @@ from uclar import care_uclari
 from uclar import cizim_uclari
 from uclar import uygulama_istegi
 from hesap_girdi import ASANSOR, ASANSOR_MD, ORTAK, ORTAK_MD, SABITLER
+
+KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 #  Örnek proje ( on-yuz/src/lib/ornek.ts — gerçekte var olan asansör )
 ORNEK = dict(
@@ -87,10 +90,20 @@ VAKALAR = (
     ("ornek_altta", "agirlik_yeri", "Arka"),
     #  Makine dairesizde 1:1 çizilmez — çaresi askı oranı ( 1 Kas )
     ("mrl", "aski_orani", "1"),
+    #  Sığ kuyu dibi:  yatarak sığınma + kabin üstü askı ANCAK BİRLİKTE ( seçim çifti, 2 Ara )
+    ("taslak630", "kuyu_dibi_kotu", "-1,20"),
 )
 
 
+def _taslak(kimlik):
+    with open(os.path.join(KOK, "on-yuz", "src", "lib", "taslaklar.json"), encoding="utf-8") as f:
+        t = next(x for x in json.load(f) if x["kimlik"] == kimlik)
+    return {"asansorler": [dict(t["asansor"])], "proje_geneli": dict(t["proje_geneli"]), "sabitler": {}}
+
+
 def _taban(ad):
+    if ad == "taslak630":
+        return _taslak("630")
     if ad == "ornek":
         return {"asansorler": [dict(ORNEK)], "proje_geneli": {}, "sabitler": {}}
     if ad == "ornek_altta":
@@ -141,9 +154,7 @@ class Care(unittest.TestCase):
             for c in r["careler"]:
                 for o in c["oneriler"]:
                     with self.subTest(vaka=vaka, sorun=c["metin"][:50], care=(o["anahtar"], o["yeni"])):
-                        sonra = care_uclari.girdi_durumu(
-                            care_uclari.girdi_yaz(veri, 0, o["anahtar"], o["yeni"]), 0
-                        )
+                        sonra = care_uclari.girdi_durumu(care_uclari.oneriyi_yaz(veri, 0, o), 0)
                         s = care_uclari._sonucu(once, sonra, ortulu)
                         self.assertIn(care_uclari.kimlik(c["metin"]), s["gider"])
                         self.assertEqual(s["yeni"], [])
@@ -194,6 +205,25 @@ class Care(unittest.TestCase):
         o = _oneriler(r, "Arkadaki karşı ağırlıkla")
         self.assertEqual(o["aski_duzeni"][:2], ("Kabin üstü", "seçim"))
 
+    def test_sig_kuyu_dibinde_secim_cifti(self):
+        """2 Ara ( katlanır etek planı Adım 1 ):  630 MRL ( 2:1, kabin altı askı ) kuyu dibi 1,20.
+        Yatarak tek başına ( kabin altı kasnaklarla 415 < 500 ), kabin üstü tek başına ( çömelme
+        910 < 1000 ) gidermez;  çare yalnız kuyuyu derinleştirmeyi öneriyordu.  Çift ikisini
+        birlikte yazar;  uygulanınca proje TAM UYGUN ( α makine dairesizde ofis kabulü 180° )."""
+        veri, r = self.coz("taslak630", "kuyu_dibi_kotu", "-1,20")
+        c = next(c for c in r["careler"] if "Sığınma yüksekliği" in c["metin"])
+        cift = [o for o in c["oneriler"] if o["ek"]]
+        self.assertEqual(
+            [(o["anahtar"], o["yeni"], [(e["anahtar"], e["yeni"]) for e in o["ek"]]) for o in cift],
+            [("siginma_tipi_dip", "Yatarak", [("aski_duzeni", "Kabin üstü")])],
+        )
+        self.assertEqual(cift[0]["hesapta_ortaya_cikan"], [])
+        s = care_uclari.girdi_durumu(care_uclari.oneriyi_yaz(veri, 0, cift[0]), 0)
+        self.assertEqual((s[0], s[1], s[3]), ({}, True, set()))
+        #  Tek seçimin giderdiği sorunda çift aranmaz;  avan seçicisi çift istemez
+        r2 = care_uclari.coz(veri, 0, cift=False)
+        self.assertFalse([o for c in r2["careler"] for o in c["oneriler"] if o["ek"]])
+
     def test_mrl_de_bir_bir_askinin_caresi_aski_orani(self):
         """30 Eki taraması:  ileti "askı oranını 2 seçin" diyordu, öneri gelmiyordu
         ( 27 çaresiz sorun )."""
@@ -229,9 +259,7 @@ class Care(unittest.TestCase):
                 sira = [bool(o["hesapta_ortaya_cikan"]) for o in c["oneriler"]]
                 self.assertEqual(sira, sorted(sira), (vaka, c["metin"][:50]))
                 for o in c["oneriler"]:
-                    sonra = care_uclari.girdi_durumu(
-                        care_uclari.girdi_yaz(veri, 0, o["anahtar"], o["yeni"]), 0
-                    )
+                    sonra = care_uclari.girdi_durumu(care_uclari.oneriyi_yaz(veri, 0, o), 0)
                     #  Yalnız bugün uygun görünen bölümler ( hesap bugün durmuşsa yok )
                     beklenen = sorted(sonra[3] - once[3]) if once[1] and sonra[1] else []
                     self.assertEqual(beklenen, o["hesapta_ortaya_cikan"], (vaka, o["anahtar"]))

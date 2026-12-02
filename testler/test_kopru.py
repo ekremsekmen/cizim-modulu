@@ -184,6 +184,39 @@ class CizimdenTuretilen(unittest.TestCase):
         ((g, hata),) = _kur(v)[0]
         self.assertEqual(hata, [])
 
+    def test_mrl_halat_sapmasinda_ofis_kabulu_180(self):
+        """2 Ara ( kullanıcı:  "makine dairesiz düzende 180 giriyoruz hep" ):  kabin üstü askıda
+        ağırlık tarafındaki iniş eğik ( HALAT SAPMASI ), çizimin tek açısı yok ( sarim_acisi
+        None ).  α boşsa 180° ve kaynağı KURAL ( ofis kabulü );  çizimle uyuşmazlık sayılmaz,
+        tahrik bölümü HESAP EKSİK kalmaz.  Girilen açı olduğu gibi kalır."""
+        with open(os.path.join(KOK, "on-yuz", "src", "lib", "taslaklar.json"), encoding="utf-8") as f:
+            t = next(x for x in json.load(f) if x["kimlik"] == "630")
+
+        def taslak(**ek):
+            return {
+                "asansorler": [dict(t["asansor"], **ek)],
+                "proje_geneli": dict(t["proje_geneli"]),
+                "sabitler": {},
+            }
+
+        v = taslak(aski_duzeni="Kabin üstü")
+        A = _tam(v)
+        A["sarilma_acisi"] = None
+        d = kopru.cizimden(A)
+        self.assertEqual(d["sarilma_acisi"], kopru.MRL_SARIM_KABULU)
+        self.assertEqual(d[kopru.KABUL_ISARETI], {"sarilma_acisi": kopru.MRL_SARIM_KABUL_METNI})
+        h = uygulama_hesabi.hesapla_coklu(*uygulama_istegi.asansor_girdileri(copy.deepcopy(v)))
+        adim = next(
+            x for b in h["asansorler"][0]["bolumler"] for x in b.get("adimlar", []) if x.get("sembol") == "α"
+        )
+        self.assertEqual((adim["deger"], adim["kaynak"]), (180.0, "KURAL  ·  " + kopru.MRL_SARIM_KABUL_METNI))
+        #  Kabin altı askıda iki iniş düşey:  ölçülen 180° ( işaretsiz kalır )
+        A2 = _tam(taslak(aski_duzeni="Kabin altı"))
+        A2["sarilma_acisi"] = None
+        d2 = kopru.cizimden(A2)
+        self.assertEqual(d2.get("sarilma_acisi"), 180.0)
+        self.assertNotIn(kopru.KABUL_ISARETI, d2)
+
     def test_motora_dogrudan_verilen_d2(self):
         #  Formu atlayan çağrıda ( motor doğrudan ) D2 çizimin en küçük kasnağından
         #  da küçükse Ds türetilmez:  hesap Ds'yi "D2'den büyük" diye reddetmesin.
@@ -255,6 +288,8 @@ class Tutarlilik(unittest.TestCase):
         #  Makine dairesizde ağırlık tarafındaki iniş kasnağın düzleminde eğikse
         #  ( HALAT SAPMASI ) açı ağırlığın konumuyla değişir:  çizim tek bir sayı
         #  söylemez ( eskiden "180° girin" diyordu ), girilen açıya itiraz etmez.
+        #  Boşsa hesap ofis kabulü 180°'yi alır ( 2 Ara — kullanıcı:  "makine dairesiz
+        #  düzende 180 giriyoruz hep" );  çizimden ölçülmüş sayılmaz.
         from cizim import kuyu_ustu
 
         #  xs −200:  çizimden gelen −250'de kasnaklar ve aralarındaki halat
@@ -264,7 +299,7 @@ class Tutarlilik(unittest.TestCase):
         ((g, hata),) = _kur(_veri(**ek))[0]
         self.assertGreater(abs(kuyu_ustu.yerlesim(g)["sapma"][0]), 0.5)
         self.assertIsNone(kopru.sarim_acisi(g))
-        self.assertIsNone(_tam(_veri(sarilma_acisi=None, **ek))["sarilma_acisi"])
+        self.assertEqual(_tam(_veri(sarilma_acisi=None, **ek))["sarilma_acisi"], kopru.MRL_SARIM_KABULU)
         self.assertFalse(any("α =" in h for h in self._hata(sarilma_acisi=176, **ek)))
 
     def test_cift_sarim_cizilmez_alfa_turetilmez(self):
@@ -451,8 +486,11 @@ class YeniDuzenler(unittest.TestCase):
             v["asansorler"][0][k] = None
         ((g, hata),), s, _a = _kur(v)
         if g is not None:
-            #  hesabın α'sı çizimdeki sarım açısıdır
-            self.assertAlmostEqual(_tam(v)["sarilma_acisi"], kopru.sarim_acisi(g), delta=0.05)
+            #  hesabın α'sı çizimdeki sarım açısıdır;  makine dairesizde iniş eğikse ( çizimin
+            #  tek açısı yok ) ofis kabulü 180° ( 2 Ara )
+            beklenen = kopru.sarim_acisi(g)
+            beklenen = kopru.MRL_SARIM_KABULU if beklenen is None and kopru.halat_sapmali(g) else beklenen
+            self.assertAlmostEqual(_tam(v)["sarilma_acisi"], beklenen, delta=0.05)
         return g, hata, s
 
     def _bolum11(self, s):

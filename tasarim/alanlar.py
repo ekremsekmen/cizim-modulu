@@ -1676,8 +1676,10 @@ _GRUPLAR = (
                     "olabilir."
                 ),
             ),
-            # Boşsa çizimden ( halat geometrisi — cizim/kopru.CIZIMDEN );  çizim
-            # bulamıyorsa varsayılan atanmaz:  tahrik kontrolleri HESAP EKSİK.
+            # Boşsa çizimden ( halat geometrisi — cizim/kopru.CIZIMDEN );  makine
+            # dairesizde iniş eğikse ofis kabulü 180° ( kopru.MRL_SARIM_KABULU, kaynağı
+            # KURAL );  öbür durumlarda çizim bulamıyorsa varsayılan atanmaz:  tahrik
+            # kontrolleri HESAP EKSİK.
             A(
                 "sarilma_acisi",
                 "α — halat sarılma açısı  ( boşsa çizimden )",
