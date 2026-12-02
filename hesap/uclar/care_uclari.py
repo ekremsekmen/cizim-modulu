@@ -48,6 +48,8 @@ bilgisayarda, her seferinde aynı çareleri alır.  Saat yalnız güvenlik
 sınırıdır;  ona ya da sayıya takılan arama yanıtta "tamamlandi: false" der.
 """
 
+import contextlib
+import contextvars
 import copy
 import json
 import logging
@@ -226,7 +228,42 @@ def kimlik(metin):
     return re.sub(r"-?\d+(?:[.,]\d+)?", "#", str(metin).split(":", 1)[0]).strip()
 
 
+#  SINAMA ÖNBELLEĞİ ( 2 Ara — gece B/98:  2.500 kg MRL, kuyu 2180 × 3620;  avan seçicisi 605 sınama,
+#  her biri 0,53 sn, 352 sn — sunucunun 240 sn'lik güvenlik süresinde kesiliyordu ):  aynı aramada
+#  aynı girdi tekrar tekrar sınanıyordu ( 605'in 212'si — ürün araması, küçültme ve doğrulama
+#  turu aynı adaylardan geçer ).  Sınama belirlenimlidir ( aynı girdi aynı hüküm — 212 tekrarın
+#  hepsinde denetlendi ):  sinama_onbellegi bağlamında sonucu girdisiyle saklanır.  Bütçe ( sınama
+#  sayısı ) önbellekten gelende de düşer — arama aynı yoldan aynı sonuca varır, yalnız süre kısalır.
+#  Bağlam bir seçimle sınırlı ( avan_secici._sec_ham ):  kod / ofis sabiti değişse de eskimez.
+_SINAMA_ONBELLEGI = contextvars.ContextVar("care_sinama_onbellegi", default=None)
+
+
+@contextlib.contextmanager
+def sinama_onbellegi():
+    """Bu bağlamdaki girdi_durumu sonuçları saklanır ( iç içe bağlam dıştakini kullanır )."""
+    if _SINAMA_ONBELLEGI.get() is not None:
+        yield
+        return
+    token = _SINAMA_ONBELLEGI.set({})
+    try:
+        yield
+    finally:
+        _SINAMA_ONBELLEGI.reset(token)
+
+
 def girdi_durumu(veri, i):
+    """_girdi_durumu — sinama_onbellegi bağlamında aynı girdinin hükmü bir kez hesaplanır ( kopya
+    döner:  çağıran sonucu değiştirse de saklanan bozulmaz )."""
+    saklanan = _SINAMA_ONBELLEGI.get()
+    if saklanan is None:
+        return _girdi_durumu(veri, i)
+    anahtar = json.dumps([veri, i], sort_keys=True, ensure_ascii=False, default=str)
+    if anahtar not in saklanan:
+        saklanan[anahtar] = _girdi_durumu(veri, i)
+    return copy.deepcopy(saklanan[anahtar])
+
+
+def _girdi_durumu(veri, i):
     """Bir girdinin hükmü:  ( çizim sorunları { kimlik:  metin } , hesap
     çalıştı mı , hesabın sorunları { kimlik:  metin } , uygun olmayan bölümlerin
     kimlikleri , hesap çizimin bütün ölçülerini aldı mı ).  Çizim kurulamayınca

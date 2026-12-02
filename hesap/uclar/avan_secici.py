@@ -824,9 +824,11 @@ def sec(m):
 
 
 def _sec_ham(m):
-    """sec — koruma ve önbellek olmadan."""
+    """sec — koruma ve sonuç önbelleği olmadan ( aramanın içinde aynı adayın sınaması bir kez
+    hesaplanır — care_uclari.sinama_onbellegi )."""
     kapisiz, kapi = _kapisi_ayri(m)
-    r = _sec_kapisiz(kapisiz)
+    with care_uclari.sinama_onbellegi():
+        r = _sec_kapisiz(kapisiz)
     return _kapiyi_tasi(r, kapi) if kapi else r
 
 

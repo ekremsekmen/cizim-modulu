@@ -83,15 +83,18 @@ jobs:
           path: cikti/gece/
           retention-days: 30
 
-  #  Seçici ( katman B ):  ~15–80 sn / kuyu ( güvenceler her kuyuda 2–4 seçim daha ), iki parça yan yana
+  #  Seçici ( katman B ):  ~15–80 sn / kuyu ( güvenceler her kuyuda 2–4 seçim daha ), dört parça yan yana.
+  #  2 Ara:  iki parçada kuyular sırayla dağılıyor, süreye bakılmıyordu — yavaşlar bir parçaya toplanınca
+  #  1/2 138,5 dk ( sınır 150 ), 2/2 72 dk;  tek kuyu 35 dk sürebiliyor ( B/98 ).  Dört parçada her biri
+  #  ~60 kuyu, beklenen ~35–70 dk.  Depo açık:  dakika ücretsiz.
   gece_avan:
     needs: tohum
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
-        parca: ["1/2", "2/2"]
+        parca: ["1/4", "2/4", "3/4", "4/4"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
