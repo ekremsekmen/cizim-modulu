@@ -535,6 +535,9 @@ def tamamla(g):
 
     _tampon_kurallari(g)
     _cd = kopru.cizimden({**{a[0]: a[5] for a in EK_ALANLAR}, **g})
+    #  Ölçülmeden, kuralla doldurulanlar ( makine dairesizde α 180° ):  kaynağı KURAL
+    for _k, _kural in _cd.pop(kopru.KABUL_ISARETI, {}).items():
+        _kural_isareti(g, _k, _kural)
     g.update(_cd)
     #  KAYNAK İŞARETİ:  çizimden gelen değer raporda "ÇİZİMDEN" yazar ( girilmiş
     #  sanılmasın ).  Anahtar → kuralı.
@@ -1279,8 +1282,7 @@ ALFA_UYARI = (
     "SARILMA AÇISI α GİRİLMEDİ ve çizimden de bulunamadı: çizim açıyı "
     "yalnız sabitse verir (iki iniş düşey ya da saptırma kasnağı). Halat "
     "ağırlık tarafında eğik iniyorsa (kuyu üstü planında HALAT SAPMASI) "
-    "açı ağırlığın konumuyla değişir — kasnak aralığını düzeltip halatı "
-    "düşey indirin ya da açıyı girin. Çift sarımda (çizim tek sarım "
+    "makine dairesizde ofis kabulü 180° kullanılır. Çift sarımda (çizim tek sarım "
     "çizer) ya da çizim kurulamıyorsa açıyı girin (tek sarımda en çok "
     "180°, çift sarımda 180°–360°). Açı belli olana kadar tahrik "
     "yeteneğinin dört sınırı hesaplanmaz ve bölüm HESAP EKSİK kalır."

@@ -1425,6 +1425,12 @@ def cizimden(A):
         alfa = sarim_acisi(gc) if gc is not None else None
         if alfa is not None:
             d["sarilma_acisi"] = alfa
+        elif gc is not None and halat_sapmali(gc):
+            #  OFİS KABULÜ ( 2 Ara — kullanıcı:  "makine dairesiz düzende 180 giriyoruz hep" ):
+            #  makine dairesizde iniş eğikse çizimin tek açısı yok ( sarim_acisi );  ofis 180°
+            #  girer.  Kaynağı ayrı yazılır ( girilmiş ya da çizimden ölçülmüş sanılmasın ).
+            d["sarilma_acisi"] = MRL_SARIM_KABULU
+            d[KABUL_ISARETI] = {"sarilma_acisi": MRL_SARIM_KABUL_METNI}
     if kasnak:
         c = _kasnak_caplari(B, _saptirma(gc))
         if c == [] and sayi_mi(B.get("tahrik_kasnak_capi")):
@@ -1445,6 +1451,26 @@ def cizimden(A):
             if "saptirma_kasnak_min_capi" in bos and not (sayi_mi(D2) and min(c) > D2):
                 d["saptirma_kasnak_min_capi"] = min(c)
     return d
+
+
+#  Makine dairesizde halat sapmalıyken ( sarim_acisi None ) hesabın açısı:  ofis kabulü
+MRL_SARIM_KABULU = 180.0
+MRL_SARIM_KABUL_METNI = "ofis kabulü:  makine dairesizde halat sapmalı iniş, α = 180°"
+#  cizimden'in yanıtında kuralla ( ölçülmeden ) doldurulan alanların kaynağı:  { anahtar : kural }
+KABUL_ISARETI = "_kabul"
+
+
+def halat_sapmali(g):
+    """Makine dairesiz ve kuyu üstü kuruldu, ama ağırlık tarafındaki iniş eğik ( HALAT
+    SAPMASI ):  çizimin tek açısı yok ( sarim_acisi None ).  Kurulamayan geometride False."""
+    try:
+        if g["makine"]["yeri"] != "Kuyu üstü":
+            return False
+        Y = kuyu_ustu.yerlesim(g)
+        return "sapma" in Y and abs(Y["sapma"][0]) > 0.5
+    except sorun.BILINEN:
+        log.debug("halat sapması okunamadı ( çizim zaten reddetti )", exc_info=True)
+        return False
 
 
 def sarim_acisi(g):

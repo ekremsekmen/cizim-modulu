@@ -200,6 +200,9 @@ export interface CareOnerisi {
   eski: number | string | null;
   girilmis: boolean;
   yeni: number | string;
+  /**  Birlikte yazılacak öbür kutular ( seçim çifti — care_uclari.SECIM_CIFTLERI:  iki seçim
+       ancak birlikte giderir;  "Uygula" hepsini tek adımda yazar )  */
+  ek: { anahtar: string; etiket: string; eski: number | string | null; girilmis: boolean; yeni: number | string }[];
   /**  Bu değişiklikle giden sorunlar ( metinleri )  */
   gider: string[];
   /**  Bu değişiklikten sonra görünür olacak sorunlar:  bugün de var ama denetim

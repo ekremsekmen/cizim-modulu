@@ -214,6 +214,15 @@ ASAMALAR = {
 KOMSU_SECIM = {"kapi_genisligi": SECIMLER["kat_kapisi_tipi"]}
 #  Bir istekte en çok sınanan seçim
 AZAMI_SECIM = 12
+#  SEÇİM ÇİFTLERİ ( 2 Ara — katlanır etek planı Adım 1 ):  bazı sorunları iki seçim ANCAK
+#  BİRLİKTE giderir.  630 / 800 MRL ( 2:1, kabin altı askı ), kuyu dibi 1,10 – 1,20:  yatarak
+#  sığınma tek başına yetmez ( kabin altı kasnaklarla 415 < 500 ), kabin üstü askı tek başına
+#  yetmez ( çömelme 910 < 1000 );  ikisi birlikte kurulur.  Çare tek kutu deniyordu:  kullanıcıya
+#  yalnız kuyuyu derinleştirmek önerildi.  Çift ancak tek seçimin gideremediği sorunda denenir;
+#  öneri iki kutuyu birlikte yazar ( "ek" ).  Avan seçicisi çift istemez ( coz cift=False ).
+SECIM_CIFTLERI = (("siginma_tipi_dip", "aski_duzeni"),)
+#  Bir istekte en çok sınanan çift
+AZAMI_CIFT = 6
 
 
 def _kisa_etiket(a):
@@ -332,6 +341,15 @@ def girdi_yaz(veri, i, anahtar, deger):
             a[anahtar] = metin
     else:
         y["asansorler"][i][anahtar] = metin
+    return y
+
+
+def oneriyi_yaz(veri, i, o):
+    """Önerinin uygulandığı girdi:  kutusu ve ( seçim çiftinde ) birlikte yazılan "ek" kutuları
+    — ön yüzün "Uygula"sı gibi tek adımda."""
+    y = girdi_yaz(veri, i, o["anahtar"], o["yeni"])
+    for e in o.get("ek") or ():
+        y = girdi_yaz(y, i, e["anahtar"], e["yeni"])
     return y
 
 
@@ -573,6 +591,50 @@ def _secimle(veri, i, once, sorunlar, alan, gizli, girilen, butce, oncelikli, or
     return kabul
 
 
+def _ciftle(veri, i, once, sorunlar, alan, gizli, girilen, butce, cozulen, ortulu):
+    """SEÇİM ÇİFTİ ( SECIM_CIFTLERI ):  tek seçimin gideremediği sorunda iki seçimin öbür
+    seçenekleri birlikte uygulanıp sınanır.  Kabul tek seçiminkiyle aynı;  öneri ikinci kutuyu
+    "ek"te taşır.  cozulen:  tek seçimin giderdiği sorunlar ( onlar için çift aranmaz )."""
+    kabul, sayac = [], 0
+    for k1, k2 in SECIM_CIFTLERI:
+        if any(k not in alan or k in gizli for k in (k1, k2)):
+            continue
+        hedef = {
+            kimlik(s)
+            for s in sorunlar
+            if kimlik(s) in once[0] and kimlik(s) not in cozulen and {k1, k2} & set(_secim_alanlari(s))
+        }
+        if not hedef:
+            continue
+        asamalar.asama("secim", f"{_kisa_etiket(alan[k1])} + {_kisa_etiket(alan[k2])}")
+        simdi = {
+            k: girilen.get(k) if girilen.get(k) not in (None, "") else alan[k]["varsayilan"] for k in (k1, k2)
+        }
+        for v1 in _secenekler(k1, alan[k1], simdi[k1]):
+            for v2 in _secenekler(k2, alan[k2], simdi[k2]):
+                if sayac >= AZAMI_CIFT or not butce.var():
+                    return kabul
+                sayac += 1
+                y = oneriyi_yaz(veri, i, {"anahtar": k1, "yeni": v1, "ek": [{"anahtar": k2, "yeni": v2}]})
+                r = _sonucu(once, butce.durum(y, i), ortulu)
+                if set(r["gider"]) & hedef and not r["yeni"] and not r["kotu"]:
+                    kabul.append(
+                        {
+                            "anahtar": k1,
+                            "eski": simdi[k1],
+                            "yeni": v1,
+                            "ek": [
+                                {"anahtar": k2, "etiket": alan[k2]["etiket"], "eski": simdi[k2], "yeni": v2}
+                            ],
+                            "gider": r["gider"],
+                            "ortaya": r["ortaya"],
+                            "hesapta": r["hesapta"],
+                            "yontem": "seçim",
+                        }
+                    )
+    return kabul
+
+
 class _Tarama:
     """Bir isteğin bina ölçüsü taraması ( _taramayla ):  sınama ve tek ölçünün araması."""
 
@@ -657,7 +719,7 @@ def _taramayla(veri, i, once, sorunlar, degerler, gizli, alan, butce, cozulen, o
     return kabul
 
 
-def coz(veri, i=0, onceki=None, butce=None, zincir=False):
+def coz(veri, i=0, onceki=None, butce=None, zincir=False, cift=True):
     """Aktif asansörün her sorununun doğrulanmış çareleri:
     { careler:  [ { metin , oneriler:  [ … ] } ] , sinama , tamamlandi , neden , sure }.
     tamamlandi:  arama bütçeye ( neden "sinama" ) ya da güvenlik süresine
@@ -668,7 +730,10 @@ def coz(veri, i=0, onceki=None, butce=None, zincir=False):
     tek ölçüyle çözülmez:  geniş kuyuda korkuluk 1,10 m olur, kuyu tavanı yükselmeli;  tavan
     tek başına yükselince makine dairesinde tabliyenin üstündeki temiz yükseklik yetmez.
     Seçici adım adım uyarlar:  ikinci sorunu bir sonraki adım çözer.  Kullanıcının çare
-    kutusunda ( api_care ) yeni sorun açan öneri gösterilmez."""
+    kutusunda ( api_care ) yeni sorun açan öneri gösterilmez.
+
+    cift:  tek seçimin gideremediği sorunda seçim çiftleri de denenir ( SECIM_CIFTLERI;  öneri
+    ikinci kutuyu "ek"te taşır ).  Avan seçicisi istemez:  öneriyi tek kutu olarak uygular."""
     t0 = time.monotonic()
     butce = butce or Butce()
     ilk = butce.kalan
@@ -684,6 +749,9 @@ def coz(veri, i=0, onceki=None, butce=None, zincir=False):
     cozulen = {x for c in kabul for x in c["gider"]}
     oncelikli = {x for x in once[0] if x not in cozulen}
     kabul += _secimle(veri, i, once, sorunlar, alan, gizli, girilen, butce, oncelikli, ortulu)
+    if cift:
+        secimle_giden = {x for c in kabul if c["yontem"] == "seçim" for x in c["gider"]}
+        kabul += _ciftle(veri, i, once, sorunlar, alan, gizli, girilen, butce, secimle_giden, ortulu)
     cozulen = {x for c in kabul for x in c["gider"]}
     kabul += _taramayla(veri, i, once, sorunlar, degerler, gizli, alan, butce, cozulen, ortulu)
     careler = []
@@ -699,6 +767,11 @@ def coz(veri, i=0, onceki=None, butce=None, zincir=False):
                         "eski": c["eski"] if "eski" in c else degerler.get(c["anahtar"]),
                         "girilmis": girilen.get(c["anahtar"]) not in (None, ""),
                         "yeni": c["yeni"],
+                        #  Birlikte yazılacak öbür kutular ( seçim çifti — SECIM_CIFTLERI )
+                        "ek": [
+                            dict(e, girilmis=girilen.get(e["anahtar"]) not in (None, ""))
+                            for e in c.get("ek", [])
+                        ],
                         "gider": [once[0][x] for x in c["gider"]],
                         #  Düzeltmeden sonra görünür olacak ( bugün gizli ) sorunlar
                         "ortaya_cikan": c.get("ortaya", []),
@@ -762,9 +835,11 @@ def _sirala(liste, degerler):
 
     out, gorulen = [], set()
     for c in sorted(liste, key=anahtar):
-        if c["anahtar"] in gorulen:
+        #  Seçim çifti ayrı öneridir:  aynı kutunun tek başına önerisini silmez
+        kutu = (c["anahtar"], *sorted(e["anahtar"] for e in c.get("ek", ())))
+        if kutu in gorulen:
             continue
-        gorulen.add(c["anahtar"])
+        gorulen.add(kutu)
         out.append(c)
     return out[:SORUN_BASINA]
 
