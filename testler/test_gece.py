@@ -24,6 +24,7 @@ from tasarim import alanlar
 from testler import test_yerlesim_saglamligi
 from uclar import cizim_uclari
 from uclar import uygulama_uclari
+from testler.yavas import yavas
 
 TOHUM = 20261128
 
@@ -182,6 +183,7 @@ class Rapor(unittest.TestCase):
 
 
 class Regresyon(unittest.TestCase):
+    @yavas("2,5 dk")
     def test_kalici_liste_temiz(self):
         """Gecenin bulup düzeltilen düzenleri ( testler/gece_bulgulari.json ) bugün bulgu vermez."""
         kotu = [(k, b) for k, b in gece.regresyon() if b]

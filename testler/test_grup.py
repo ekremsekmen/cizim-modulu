@@ -40,6 +40,7 @@ from testler.test_yerlesim_saglamligi import KABIN, standart_istek
 from uclar import cizim_uclari
 from uclar import uygulama_istegi
 from uclar import uygulama_uclari
+from testler.yavas import yavas
 
 
 def ikili(Q1=1000, yer1="Arka", Q2=800, yer2="Arka", kiris=140, soldaki=1, duzen="Tek kuyu", **ek):
@@ -669,6 +670,7 @@ class BirlesikTiklama(unittest.TestCase):
     olcu_kaynagi.asansorun_esi ), yazısı aynı;  kuyunun kendi ölçüsü iletiyle.  SVG
     tıklanır ( data-olcu ).  Örneklem:  her çizimde her 7. ölçü ( hız )."""
 
+    @yavas("2 dk")
     def test_olcu_asansorunun_esine_cevrilir(self):
         v = ikili()
         r = json.loads(cizim_uclari.api_cizimler({**copy.deepcopy(v), "asansor": 0}).body)

@@ -358,7 +358,14 @@ def guvenceler(m, r):
                 #  KORKULUK ( 30 Kas, ilk gece B/154 ):  geniş kuyuda kabinle duvar arası 0,50 m'yi aşar,
                 #  korkuluk 0,70'ten 1,10 m'ye çıkar ( TS EN 81-20 m.5.4.7.4 ) — tavana 300 mm için kuyu
                 #  üstü uzar.  Fazla yer burada GERÇEKTEN zarar verir:  rapor ( G3K ), bozulma değil
-                g3 = "G3K" if sebep and all(x.startswith("Korkuluk") for x in sebep) else "G3"
+                #  Tavanın ardından makine dairesi zemini ( 1 Ara gece B/3 ):  korkuluk için yükselen
+                #  tavan tabliyenin üstündeki temiz yüksekliği daraltır, MD zemini onu izler ( B/127 zinciri )
+                anahtarlar = [g["anahtar"] for g in r2.get("gereken") or []]
+                korkuluktan = bool(sebep) and all(
+                    x.startswith("Korkuluk") or (a == "md_zemini_kotu" and sebep[0].startswith("Korkuluk"))
+                    for x, a in zip(sebep, anahtarlar)
+                )
+                g3 = "G3K" if korkuluktan else "G3"
                 out.append((g3, f"{k} +{BUYUTME}:  {r2['durum']} {istenen}  ( {'; '.join(sebep)[:160]} )"))
     return out
 

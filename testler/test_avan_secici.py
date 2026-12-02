@@ -25,6 +25,7 @@ from unittest import mock
 from cizim import katlar, kopru
 from uclar import avan_cizim_uclari, avan_secici, avan_uclari, care_uclari, cizim_uclari, uygulama_uclari
 from yollar import KOK
+from testler.yavas import yavas
 
 PAKETLER = avan_secici.paketler()
 KABIN = ("beyan_yuku", "kabin_genisligi", "kabin_derinligi", "kapi_genisligi")
@@ -184,6 +185,7 @@ class AvanSecici(unittest.TestCase):
             self.assertEqual(r2["durum"], "uygun", r2)
             self.temiz(r2)
 
+    @yavas("2,5 dk")
     def test_kuyu_dibi_yetmiyorsa_en_kucugu_istenir(self):
         """Kuyu dibi kotu da küçültülür ( 24 Kas ):  taslağın kuyusunda kuyu dibi 800 sığ ( sığınma
         yüksekliği yetmez ) — çare bulucunun türevi kuyu dibini fazla derin istiyordu.  Küçültme
@@ -390,6 +392,7 @@ class AvanSecici(unittest.TestCase):
         self.assertEqual(r["durum"], "uygun", r)
         self.assertEqual(r["istek"]["asansorler"][0]["agirlik_yeri"], "Arka")
 
+    @yavas("3 dk")
     def test_kullanilmayan_yerlesimin_sebebi(self):
         """27 Kas ( kullanıcı:  "merdivenin sığmama senaryosunu program açıkça söylüyor mu" ):
         kullanıcının kuyusu, son kat 4050.  Önce yan denenir ( 13 Kas ):  1980 genişlik ister.
@@ -631,6 +634,7 @@ class AvanSecici(unittest.TestCase):
             [(x["yerlesim"], x["nedenler"]) for x in r["denenen"]], [("ağırlık arkada", ["arka mimarda"])]
         )
 
+    @yavas("4 dk")
     def test_beyanla_olcu_isteniyorsa_kart_once(self):
         """K7 ( 27 Kas — kullanıcı:  "kartta 1:1 önce" ):  630 kg makine daireli pakette kartta 2:1;  2:1
         ancak kuyu genişleyince kuruluyor ( bina taraması 2430 buluyor ), paketin 1:1'i mimarın kuyusuna
@@ -655,6 +659,7 @@ class AvanSecici(unittest.TestCase):
         self.assertEqual(r["durum"], "gereken", r)
         self.assertEqual([g["anahtar"] for g in r["gereken"]], ["kuyu_genisligi"])
 
+    @yavas("6,5 dk")
     def test_istenen_olcu_en_kucuk(self):
         """13 Kas denetimi:  630 kg 1600 × 1600 kuyuda genişlik 2110 isteniyordu;  asansör 1800'e
         sığıyor.  Paketin yerleşiminde ( ağırlık yanda ) istenen ölçü paketin kuyusundan büyük
@@ -711,6 +716,7 @@ class AvanSecici(unittest.TestCase):
         self.assertEqual(r["istek"]["asansorler"][0]["kabin_tampon_ezilme"], "")
         self.temiz(r)
 
+    @yavas("4,5 dk")
     def test_kucuk_makine_dairesi(self):
         """Mimarın makine dairesi hazır asansörünkinden küçük ( 13 Kas ):  yetiyorsa asansör
         aynen kurulur;  yetmiyorsa "sığmaz" denmez — odanın ölçüsü mimardan istenir, o ölçüyle
@@ -784,6 +790,7 @@ class AvanSecici(unittest.TestCase):
         self.assertEqual(r2["durum"], "uygun", r2)
         self.temiz(r2)
 
+    @yavas("2,5 dk")
     def test_kucultme_mimarin_olcusunu_de_dener(self):
         """28 Kas ( PR #176'nın dar taraması ):  1275 kg makine daireli, kuyu 500 mm dar — 1870
         isteniyor, 1870 girilince 1880 isteniyordu.  Küçültme mimarın değerini ( k = 0 ) "denendi"
@@ -902,6 +909,7 @@ class AvanSecici(unittest.TestCase):
                     avan_secici.kabin(t, kabin), {"kabin_genisligi": 1350, "kabin_derinligi": 1400}
                 )
 
+    @yavas("2,5 dk")
     def test_kartin_dar_kabini_dar_kuyuda(self):
         """Kullanıcının kuyusu ( 24 Kas ):  800 kg, makine dairesiz, 1800 × 2700, son kat 4050.  Paketin
         1350 × 1400 kabiniyle genişlik isteniyordu;  kartın 1300 × 1400 kabiniyle de istenir, ama

@@ -1302,6 +1302,7 @@ class _Engeller:
         ]
         self.kenarlar = geometri.KenarIzgarasi(geometri.parca_kenarlari(e))
         self.cizgiler = [s for o in e if o["tip"] == "olcu" for s in geometri.olcu_cizgileri(o)]
+        self.hatlar = [(o["yon"], o["kot"]) for o in e if o["tip"] == "olcu"]
         self.maskeler = [
             geometri.maske_kutusu(x)
             for x in e
@@ -1312,7 +1313,18 @@ class _Engeller:
         o = self.oda
         return o[0] <= k[0] and o[1] <= k[1] and k[2] <= o[2] and k[3] <= o[3]
 
+    def hat_dolu(self, el):
+        """Aynı doğrultuda aynı hatta ( kotta ) başka bir ölçü var mı:  aynı kottaki
+        ölçüler bir zincir okunur ( geometri.zincirler ) — 1 Ara gece taraması A/777:
+        çalışma alanının 500'ü ile bakım alanının 600'ü aynı düşey hatta, aralarında
+        3,5 m boşlukla "kapanmayan zincir" ( 1100 / 4651,5 )."""
+        return el["tip"] == "olcu" and any(
+            y == el["yon"] and abs(k - el["kot"]) < 0.5 for y, k in self.hatlar
+        )
+
     def bos(self, el):
+        if self.hat_dolu(el):
+            return False
         m = geometri.maske_kutusu(el)
         cizgiler = geometri.olcu_cizgileri(el) if el["tip"] == "olcu" else []
         #  Odanın içinde:  yazı ve ölçü çizgisi ( uçtaki eğik çizgi duvara dayanan
@@ -1335,6 +1347,7 @@ class _Engeller:
     def ekle(self, el):
         if el["tip"] == "olcu":
             self.cizgiler += geometri.olcu_cizgileri(el)
+            self.hatlar.append((el["yon"], el["kot"]))
         self.maskeler.append(geometri.maske_kutusu(el))
 
 
@@ -1360,7 +1373,10 @@ def _alanlar(e, Y):
                 None,
             )
             if olcu is None:
-                olcu, disarida = _alan_olcusu(alan, yon, 0, _ALAN_KURALLARI[ad]), False
+                #  Boş yer yok:  eski yer ( içeride ), o hat doluysa hattı boş bir yan
+                adaylar = [_alan_olcusu(alan, yon, t, _ALAN_KURALLARI[ad]) for t in (0,) + yanlar]
+                olcu = next((o for o in adaylar if not E.hat_dolu(o)), adaylar[0])
+                disarida = disarida and olcu["kot"] != adaylar[0]["kot"]
             e.append(olcu)
             E.ekle(olcu)
         #  Adı:  çalışma alanında önce panonun doğrultusunda ( pano düşeyse 90° )

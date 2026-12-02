@@ -3599,12 +3599,18 @@ def parcadan_kaydir(e, ek_katman=(), kilavuz=False):
     def ortusur(a, b):
         return a[0] < b[2] - 2 and b[0] < a[2] - 2 and a[1] < b[3] - 2 and b[1] < a[3] - 2
 
+    #  Parçanın KENARINA değen yazı da taşınır ( 1 Ara gece taraması:  kutusu olmayan
+    #  parça — korkuluk çizgisi, A/2351 "500" — ve kutusunun dışına taşan gerçek biçim —
+    #  konsol plakasının kolu, A/2497 "70" — yalnız kutulara bakınca görülmüyordu )
+    parca_kenari = KenarIzgarasi(parca_kenarlari([x for x in e if x.get("katman") in katman]))
     tasinir = []
     for el in e:
         if el["tip"] != "olcu" or not el.get("yazi"):
             continue
         k = yazi_kutusu(el)
-        if not any(ortusur(k, p) for p in parca_kutulari):
+        if not any(ortusur(k, p) for p in parca_kutulari) and not parca_kenari.kesisir(
+            k, 2.0 * el["yazi"]["h"] / eleman.OLCU_YAZI
+        ):
             continue
         y_ = el["yazi"]
         i = 0 if el["yon"] == "yatay" else 1
