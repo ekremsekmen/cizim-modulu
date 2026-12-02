@@ -2885,14 +2885,19 @@ class OnYuzUctanUca(unittest.TestCase):
             }
         ]
 
+        def ekle(d):
+            #  Çarpma arasının önerisine ( sıradaki yeri sabit değil )
+            o = next(o for c in d["careler"] for o in c["oneriler"] if o["anahtar"] == "kabin_carpma_arasi")
+            o["ek"] = ek
+
         def yama(route):
             yanit = route.fetch()
             if "application/x-ndjson" not in (yanit.headers.get("content-type") or ""):
                 d = yanit.json()
-                d["careler"][0]["oneriler"][0]["ek"] = ek
+                ekle(d)
                 return route.fulfill(response=yanit, json=d)
             satirlar = [json.loads(s) for s in yanit.text().splitlines() if s.strip()]
-            satirlar[-1]["sonuc"]["careler"][0]["oneriler"][0]["ek"] = ek
+            ekle(satirlar[-1]["sonuc"])
             govde = "".join(json.dumps(s, ensure_ascii=False) + "\n" for s in satirlar)
             route.fulfill(status=200, content_type="application/x-ndjson", body=govde)
 
