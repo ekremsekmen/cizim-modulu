@@ -503,7 +503,14 @@
  },
  "kabin|1250-md": {
   "agirlik": "Sağ",
-  "durum": "uygun"
+  "durum": "gereken",
+  "gereken": [
+   [
+    "kuyu_genisligi",
+    1940.0
+   ]
+  ],
+  "yeniden": "uygun"
  },
  "kabin|1275": {
   "agirlik": "Sol",
@@ -1508,7 +1515,7 @@
   "gereken": [
    [
     "kuyu_genisligi",
-    1860.0
+    1910.0
    ]
   ],
   "yeniden": "uygun"
@@ -1530,7 +1537,7 @@
   "gereken": [
    [
     "kuyu_genisligi",
-    1860.0
+    1910.0
    ]
   ],
   "yeniden": "uygun"
@@ -1556,7 +1563,7 @@
   "gereken": [
    [
     "kuyu_genisligi",
-    1860.0
+    1910.0
    ],
    [
     "kuyu_derinligi",
@@ -1734,7 +1741,7 @@
   "gereken": [
    [
     "kuyu_genisligi",
-    1870.0
+    1930.0
    ]
   ],
   "yeniden": "uygun"
@@ -1756,7 +1763,7 @@
   "gereken": [
    [
     "kuyu_genisligi",
-    1870.0
+    1930.0
    ]
   ],
   "yeniden": "uygun"
@@ -1782,7 +1789,7 @@
   "gereken": [
    [
     "kuyu_genisligi",
-    1870.0
+    1930.0
    ],
    [
     "kuyu_derinligi",
