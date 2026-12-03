@@ -136,6 +136,12 @@ AZAMI_SINAMA = 60
 GUVENLIK_SURESI = 60.0
 #  Türevin tahmini tutmazsa adımın çarpanları ( 0:  1 mm daha )
 YENIDEN = (0, 1.25, 1.5, 2.0)
+#  TÜREV FAZLA GİDİNCE ( 3 Ara — kabin rayı arkası ile duvar arası en az 60 mm, PR #194 ):  türevin
+#  adımı sorunu gideriyor ama yeni sorun açıyorsa ( ya da hesabı bozuyorsa ), sorunu gideren en küçük adım ikiye bölmeyle
+#  aranır ( en çok bu kadar sınama ).  1275 kg MD, kuyu 2110, ağırlık arkada:  kanat cebi için
+#  kabin kaçıklığı 0 → 175 öneriliyordu ( sağ ray – duvar 43 < 60 ) — 145 yeterdi ( 73 mm );
+#  öneri düşüyor, seçici kuyuyu 2130'a büyütüyordu ( dar avan taraması G1 )
+KISALTMA_SINAMASI = 6
 #  Sorun başına gösterilen çare
 SORUN_BASINA = 4
 #  BİNA ÖLÇÜSÜ TARAMASI ( _taramayla — açığı bilinmeyen çaresiz sorunlar ):  sorunun çizimi
@@ -489,6 +495,13 @@ def _turevle(veri, i, once, sorunlar, degerler, gizli, alan, butce, ortulu, zinc
                 return kabul
             denenen.add((k, v))
             r = _sonucu(once, butce.durum(girdi_yaz(veri, i, k, v), i), ortulu)
+            if (r["yeni"] or r["kotu"]) and adaylar[(k, adim)] & set(r["gider"]):
+                kisa = _kisalt(
+                    veri, i, once, ortulu, butce, k, degerler[k], v, adaylar[(k, adim)], alan, taban
+                )
+                if kisa is not None:
+                    v, r = kisa
+                    denenen.add((k, v))
             if (zincir or not r["yeni"]) and not r["kotu"] and r["gider"]:
                 kabul.append(
                     {
@@ -504,6 +517,31 @@ def _turevle(veri, i, once, sorunlar, degerler, gizli, alan, butce, ortulu, zinc
             if adaylar[(k, adim)] & set(r["gider"]) or r["yeni"] or r["kotu"]:
                 break
     return kabul
+
+
+def _kisalt(veri, i, once, ortulu, butce, k, bugun, v, hedef, alan, taban):
+    """Türevin değeri ( v ) hedefi gideriyor ama yeni sorun açıyor ( ya da hesabı bozuyor ):  bugünkü
+    değerle v arasında hedefi gideren en küçük adım ( KISALTMA_SINAMASI ) — o temizse ( yeni sorun
+    yok, hesap bozulmuyor ) ( değer , hüküm ), yoksa None ( v kalır )."""
+    a = ADIM[alan[k]["birim"]]
+    yon = 1.0 if v > bugun else -1.0
+    alt, ust = 0, round(abs(v - bugun) / a)
+    bulunan = None
+    for _ in range(KISALTMA_SINAMASI):
+        if ust - alt <= 1 or not butce.var():
+            break
+        orta = (alt + ust) // 2
+        x = round(bugun + yon * orta * a, 6)
+        if not _form_kurali_uyar(k, x, alan) or not _tabanin_ustunde(k, x, taban):
+            break
+        r = _sonucu(once, butce.durum(girdi_yaz(veri, i, k, x), i), ortulu)
+        if hedef & set(r["gider"]):
+            ust, bulunan = orta, (x, r)
+        else:
+            alt = orta
+    if bulunan is None or bulunan[1]["yeni"] or bulunan[1]["kotu"]:
+        return None
+    return bulunan
 
 
 def _degisenler(veri, i, onceki, alan, gizli):
