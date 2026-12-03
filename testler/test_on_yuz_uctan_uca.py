@@ -2812,8 +2812,9 @@ class OnYuzUctanUca(unittest.TestCase):
     def test_duzeltme_oner_ve_uygula(self):
         """Kuyu dibi kotu −1,75 → −1,40 ( kabin kasnağı kuyu tabanına 485 < 500 mm ):
         düzeltme gelir — kuyu dibi kotunun sınırı −1,42 ( son değişiklik:  ön yüz son temiz
-        girdiyi gönderir;  bina ölçüsü ), türevden kabin tamponu – çarpma arası ve kabin
-        kasnağı çapı;  "Uygula" kutuya yazar, sorun kalkar ( uclar/care_uclari.py ).
+        girdiyi gönderir;  bina ölçüsü ), türevden kabin tamponu – çarpma arası;  "Uygula"
+        kutuya yazar, sorun kalkar ( uclar/care_uclari.py ).  Kabin kasnağı 320 → 290 önerisi
+        2 Ara'dan beri gelmez:  halat 8 mm, 290 < 40 × 8 ( care_uclari.KASNAKLAR ).
         25 Kas'a dek tetik kuyu 2.400'dü:  küpeşte tavana asılı parçalardan da içeri
         alınınca o düzen kurulur."""
         self.ornek_projeyi_ac()
@@ -2828,9 +2829,7 @@ class OnYuzUctanUca(unittest.TestCase):
         d = yanit_govdesi(yanit.value)
         self.assertTrue(d["aktif"], d)
         oneriler = {o["anahtar"]: o["yeni"] for c in d["careler"] for o in c["oneriler"]}
-        self.assertEqual(
-            oneriler, {"kuyu_dibi_kotu": -1.42, "kabin_carpma_arasi": 135, "kabin_kasnak_capi": 290}
-        )
+        self.assertEqual(oneriler, {"kuyu_dibi_kotu": -1.42, "kabin_carpma_arasi": 135})
         liste = kart.get_by_role("list", name="Düzeltmeler")
         liste.wait_for()
         self.assertIn("bina ölçüsü", liste.inner_text())
