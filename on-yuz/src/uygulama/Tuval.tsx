@@ -488,8 +488,11 @@ export function Tuval({
   };
   const basildi = (e: React.PointerEvent) => {
     kutudaBasildi.current = disarida(e) || !!(e.target as Element).closest("[data-tuval-arac], [data-olcu-kutu]");
-    if (disarida(e) || e.button !== 0 || (e.target as Element).closest(".olcu, [data-tuval-arac], [data-olcu-kutu]")) return;
+    //  HER BASIŞTA sıfırlanır ( 3 Ara ):  ölçüye basış aşağıda erken döner;  sıfırlama
+    //  dönüşten sonra kalınca önceki kaydırmanın "kaydı"sı kalıyor, tuvalin boşluğuna
+    //  basılana dek her ölçü tıklaması yutuluyordu ( kutu açılmıyor, tuval donmuş gibi )
     kaydi.current = false;
+    if (disarida(e) || e.button !== 0 || (e.target as Element).closest(".olcu, [data-tuval-arac], [data-olcu-kutu]")) return;
     //  Kapının üstünde basıldı:  tuval kaymaz, kapı duvarlar boyunca kayar
     if (tasimaBasla(e)) {
       setSurukluyor(true);
