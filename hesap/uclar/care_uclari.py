@@ -137,11 +137,15 @@ GUVENLIK_SURESI = 60.0
 #  Türevin tahmini tutmazsa adımın çarpanları ( 0:  1 mm daha )
 YENIDEN = (0, 1.25, 1.5, 2.0)
 #  TÜREV FAZLA GİDİNCE ( 3 Ara — kabin rayı arkası ile duvar arası en az 60 mm, PR #194 ):  türevin
-#  adımı sorunu gideriyor ama yeni sorun açıyorsa ( ya da hesabı bozuyorsa ), sorunu gideren en küçük adım ikiye bölmeyle
+#  adımı sorunu gideriyor ama yeni sorun açıyorsa, sorunu gideren en küçük adım ikiye bölmeyle
 #  aranır ( en çok bu kadar sınama ).  1275 kg MD, kuyu 2110, ağırlık arkada:  kanat cebi için
 #  kabin kaçıklığı 0 → 175 öneriliyordu ( sağ ray – duvar 43 < 60 ) — 145 yeterdi ( 73 mm );
 #  öneri düşüyor, seçici kuyuyu 2130'a büyütüyordu ( dar avan taraması G1 )
 KISALTMA_SINAMASI = 6
+#  Yalnız konum kaydırmalarında ( iki yandan sınırlı:  kanat cebi bir yanda, ray – duvar öbür yanda —
+#  pencere orada çıkar ).  Ürün ölçülerinde ( kabin iç yüksekliği 2000 → 1297, paten arası ) arama
+#  boşunaydı:  uçtan uca avan isteğinde 46 arama, 267 sınama — test 80 → 95 sn ( 3 Ara ölçüldü )
+KISALTILAN = frozenset(("kabin_yana_kaciklik", "kapi_kaciklik"))
 #  Sorun başına gösterilen çare
 SORUN_BASINA = 4
 #  BİNA ÖLÇÜSÜ TARAMASI ( _taramayla — açığı bilinmeyen çaresiz sorunlar ):  sorunun çizimi
@@ -495,9 +499,19 @@ def _turevle(veri, i, once, sorunlar, degerler, gizli, alan, butce, ortulu, zinc
                 return kabul
             denenen.add((k, v))
             r = _sonucu(once, butce.durum(girdi_yaz(veri, i, k, v), i), ortulu)
-            if (r["yeni"] or r["kotu"]) and adaylar[(k, adim)] & set(r["gider"]):
+            if k in KISALTILAN and r["yeni"] and adaylar[(k, adim)] & set(r["gider"]):
                 kisa = _kisalt(
-                    veri, i, once, ortulu, butce, k, degerler[k], v, adaylar[(k, adim)], alan, taban
+                    veri,
+                    i,
+                    once,
+                    ortulu,
+                    butce,
+                    k,
+                    degerler[k],
+                    v,
+                    adaylar[(k, adim)],
+                    alan,
+                    taban,
                 )
                 if kisa is not None:
                     v, r = kisa
@@ -520,7 +534,7 @@ def _turevle(veri, i, once, sorunlar, degerler, gizli, alan, butce, ortulu, zinc
 
 
 def _kisalt(veri, i, once, ortulu, butce, k, bugun, v, hedef, alan, taban):
-    """Türevin değeri ( v ) hedefi gideriyor ama yeni sorun açıyor ( ya da hesabı bozuyor ):  bugünkü
+    """Türevin değeri ( v ) hedefi gideriyor ama yeni sorun açıyor:  bugünkü
     değerle v arasında hedefi gideren en küçük adım ( KISALTMA_SINAMASI ) — o temizse ( yeni sorun
     yok, hesap bozulmuyor ) ( değer , hüküm ), yoksa None ( v kalır )."""
     a = ADIM[alan[k]["birim"]]
