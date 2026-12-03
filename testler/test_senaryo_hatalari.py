@@ -10,7 +10,7 @@ import copy
 import itertools
 import unittest
 
-from cizim import geometri, girdi, kabin_ustu, kopru, kuyu_ustu
+from cizim import geometri, girdi, kabin_ustu, kopru, kuyu_ustu, sabitler
 from motor.ortak import adimlar
 from motor.uygulama import uygulama_hesabi
 from temel import eleman_kutusu
@@ -26,25 +26,53 @@ def _kaydir(dx):
 
 
 class KabinRayiDuvar(unittest.TestCase):
-    """Eşik 0 ( kullanıcı kararı ):  ray arkası – duvar < 0 hata;  dar ama
-    geçerli boşlukta konsol plakası boşluk kadar çizilir."""
+    """Ray arkası – duvar en az sabitler.kabin_rayi_duvar ( 60 — 3 Ara kullanıcı kararı:  en
+    kısa çift L konsol;  15 Eki'den beri eşik 0'dı );  dar ama geçerli boşlukta konsol plakası
+    boşluk kadar çizilir."""
 
     def test_bosluk_cizimle_ayni(self):
         self.assertEqual(girdi.kabin_rayi_duvar_bosluklari(girdi.ORNEK)["Sağ"], 83.0)
 
     def test_duvara_giren_ray_hata(self):
         hata = girdi.dogrula(_kaydir(100))  # sağ boşluk −17
-        self.assertTrue(any("Kabin rayı sağ duvara 17 mm giriyor" in h for h in hata), hata)
+        self.assertTrue(any("Kabin rayı ( sağ ) duvara 17 mm giriyor" in h for h in hata), hata)
 
-    def test_sifir_bosluk_gecerli(self):
-        hata = girdi.dogrula(_kaydir(83))
-        self.assertFalse(any("Kabin rayı" in h and "giriyor" in h for h in hata), hata)
+    def test_en_az_60(self):
+        self.assertEqual(sabitler.SABIT["kabin_rayi_duvar"], 60)
+        #  sağ boşluk 60:  geçer
+        self.assertFalse([h for h in girdi.dogrula(_kaydir(23)) if "Kabin rayı (" in h])
+        #  sağ boşluk 59:  konsola yer yok
+        hata = [h for h in girdi.dogrula(_kaydir(24)) if "Kabin rayı (" in h]
+        self.assertEqual(len(hata), 1, hata)
+        self.assertIn("arkası ile duvar arası 59 mm", hata[0])
+        self.assertIn("en az 60 mm", hata[0])
+        #  sıfır boşluk artık reddedilir ( avan seçicisi kabini duvara yaslıyordu — 3 Ara )
+        self.assertTrue([h for h in girdi.dogrula(_kaydir(83)) if "Kabin rayı (" in h])
+
+    def test_sabit_dusurulunce_sifir_gecer(self):
+        """Özel kısa konsollu proje:  sabit 0'a çekilince ray duvara dayanabilir."""
+        g = _kaydir(83)
+        g["_cizim_sabitleri"] = {**g["_cizim_sabitleri"], "kabin_rayi_duvar": 0}
+        self.assertFalse([h for h in girdi.dogrula(g) if "Kabin rayı (" in h])
 
     def test_agirlik_tarafinda_ara_kiris_denetler(self):
         #  ağırlık solda:  sol ray ara kirişe bağlıdır, bu kural o yanı saymaz
         g = _kaydir(-400)
         self.assertLess(girdi.kabin_rayi_duvar_bosluklari(g)["Sol"], 0)
-        self.assertFalse(any("Kabin rayı sol duvara" in h for h in girdi.dogrula(g)))
+        self.assertFalse(any("Kabin rayı ( sol )" in h for h in girdi.dogrula(g)))
+
+    def test_arka_agirlikta_iki_yan(self):
+        """Ağırlık arkadayken iki ray da duvar konsolundadır:  iki yan da denetlenir."""
+        g = copy.deepcopy(girdi.ORNEK)
+        g["agirlik"]["yeri"] = "Arka"
+        S = sabitler.sabitler()
+        b = girdi.kabin_rayi_duvar_bosluklari(g)
+        for yan, dx in (("Sağ", b["Sağ"] - 30), ("Sol", -(b["Sol"] - 30))):
+            g2 = copy.deepcopy(g)
+            g2["kabin"]["kaciklik_y"] += dx
+            self.assertAlmostEqual(girdi.kabin_rayi_duvar_bosluklari(g2)[yan], 30.0)
+            hata = girdi._ana_olculer(g2, S)
+            self.assertTrue(any(f"Kabin rayı ( {yan.lower()} )" in str(h) for h in hata), hata)
 
     def test_dar_boslukta_plaka_raya_binmez(self):
         g = _kaydir(50)  # sağ boşluk 33

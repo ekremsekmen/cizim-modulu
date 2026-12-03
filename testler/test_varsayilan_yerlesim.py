@@ -24,7 +24,7 @@ from testler import gercek_projeler
 from testler import test_grup
 from testler.test_taslaklar import TASLAKLAR, istek
 from testler.test_yerlesim_saglamligi import duzen_girdisi, standart_istek
-from uclar import cizim_uclari, uygulama_istegi, uygulama_uclari
+from uclar import cizim_uclari, uygulama_uclari
 
 KACIKLIKLAR = ("kabin_yana_kaciklik", "kapi_kaciklik")
 #  Formun temel kutuları:  ürün, kuyu, ağırlığın yanı, askı, katlar ( yerleşimin
@@ -64,9 +64,7 @@ def _temel(v):
 
 
 def _ld(ad):
-    a = dict(gercek_projeler.PROJELER[ad])
-    pg = {k: a.pop(k) for k in list(a) if k in uygulama_istegi.PROJE_GENELI_ALANLAR}
-    return {"asansorler": [a], "proje_geneli": pg, "sabitler": {}, "asansor": 0}
+    return gercek_projeler.istek(ad)
 
 
 def _merkezi(kimlik, **ek):

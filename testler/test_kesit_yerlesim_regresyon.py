@@ -20,14 +20,14 @@ from cizim import parca_kotlari
 from uclar import uygulama_istegi
 
 
-def _istek(values):
+def _istek(values, sabitler_=None):
     a = dict(values)
     common = {k: a.pop(k) for k in list(a) if k in uygulama_istegi.PROJE_GENELI_ALANLAR}
-    return {"asansorler": [a], "proje_geneli": common, "sabitler": {}, "asansor": 0}
+    return {"asansorler": [a], "proje_geneli": common, "sabitler": dict(sabitler_ or {}), "asansor": 0}
 
 
-def _girdi(values):
-    ham, _, _ = cizim_uclari._istek(_istek(values))
+def _girdi(values, sabitler_=None):
+    ham, _, _ = cizim_uclari._istek(_istek(values, sabitler_))
     g, hata = kopru.cizim_girdisi(uygulama_girdisi.tamamla(ham))
     if hata:
         raise AssertionError(hata)
@@ -42,7 +42,9 @@ KESITSIZ = {"12495-18"}
 class KesitYerlesimRegresyon(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.projeler = {ad: _girdi(v) for ad, v in gercek_projeler.PROJELER.items()}
+        cls.projeler = {
+            ad: _girdi(v, gercek_projeler.SABITLER.get(ad)) for ad, v in gercek_projeler.PROJELER.items()
+        }
 
     def _kesitli(self):
         for ad, g in self.projeler.items():

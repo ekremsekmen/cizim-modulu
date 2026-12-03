@@ -31,7 +31,6 @@ from motor.uygulama import uygulama_girdisi
 from motor.uygulama import uygulama_hesabi
 
 from testler import gercek_projeler
-from uclar import uygulama_istegi
 
 CIZILENLER = ("4815-6", "1022", "1275", "800 KG")
 
@@ -39,9 +38,7 @@ CIZILENLER = ("4815-6", "1022", "1275", "800 KG")
 def _calistir(ad):
     """Projeyi formdan girilmiş gibi çalıştırır:  ( çizim ucu , çizim girdisi ,
     bölüm 11'in metni )."""
-    a = dict(gercek_projeler.PROJELER[ad])
-    pg = {k: a.pop(k) for k in list(a) if k in uygulama_istegi.PROJE_GENELI_ALANLAR}
-    veri = {"asansorler": [a], "proje_geneli": pg, "sabitler": {}, "asansor": 0}
+    veri = gercek_projeler.istek(ad)
     cizim = json.loads(cizim_uclari.api_cizimler(veri).body)
     ham, _i, proje = cizim_uclari._istek(veri)
     g, _hata = kopru.cizim_girdisi(uygulama_girdisi.tamamla(ham), None, proje, 1)
@@ -81,12 +78,8 @@ class GercekProjeler(unittest.TestCase):
         self.assertIn("kasnaklar ve aralarındaki halat", cizim["hata"][0])
         self.assertTrue(b11.startswith("HESAP EKSİK — kuyunun çizimi kurulamadı:  Kabin tavanında"))
         for son_kat in (4260, 4270, 6000):
-            a = dict(gercek_projeler.PROJELER["12495-18"], son_kat_yuksekligi=son_kat)
-            pg = {k: a.pop(k) for k in list(a) if k in uygulama_istegi.PROJE_GENELI_ALANLAR}
             d = json.loads(
-                cizim_uclari.api_cizimler(
-                    {"asansorler": [a], "proje_geneli": pg, "sabitler": {}, "asansor": 0}
-                ).body
+                cizim_uclari.api_cizimler(gercek_projeler.istek("12495-18", son_kat_yuksekligi=son_kat)).body
             )
             with self.subTest(son_kat=son_kat):
                 self.assertEqual(d.get("hata"), cizim["hata"])

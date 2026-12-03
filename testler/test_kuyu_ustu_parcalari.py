@@ -31,7 +31,6 @@ from temel import kutu_merkezi, ortusur
 from testler import altin_cizim
 from testler import gercek_projeler
 from testler.test_yerlesim_saglamligi import duzen_girdisi, standart_istek
-from uclar import uygulama_istegi
 
 
 def _standart(Q, yer="Sağ", mrl=True, **ek):
@@ -40,9 +39,7 @@ def _standart(Q, yer="Sağ", mrl=True, **ek):
 
 
 def _gercek(ad, **ek):
-    a = dict(gercek_projeler.PROJELER[ad], **ek)
-    pg = {k: a.pop(k) for k in list(a) if k in uygulama_istegi.PROJE_GENELI_ALANLAR}
-    return {"asansorler": [a], "proje_geneli": pg, "sabitler": {}, "asansor": 0}
+    return gercek_projeler.istek(ad, **ek)
 
 
 def _g(v):

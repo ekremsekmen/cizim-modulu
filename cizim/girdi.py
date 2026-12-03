@@ -333,7 +333,7 @@ def dogrula(g):
     #  GEOMETRİ TUTARLILIĞI — çizim kâğıda sığsın, parçalar çakışmasın.
     S = sabitler.sabitler(g.get("_cizim_sabitleri"))
     hata += _yukseklikler(g)
-    hata += _ana_olculer(g)
+    hata += _ana_olculer(g, S)
     K = kabin_ve_agirlik_kutulari(g, S)
     hata += _kabin_ve_agirlik(g, K)
     hata += _kanat_cebi_hatalari(g, S)
@@ -417,9 +417,9 @@ def _yukseklikler(g):
     return hata
 
 
-def _ana_olculer(g):
-    """Kabin, kapı ve raylar kuyuya sığar;  kabin rayları kabinin derinliği
-    içinden geçer."""
+def _ana_olculer(g, S):
+    """Kabin, kapı ve raylar kuyuya sığar;  kabin rayının arkasında konsola yer kalır;  kabin
+    rayları kabinin derinliği içinden geçer."""
     hata = []
     k, kb, kp, kr = g["kuyu"], g["kabin"], g["kapi"], g["kabin_ray"]
     if kb["genislik"] >= k["genislik"]:
@@ -467,22 +467,26 @@ def _ana_olculer(g):
                 fark=k["genislik"] - kr["arasi"],
             )
         )
-    #  KABİN RAYI DUVARA GİREMEZ ( 15 Eki — senaryo taraması:  K111, r270 ):  ray
-    #  arası sığsa da kabin kaçıklığı ve rayın yüksekliği rayı duvara sokabiliyor.
-    #  Eşik 0 ( kullanıcı kararı ):  EN 81-20'de ray – duvar için sayı yok;  dar
-    #  boşlukta ray tek sacla duvara bağlanır ( parcalar.konsol_cifti_bicimi ),
-    #  gerçek projede 15 mm görüldü.  Ağırlık tarafında ray ara kirişe bağlıdır
-    #  ( _ara_kiris denetler ).
+    #  KABİN RAYININ ARKASINDA KONSOLA YER ( 3 Ara, kullanıcı kararı — sabitler.kabin_rayi_duvar,
+    #  60:  sahada en kısa çift L konsol ):  ray arası sığsa da kabin kaçıklığı ve rayın
+    #  yüksekliği rayı duvara yaslayabiliyor ( avan seçicisi dar kuyuda kabini duvara kadar
+    #  kaydırıyordu — boşluk 0 ).  Eskiden eşik 0'dı ( 15 Eki ).  Ağırlık tarafında ray ara kirişe
+    #  bağlıdır ( _ara_kiris denetler );  ağırlık arkadaysa iki ray da duvara bağlıdır.
+    en_az = S["kabin_rayi_duvar"]
     for yan, bosluk in kabin_rayi_duvar_bosluklari(g).items():
-        if bosluk < 0 and g["agirlik"]["yeri"] != yan:
+        if bosluk < en_az - 1e-6 and g["agirlik"]["yeri"] != yan:
+            durum = (
+                f"duvara {-bosluk:g} mm giriyor" if bosluk < 0 else f"arkası ile duvar arası {bosluk:g} mm"
+            )
             hata.append(
                 sorun.Sorun(
-                    f"Kabin rayı {yan.lower()} duvara {-bosluk:g} mm giriyor ( rayın arkası ile duvar "
-                    "arası ≥ 0 olmalı ):  kabin rayları arasını ( DBG ), kabinin yana kaçıklığını "
-                    "ya da kuyu genişliğini gözden geçirin.",
+                    f"Kabin rayı ( {yan.lower()} ) {durum} — ray konsoluna en az {en_az:g} mm "
+                    "gerekir ( Sabitler:  kabin rayının arkası ile duvar arası en az ):  kabin "
+                    "rayları arasını ( DBG ), kabinin yana kaçıklığını ya da kuyu genişliğini "
+                    "gözden geçirin.",
                     P_KABIN_RAYI,
                     "kuyu_plani",
-                    fark=bosluk,
+                    fark=bosluk - en_az,
                 )
             )
     #  KABİN RAYLARININ ARASINDA GİDER:  ray ekseni kabinin derinliği içinden
