@@ -27,7 +27,9 @@ SABIT = {
     #  ayakları üst üste binince ray duvara en çok yaklaşır — piyasanın en kısa 60'lık serisinde
     #  ( 60 × 60, T70–T90 ) ~65 mm, en yaygın 60 × 80'de ~85, İTÜ tezinin standardında ( Şekil
     #  4.4 · Çizelge 4.1, 62 × 95 ) ~100.  Sahadaki projeler 73–100 ( Kleemann 900 kg 73, KONTEST
-    #  80–100, ofisin LD paftaları 78–98 ).  EN 81-20'de sayı yok;  daha yakını ( 12744-3 Excel
+    #  80–100, ofisin LD paftalarının çoğu 78–98 — 1022 ( 45 / 35 ) ve 12495-18 ( 50 ) daha yakın
+    #  çizilmiş, kullanıcı:  "çizimde öyle yapılmış, yanlış";  testlerde ikisi kendi sabitiyle,
+    #  testler/gercek_projeler.SABITLER ).  EN 81-20'de sayı yok;  daha yakını ( 12744-3 Excel
     #  15, referans proje 33 ) özel kısa konsol ister — o projede bu sabit düşürülür.  Ağırlık
     #  tarafındaki ray ara kirişe bağlıdır, duvar konsolu yok ( girdi._ana_olculer ).
     "kabin_rayi_duvar": 60,
