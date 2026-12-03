@@ -196,14 +196,12 @@ class SorunluCizim(unittest.TestCase):
         yok.  Eskiden boş sığınma kutusu kuyu üstü açıklığında çöküyor, pafta
         başlığı bu denetimi her çizimde çağırdığından ekranın 7 çiziminin
         hepsi kayboluyordu ( 20 Eki ).  Kuyu dibinde de yer yoksa aynı."""
-        a = dict(gercek_projeler.PROJELER["12495-18"])
-        pg = {k: a.pop(k) for k in list(a) if k in uygulama_istegi.PROJE_GENELI_ALANLAR}
         for ek, sorunlar in (
             ({}, ("Kabin tavanında",)),
             ({"siginma_tipi_dip": "Yatarak"}, ("Kabin tavanında", "Kuyu dibinde")),
         ):
             with self.subTest(**ek):
-                veri = {"asansorler": [dict(a, **ek)], "proje_geneli": pg, "sabitler": {}}
+                veri = gercek_projeler.istek("12495-18", **ek)
                 r = _ekran(veri)
                 self.assertFalse(r["aktif"])
                 self.assertEqual(r["kurulamayan"], [])

@@ -22,6 +22,17 @@ from cizim import izli
 SABIT = {
     #  ── RAY KONSOLU ──────────────────────────────────────────────────
     "konsol_kabin_en": 55,  # duvara dik  ( ray arkasından duvara )
+    #  KABİN RAYININ ARKASI İLE DUVAR ARASI EN AZ ( 3 Ara, kullanıcı kararı:  "sahada konsola en
+    #  az 6 cm" ):  duvar konsolu + ray konsolu ( çift L, TSE K 179 tipi ) iki L'nin yatay
+    #  ayakları üst üste binince ray duvara en çok yaklaşır — piyasanın en kısa 60'lık serisinde
+    #  ( 60 × 60, T70–T90 ) ~65 mm, en yaygın 60 × 80'de ~85, İTÜ tezinin standardında ( Şekil
+    #  4.4 · Çizelge 4.1, 62 × 95 ) ~100.  Sahadaki projeler 73–100 ( Kleemann 900 kg 73, KONTEST
+    #  80–100, ofisin LD paftalarının çoğu 78–98 — 1022 ( 45 / 35 ) ve 12495-18 ( 50 ) daha yakın
+    #  çizilmiş, kullanıcı:  "çizimde öyle yapılmış, yanlış";  testlerde ikisi kendi sabitiyle,
+    #  testler/gercek_projeler.SABITLER ).  EN 81-20'de sayı yok;  daha yakını ( 12744-3 Excel
+    #  15, referans proje 33 ) özel kısa konsol ister — o projede bu sabit düşürülür.  Ağırlık
+    #  tarafındaki ray ara kirişe bağlıdır, duvar konsolu yok ( girdi._ana_olculer ).
+    "kabin_rayi_duvar": 60,
     "konsol_kabin_boy": 300,  # ray ekseni boyunca
     "konsol_agirlik_en": 160,
     "konsol_agirlik_boy": 100,
@@ -305,6 +316,7 @@ SABIT = {
 #  90" diye anılır.  Her sabitin adı vardır ( test ).
 ETIKET = {
     "konsol_kabin_en": "Kabin rayı konsolunun duvara dik eni",
+    "kabin_rayi_duvar": "Kabin rayının arkası ile duvar arası en az ( konsol yeri )",
     "konsol_kabin_boy": "Kabin rayı konsolunun boyu",
     "konsol_agirlik_en": "Ağırlık rayı konsolunun duvara dik eni",
     "konsol_agirlik_boy": "Ağırlık rayı konsolunun boyu",
@@ -450,6 +462,7 @@ BOLUMLER = (
         "kuyu planındaki konsollar, düşey kesitlerdeki ray ekleri ve uçları",
         (
             "konsol_kabin_en",
+            "kabin_rayi_duvar",
             "konsol_kabin_boy",
             "konsol_agirlik_en",
             "konsol_agirlik_boy",
@@ -610,6 +623,7 @@ SIFIR_OLABILIR = frozenset(
     (
         "ray_sase_icinde",
         "kabin_rayi_tepe",
+        "kabin_rayi_duvar",
         "kabin_ustu_kasnak_boslugu",
         "kabin_tavani_kasnak_boslugu",
         "kanat_esik_payi",

@@ -280,6 +280,26 @@ PROJELER = {
 }
 
 
+#  PROJEYE ÖZEL OFİS SABİTİ ( Sabitler sekmesi ):  LiftDesigner paftası kabin rayını duvara
+#  dayalı tek düz levhanın üstüne çizer — çift L konsol yok;  ray arkası – duvar 1022'de 45 / 35,
+#  12495-18'in sağında 50 mm ( cikti/arastirma/ray_duvar_60 ).  Kullanıcı ( 3 Ara ):  "çizimde öyle
+#  yapılmış, yanlış";  program konsola en az 60 ister ( cizim/sabitler.kabin_rayi_duvar ).  Öbür
+#  ölçüler LD'den okunduğu gibi kalsın diye yalnız bu iki projede sabit sıfır.
+SABITLER = {
+    "1022": {"kabin_rayi_duvar": 0},
+    "12495-18": {"kabin_rayi_duvar": 0},
+}
+
+
+def istek(ad, **ek):
+    """Projeyi formdan girilmiş gibi:  uçların isteği ( projeye özel ofis sabitiyle — SABITLER )."""
+    from uclar import uygulama_istegi
+
+    a = dict(PROJELER[ad], **ek)
+    pg = {k: a.pop(k) for k in list(a) if k in uygulama_istegi.PROJE_GENELI_ALANLAR}
+    return {"asansorler": [a], "proje_geneli": pg, "sabitler": dict(SABITLER.get(ad, {})), "asansor": 0}
+
+
 def ornek_proje():
     """BAR 2515 — ofisin ölçü formundan çıkarılmış gerçek proje ( MRL dişlisiz,
     1275 kg, 1,6 m/s, 15 durak, kotla ):  ön yüzün örnek projesi.  Tek kaynağı

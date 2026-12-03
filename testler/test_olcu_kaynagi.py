@@ -768,9 +768,7 @@ class Degistirme(unittest.TestCase):
 
 def _gercek(ad):
     """Ofisin gerçek projesi formdan girilmiş gibi ( gercek_projeler.py )."""
-    a = dict(gercek_projeler.PROJELER[ad])
-    pg = {k: a.pop(k) for k in list(a) if k in uygulama_istegi.PROJE_GENELI_ALANLAR}
-    return {"asansorler": [a], "proje_geneli": pg, "sabitler": {}, "asansor": 0}
+    return gercek_projeler.istek(ad)
 
 
 class RegulatorunYeri(unittest.TestCase):

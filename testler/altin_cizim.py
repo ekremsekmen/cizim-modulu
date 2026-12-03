@@ -99,9 +99,7 @@ def _ornek(md):
 
 
 def _gercek(ad):
-    a = dict(gercek_projeler.PROJELER[ad])
-    pg = {k: a.pop(k) for k in list(a) if k in uygulama_istegi.PROJE_GENELI_ALANLAR}
-    return {"asansorler": [a], "proje_geneli": pg, "sabitler": {}, "asansor": 0}
+    return gercek_projeler.istek(ad)
 
 
 def duzenler():

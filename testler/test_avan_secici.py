@@ -404,12 +404,14 @@ class AvanSecici(unittest.TestCase):
         r = avan_secici.sec(m)
         self.assertEqual(r["durum"], "gereken", r)
         #  Ağırlık arkada mimarın 1800'ü yeter, korkuluk – tavan parçası için kuyu tavanı yükselir
-        #  ( sınırın altı da denenir — seçici doğruluk planı Adım 4 );  yan 1960 seçenek.
+        #  ( sınırın altı da denenir — seçici doğruluk planı Adım 4 );  yan 2020 seçenek ( 3 Ara:
+        #  kabin rayının arkası ile duvar arası en az 60 — 1960'ta ray duvara 60'tan yakın kalıyordu;
+        #  2020 = kabin 1350 + 670, kullanıcının "yan ağırlıkta kuyu = kabin + 67 cm" kuralıyla aynı ).
         self.assertEqual(r["yerlesim"], "ağırlık arkada")
         self.assertEqual([(g["anahtar"], g["yeni"]) for g in r["gereken"]], [("kuyu_tavani_kotu", "+28,87")])
         self.assertEqual(
             [(x["yerlesim"], [(g["anahtar"], g["yeni"]) for g in x["gereken"]]) for x in r["secenek"]],
-            [("ağırlık yanda", [("kuyu_genisligi", 1960.0)])],
+            [("ağırlık yanda", [("kuyu_genisligi", 2020.0)])],
         )
         self.assertEqual([x["yerlesim"] for x in r["denenen"]], ["ağırlık yanda"])
         self.assertNotIn("_mimarda", r)
@@ -914,7 +916,11 @@ class AvanSecici(unittest.TestCase):
         """Kullanıcının kuyusu ( 24 Kas ):  800 kg, makine dairesiz, 1800 × 2700, son kat 4050.  Paketin
         1350 × 1400 kabiniyle genişlik isteniyordu;  kartın 1300 × 1400 kabiniyle de istenir, ama
         paketin kuyusunun kabin farkı kadar darı ( 2250 ) başlangıçtır ve istenen ölçü onun altındadır.
-        İstenen ölçüyle çizim kartın kabiniyle temiz."""
+        İstenen ölçüyle çizim kartın kabiniyle temiz.
+
+        3 Ara ( kabin rayının arkası ile duvar arası en az 60 ):  yan 1910 ( +110 ) yerine 1960 ( +160 )
+        ister;  arkada kuyu tavanı +12 cm yeter ( korkuluk – makine şasesi ) — küçük istek seçilir
+        ( _bedel ), yan seçenek olarak kalır."""
         t = PAKETLER[(800, True)]
         m = mimari(
             t,
@@ -927,9 +933,13 @@ class AvanSecici(unittest.TestCase):
         )
         r = avan_secici.sec(m)
         self.assertEqual(r["durum"], "gereken", r)
-        self.assertEqual([g["anahtar"] for g in r["gereken"]], ["kuyu_genisligi"], r["gereken"])
-        self.assertGreater(r["gereken"][0]["yeni"], 1800)
-        self.assertLess(r["gereken"][0]["yeni"], 2250)
+        self.assertEqual(r["yerlesim"], "ağırlık arkada")
+        self.assertEqual([g["anahtar"] for g in r["gereken"]], ["kuyu_tavani_kotu"], r["gereken"])
+        (yan,) = r["secenek"]
+        self.assertEqual(yan["yerlesim"], "ağırlık yanda")
+        self.assertEqual([g["anahtar"] for g in yan["gereken"]], ["kuyu_genisligi"], yan["gereken"])
+        self.assertGreater(yan["gereken"][0]["yeni"], 1800)
+        self.assertLess(yan["gereken"][0]["yeni"], 2250)
         a = r["istek"]["asansorler"][0]
         self.assertEqual((a["kabin_genisligi"], a["kabin_derinligi"]), ("1300", "1400"))
         self.temiz(r)

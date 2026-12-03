@@ -143,10 +143,14 @@ class FizikselTutarlilik(unittest.TestCase):
         k = kuyu_dibi.yerlesim(_ornek())["gergi_donanim"]["agirlik"]
         self.assertEqual(k[2] - k[0], 82)
         #  Kabin 54 mm sağa kayınca ray ve gergi de kayar:  ağırlık yan duvara 19 mm —
-        #  yön değiştirmek kurtarmaz, reddedilir ( 160'lık ağırlıkta 15 mm yetiyordu )
-        self.assertTrue(
-            any("duvara 19 mm" in h for h in kuyu_dibi.dogrula(_ornek(kabin={"kaciklik_y": 184})))
-        )
+        #  yön değiştirmek kurtarmaz, reddedilir ( 160'lık ağırlıkta 15 mm yetiyordu ).
+        #  Bu kaymada kabin rayının arkası duvara 29 mm:  ofisin sabitiyle ( konsola en
+        #  az 60 ) önce ray reddedilir;  gergi denetimi sabit düşürülünce görünür.
+        g = _ornek(kabin={"kaciklik_y": 184})
+        self.assertTrue(any("arkası ile duvar arası 29 mm" in h for h in kuyu_dibi.dogrula(g)))
+        g = _ornek(kabin={"kaciklik_y": 184})
+        g["_cizim_sabitleri"] = {"kabin_rayi_duvar": 0}
+        self.assertTrue(any("duvara 19 mm" in h for h in kuyu_dibi.dogrula(g)))
         kabul = 0
         for kac in range(-900, 901, 20):
             g = _ornek(kuyu_dibi={"regulator_kaciklik": kac})
@@ -646,7 +650,11 @@ class RastgeleTarama29Eki(unittest.TestCase):
     def test_tek_sacda_tirnak_somunu_duvara_girmez(self):
         from araclar import tarama
 
-        g = self._g(self._istek(**dict(self.DAR)))
+        #  Ray arkası duvara 13 mm:  ofisin sabitiyle ( konsola en az 60 ) reddedilir —
+        #  tek sac ancak ofis sabiti ( kabin_rayi_duvar ) düşürülünce çizilir
+        v = self._istek(**dict(self.DAR))
+        v["sabitler"]["kabin_rayi_duvar"] = 0
+        g = self._g(v)
         self.assertEqual(tarama.denetle(g, {}), [])
         G = g["kuyu"]["genislik"]
         e = geometri.plan(g, sabitler.sabitler(g.get("_cizim_sabitleri")))
