@@ -68,8 +68,11 @@ def dene(is_):
             for o in cc["oneriler"]:
                 oneri += 1
                 yontem[o["yontem"]] += 1
-                d = care_uclari.girdi_durumu(care_uclari.girdi_yaz(v, 0, o["anahtar"], o["yeni"]), 0)
-                adi = f"{o['anahtar']} → {o['yeni']}"
+                #  Seçim çiftinin "ek" kutuları da birlikte yazılır ( ön yüzün "Uygula"sı gibi ):
+                #  yalnız ilk kutu yazılınca çift yarım kalıyor, gece taraması her gece "gidereceği
+                #  sorun kaldı" diyordu ( 4 Ara, #192'den beri — siginma_tipi_dip + aski_duzeni )
+                d = care_uclari.girdi_durumu(care_uclari.oneriyi_yaz(v, 0, o), 0)
+                adi = " + ".join(f"{x['anahtar']} → {x['yeni']}" for x in (o, *(o.get("ek") or ())))
                 kalan = set(d[0])
                 if _kimlikler(o["gider"]) & kalan:
                     ihlal.append(f"{adi}:  gidereceği sorun kaldı")

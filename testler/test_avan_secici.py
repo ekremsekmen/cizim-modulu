@@ -535,6 +535,39 @@ class AvanSecici(unittest.TestCase):
         d, al = avan_secici._yerlesimler(sira[:1], sahte({"yan": "sigmaz"}), sina)
         self.assertEqual((d, al["yerlesim"], al["denenen"]), ("sigmaz", "yanda", []))
 
+    def test_sigmayan_yerlesimin_gercek_engeli(self):
+        """4 Ara ( gece B/155 ):  kullanılmayan yerleşim sığmıyorsa "denenen" seçicinin kendi
+        adımlarından sonra kalan gerçek engeli söyler ( _engel ) — ilk adayın ham sorunları ( ray –
+        duvar 6 mm, 50 mm açıklık, kanat cebi ) seçicinin çözdükleriydi, engel kasnak – korkuluktu.
+        Sonucun kendisi "sığmaz"sa onun sebepleri değişmez;  engel yoksa ham sorunlar;  iç alan
+        sonuca sızmaz."""
+        sina = mock.Mock(kalan=0)
+        sira = [("ağırlık yanda", "yan"), ("ağırlık arkada", "arka")]
+        yan = ("gereken", {"gereken": [{"anahtar": "kuyu_genisligi", "eski": "2190", "yeni": 2450.0}]})
+
+        def sahte(arka, yan=yan):
+            def yerlesim(adaylar, kucult=True):
+                return copy.deepcopy(yan if adaylar == "yan" else arka)
+
+            return yerlesim
+
+        arka = ("sigmaz", {"nedenler": ["ray – duvar 6 mm"], "_engel": ["kasnak – korkuluk"]})
+        d, al = avan_secici._yerlesimler(sira, sahte(arka), sina)
+        self.assertEqual(d, "gereken")
+        self.assertEqual(al["denenen"], [{"yerlesim": "ağırlık arkada", "nedenler": ["kasnak – korkuluk"]}])
+        self.assertNotIn("_engel", al)
+        #  Engel yoksa ( kuyu büyütülmüş ya da arama bütçesi bitmiş ) ham sorunlar
+        arka = ("sigmaz", {"nedenler": ["ray – duvar 6 mm"], "_engel": []})
+        d, al = avan_secici._yerlesimler(sira, sahte(arka), sina)
+        self.assertEqual(al["denenen"], [{"yerlesim": "ağırlık arkada", "nedenler": ["ray – duvar 6 mm"]}])
+        #  İkisi de sığmazsa sonucun sebepleri ilk adayın sorunları ( değişmez ), öbürünün gerçek engeli
+        yan_sigmaz = ("sigmaz", {"nedenler": ["yan ham"], "_engel": ["yan engel"]})
+        arka = ("sigmaz", {"nedenler": ["arka ham"], "_engel": ["arka engel"]})
+        d, al = avan_secici._yerlesimler(sira, sahte(arka, yan_sigmaz), sina)
+        self.assertEqual((d, al["nedenler"]), ("sigmaz", ["yan ham"]))
+        self.assertEqual(al["denenen"], [{"yerlesim": "ağırlık arkada", "nedenler": ["arka engel"]}])
+        self.assertNotIn("_engel", al)
+
     def test_yeniden_secimde_denenen_ilkinki(self):
         """İstenen ölçüyle yeniden seçim ( _tek_seferde ) yine ölçü isterse:  denenen ilk seçimdekidir
         ( mimarın ölçüleriyle — _nedenler ), sonucun yerleşimi denenenden ve seçenekten çıkar.

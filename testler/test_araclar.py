@@ -295,6 +295,41 @@ class DogrulukOlcumu(unittest.TestCase):
         with mock.patch.object(avan_secici, "sec", return_value={"durum": "gereken", "gereken": []}):
             self.assertEqual(avan_tarama.guvenceler(m, gereken), [])
 
+    def test_korkuluk_yerlesimi_alinca_g3k(self):
+        """4 Ara gece ( B/125, B/155, B/202 ):  ağırlık arkada uygun;  kuyu derinleşince arka kenarda
+        korkuluk gerekir, kabin üstü kasnağı onun yolunu keser — seçici yana geçer, genişlik ister.
+        Kaybedilen yerleşimin gerçek engeli yalnız korkuluktansa G3K ( rapor );  başka engel ya da
+        yerleşim aynı kaldıysa G3."""
+        m = {"kuyu_genisligi": 2190, "kuyu_derinligi": 3370}
+        uygun = {"durum": "uygun", "istek": {"asansorler": [{"agirlik_yeri": "Arka"}]}}
+        kasnak = "Kabin üstü kasnağı arka kenardaki korkuluğun yolunu kesiyor — kasnak aralığını daraltın."
+        aciklik = "Karşı ağırlık ile kabin arasında 50 mm açıklık yok ( TS EN 81-20 m.5.2.5.5.1 h )"
+
+        def gereken(yerlesim, nedenler):
+            return {
+                "durum": "gereken",
+                "gereken": [
+                    {
+                        "anahtar": "kuyu_genisligi",
+                        "eski": "2190",
+                        "yeni": 2450.0,
+                        "sebep": "Bu kabin ve karşı ağırlığı daha küçük kuyuya sığmıyor.",
+                    }
+                ],
+                "yerlesim": yerlesim,
+                "denenen": [{"yerlesim": "ağırlık arkada", "nedenler": nedenler}],
+            }
+
+        for r2, beklenen in (
+            (gereken("ağırlık yanda", [kasnak, "bölüm:siginma_alanlari"]), "G3K"),
+            (gereken("ağırlık yanda", [kasnak, aciklik]), "G3"),
+            (gereken("ağırlık yanda", ["bölüm:siginma_alanlari"]), "G3"),
+            (gereken("ağırlık arkada", [kasnak]), "G3"),
+        ):
+            with self.subTest(r2["denenen"][0]["nedenler"], yerlesim=r2["yerlesim"]):
+                with mock.patch.object(avan_secici, "sec", return_value=r2):
+                    self.assertEqual([x[0] for x in avan_tarama.guvenceler(m, uygun)], [beklenen] * 2)
+
     def test_buyutme_guvencesi_degismez(self):
         """G3 / G4 ( 27 Kas — planın Adım 6'sı ):  dar eksende bozulursa ihlal ( tarama BAŞARISIZ );
         G2 rapor kalır.  Temel eksende güvence ölçülmez."""
@@ -348,6 +383,42 @@ class DogrulukOlcumu(unittest.TestCase):
                 r = care_tarama.dene(("x", {}))
             self.assertEqual([i.split(":  ", 1)[1].split(" [")[0] for i in r["ihlal"]], beklenen)
             self.assertEqual(r["caresiz"], ["B"])
+
+    def test_care_taramasi_secim_ciftini_birlikte_yazar(self):
+        """Seçim çifti ( #192:  siginma_tipi_dip + aski_duzeni ):  öneri "ek" kutularıyla birlikte
+        yazılır, ön yüzün "Uygula"sı gibi.  Yalnız ilk kutu yazılınca çift yarım kalır, sorun
+        kalır — 2–4 Ara gece taraması her gece "gidereceği sorun kaldı" diyordu ( A/551 @2026120322 )."""
+        once = ({"A": "A:  x"}, True, set(), frozenset(), True)
+        oneri = {
+            "anahtar": "siginma_tipi_dip",
+            "yeni": "Yatarak",
+            "ek": [{"anahtar": "aski_duzeni", "yeni": "Kabin altı"}],
+            "yontem": "seçim",
+            "gider": ["A:  x"],
+            "ortaya_cikan": [],
+        }
+        care = {"careler": [{"metin": "A:  x", "oneriler": [oneri]}], "tamamlandi": True, "sinama": 1}
+        yazilan = []
+
+        def yaz(veri, _i, anahtar, yeni):
+            yazilan.append((anahtar, yeni))
+            return {**veri, anahtar: yeni}
+
+        def durum(veri, _i):
+            if not veri:
+                return once
+            #  Sorun yalnız çiftin İKİ kutusu birlikte yazılınca gider
+            kalan = {} if {"siginma_tipi_dip", "aski_duzeni"} <= set(veri) else {"A": "A:  x"}
+            return (kalan, True, set(), frozenset(), True)
+
+        with (
+            mock.patch.object(care_uclari, "girdi_durumu", side_effect=durum),
+            mock.patch.object(care_uclari, "coz", return_value=care),
+            mock.patch.object(care_uclari, "girdi_yaz", side_effect=yaz),
+        ):
+            r = care_tarama.dene(("x", {}))
+        self.assertEqual(r["ihlal"], [])
+        self.assertEqual(yazilan, [("siginma_tipi_dip", "Yatarak"), ("aski_duzeni", "Kabin altı")])
 
 
 class MerdivenRetinSebebiDegil(unittest.TestCase):

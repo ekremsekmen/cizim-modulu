@@ -800,5 +800,36 @@
    "asansor": 0
   },
   "tanim": "kapi|800 Arka Otomatik Merkezi 4 Kanat  [('kapi_mekanizma_payi', 49.86), ('tahrik_kasnak_capi', 230), ('kabin_genisligi', 1500), ('halat_capi', 14)] — 1 Ara ( tohum 2026120111 ):  kabin üstünde '70' konsol plakasının kolunda ( gerçek biçim kutunun dışında )"
+ },
+ {
+  "kimlik": "A/1334@2026120311",
+  "tur": "cizim",
+  "veri": {
+   "asansorler": [
+    {
+     "beyan_yuku": 1000,
+     "kabin_genisligi": 1100,
+     "kabin_derinligi": 2100,
+     "kapi_genisligi": 900,
+     "kuyu_genisligi": 2050,
+     "kuyu_derinligi": 2800,
+     "agirlik_yeri": "Arka",
+     "aski_duzeni": "Kabin üstü",
+     "kat_kapisi_tipi": "Teleskopik Sol",
+     "son_kat_yuksekligi": 5000,
+     "kapi_mekanizma_payi": 67.12,
+     "uzun_pervaz": 120,
+     "motor_gucu": 4.74,
+     "kabin_ray_arasi": 1210,
+     "tampon_tipi": "Poliüretan  ( lineer olmayan )"
+    }
+   ],
+   "proje_geneli": {
+    "mk_yok": true
+   },
+   "sabitler": {},
+   "asansor": 0
+  },
+  "tanim": "ana|1000 Arka MRL {'aski_duzeni': 'Kabin üstü'}  [('kapi_mekanizma_payi', 67.12), ('uzun_pervaz', 120), ('motor_gucu', 4.74), ('kabin_ray_arasi', 1210), ('tampon_tipi', 'Poliüretan  ( lineer olmayan )')] — 3 Ara ( tohum 2026120311 ):  kabin üstünde korkuluğun içeri alınma ölçüsü ( 37,5 ) sığınma sırasının hattında ( zincir kapanmıyor 2157,5 / 2120 )"
  }
 ]

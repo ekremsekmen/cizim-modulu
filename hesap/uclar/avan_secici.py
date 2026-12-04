@@ -1371,7 +1371,7 @@ def _sec(m, taban=None):
             kalan.append((v, d, secilen, ek))
         #  Hiçbiri olduğu gibi temiz değil:  adaylar sırayla uyarlanır
         kilit = m.get("kat_kapisi_tipi") not in (None, "")
-        buyutuldu = []
+        buyutuldu, engel = [], []
         #  Önce yerleşim adımları, olmadıysa aynı aday önce mimardan istenecek ölçüyle ( _oneri_sec )
         for bina_once in (False, True):
             asamalar.asama("olcu" if bina_once else "uyarlama")
@@ -1415,8 +1415,16 @@ def _sec(m, taban=None):
                     #  Mimarın ölçülerindeki sorunlar ( ilk aday ):  bu yerleşim kullanılmazsa
                     #  "denenen"de söylenir
                     return "gereken", dict(gereken=gereken, _mimarda=_nedenler(kalan[0][1]), **ortak)
+                #  GERÇEK ENGEL ( 4 Ara, gece B/155 ):  mimarın kuyusunda, seçicinin kendi adımları
+                #  ( ray arası, ağırlık derinliği … ) denendikten sonra kalan sorun.  Sığmayan yerleşim
+                #  kullanılmazsa "denenen"de bu söylenir:  ilk adayın ham sorunları ( ray – duvar 6 mm,
+                #  50 mm açıklık, kanat cebi ) seçicinin kendi çözdükleriydi, asıl engel kabin üstü
+                #  kasnağının korkuluğun yolunu kesmesiydi.  Kuyu büyütülmüşse ( gereken ) ya da arama
+                #  bütçesi bittiyse ham sorunlar kalır.
+                if not engel and not gereken and sina.var():
+                    engel = _nedenler(d2)
         _v, d, _s, _ek = kalan[0]
-        return "sigmaz", dict(nedenler=_nedenler(d))
+        return "sigmaz", dict(nedenler=_nedenler(d), _engel=engel)
 
     #  YERLEŞİM ADAYLARI.  Yan:  kabin ağırlığın yanında ( ölçülen çare ), sonra pakette olduğu
     #  gibi.  Arka ( kullanıcı kararı 14 Kas ):  dar ve derin kuyu.  Hangisi önce ( _once_arka ):
@@ -1468,8 +1476,8 @@ def _yerlesimler(sira, yerlesim, sina, m=None, taban=None):
             ad, ikinci = ikinci, ad
             durum, alanlar_, durum_2, alanlar_2 = durum_2, alanlar_2, durum, alanlar_
         #  KULLANILMAYAN YERLEŞİM ( 27 Kas ):  mimarın ölçülerinde neden olmadığı ve — o da ölçü
-        #  istiyorsa — istediği ( ekran söyler )
-        neden = alanlar_2.get("_mimarda") or alanlar_2.get("nedenler")
+        #  istiyorsa — istediği ( ekran söyler ).  Sığmıyorsa gerçek engeli ( _engel — 4 Ara )
+        neden = _mimardaki(alanlar_2)
         if durum != "uygun" and neden:
             denenen.append({"yerlesim": ikinci, "nedenler": neden})
         if durum != "uygun" and durum_2 == "gereken":
@@ -1477,11 +1485,19 @@ def _yerlesimler(sira, yerlesim, sina, m=None, taban=None):
     if durum != "uygun":
         #  Her yerleşimin mimarın ölçülerindeki sebepleri ( _tek_seferde seçeneğe geçerse denenen
         #  öbürününkiyle yeniden kurulur;  sonda atılır — _sec_kapisiz )
-        nedenler = {ad: alanlar_.get("_mimarda") or alanlar_.get("nedenler")}
+        nedenler = {ad: _mimardaki(alanlar_)}
         nedenler.update({x["yerlesim"]: x["nedenler"] for x in denenen})
         alanlar_.update(yerlesim=ad, denenen=denenen, secenek=secenek, _nedenler=nedenler)
     alanlar_.pop("_mimarda", None)
+    alanlar_.pop("_engel", None)
     return durum, alanlar_
+
+
+def _mimardaki(alanlar_):
+    """Bir yerleşimin mimarın ölçülerinde neden olmadığı ( yerlesim'in sonucundan ):  ölçü
+    istiyorsa ilk adayın sorunları ( _mimarda ), sığmıyorsa seçicinin adımlarından sonra kalan
+    gerçek engel ( _engel ), o da yoksa ilk adayın sorunları ( nedenler )."""
+    return alanlar_.get("_mimarda") or alanlar_.get("_engel") or alanlar_.get("nedenler")
 
 
 def _mm(x, kot=False):

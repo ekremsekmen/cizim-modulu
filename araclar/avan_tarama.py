@@ -365,9 +365,38 @@ def guvenceler(m, r):
                     x.startswith("Korkuluk") or (a == "md_zemini_kotu" and sebep[0].startswith("Korkuluk"))
                     for x, a in zip(sebep, anahtarlar)
                 )
-                g3 = "G3K" if korkuluktan else "G3"
+                g3 = "G3K" if korkuluktan or _yerlesimi_korkuluk_aldi(r, r2) else "G3"
                 out.append((g3, f"{k} +{BUYUTME}:  {r2['durum']} {istenen}  ( {'; '.join(sebep)[:160]} )"))
     return out
+
+
+def _yerlesim_adi(r):
+    """Sonucun yerleşimi.  "uygun"da sonuç söylemez:  isteğin ağırlık yerinden ( paketlerin ağırlığı
+    hep yanda, arka ayrı adaydır — avan_secici._sec )."""
+    if r.get("yerlesim"):
+        return r["yerlesim"]
+    a = ((r.get("istek") or {}).get("asansorler") or [{}])[0]
+    return "ağırlık arkada" if a.get("agirlik_yeri") == "Arka" else "ağırlık yanda"
+
+
+def _yerlesimi_korkuluk_aldi(r, r2):
+    """KORKULUK YERLEŞİMİ ALDI ( 4 Ara gece B/125, B/155, B/202 ):  ağırlık arkadayken kuyu
+    derinleşince arka kenarda kabin tavanı ile duvar arası 0,30 m'yi aşar, korkuluk gerekir
+    ( TS EN 81-20 m.5.4.7 );  kabin üstü kasnağı onun yolunu keser, ağırlık arkada kurulamaz —
+    seçici yana geçer, yan genişlik ister.  Fazla yer burada da GERÇEKTEN zarar verir ( rapor ).
+    Büyütülen kuyuda tabanın yerleşimi kullanılmadı ve gerçek engeli ( denenen — seçicinin
+    adımlarından sonra kalan ) yalnız korkuluktan mı."""
+    yer = _yerlesim_adi(r)
+    if _yerlesim_adi(r2) == yer:
+        return False
+    nedenler = [
+        n
+        for x in r2.get("denenen") or []
+        if x["yerlesim"] == yer
+        for n in x["nedenler"]
+        if not n.startswith("bölüm:")
+    ]
+    return bool(nedenler) and all("korkulu" in n.lower() for n in nedenler)
 
 
 def _kur():

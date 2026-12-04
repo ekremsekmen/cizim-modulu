@@ -347,16 +347,29 @@ def _kapi_reddi(v):
     return None
 
 
+def _okunmaz(v, k):
+    """Kapı bu istekte k'yi hiç okumuyor mu:  ekranda gizli alan ( makine yerleşimine, kat girişi
+    kipine, kuyu düzenine göre ) kapıda None'a döner.  Kuralı kopyalamaz, kapıya sorar."""
+    try:
+        asansorler, ortak = uygulama_istegi.asansor_girdileri(copy.deepcopy(v))
+    except uygulama_istegi.GecersizGirdi:
+        return False
+    g = asansorler[0] if k in asansorler[0] else ortak
+    return k in g and g[k] is None
+
+
 def _d7(v, degisen):
     """D7 ( katman C ):  olağan dışı ama kesin kurallara uyan değer kapıda reddedilmez;  tavanı aşan
-    reddedilir."""
+    reddedilir — kapının okuduğu alanda.  OKUNMAYAN ALAN ( 4 Ara:  C/65, C/193, C/223, C/275 ):
+    ölçüyle girişte kot kutuları okunmaz ( gorunum.kip_disi ), tavanı aşan kotu kapının geçirmesi
+    doğru — bulgu değil."""
     ((k, x),) = degisen
     if isinstance(x, str) or k not in mukavemet_girdi.form_kurallari():
         return []
     kural = mukavemet_girdi.form_kurallari()[k]
     red = _kapi_reddi(v)
     etiket = alanlar.ALAN[k].etiket.split("  (")[0]
-    if x > alanlar.AZAMI[k] and not red:
+    if x > alanlar.AZAMI[k] and not red and not _okunmaz(v, k):
         return [("D7", f"{k} = {x:g} tavanı ( {alanlar.AZAMI[k]:g} ) aşıyor ama kapı geçirdi")]
     alt = kural["en_az"]
     #  Tam sayı kuralı da kesin kuraldır ( tampon adedi 0,5 — ilk gece C/97, C/146:  kapı doğru reddetti )
