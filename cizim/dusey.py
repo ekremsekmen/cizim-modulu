@@ -38,7 +38,7 @@ STANDARDIN DENETLEDİĞİ AÇIKLIKLAR
                             acil kapı gerekir — bu çizim acil kapı çizmez, durur
 """
 
-from temel import eleman_kutusu, ortusur, sayi_mi
+from temel import eleman_kutusu, ortusur, sayi_metni, sayi_mi
 from cizim import istek_onbellegi
 from cizim import eleman
 from cizim import arka_aski
@@ -125,14 +125,14 @@ def durak_kotlari(g, cizim_sabitleri=None):
     adlar = dy.get("durak_adlari")
     for i, h in enumerate(araliklar):
         ad = (
-            f"{adlar[i]} ile {adlar[i + 1]} katları arası {h:g} mm"
+            f"{adlar[i]} ile {adlar[i + 1]} katları arası {sayi_metni(h)} mm"
             if adlar and len(adlar) == n
-            else f"{i + 1}. – {i + 2}. durak arası {h:g} mm"
+            else f"{i + 1}. – {i + 2}. durak arası {sayi_metni(h)} mm"
         )
         if h <= kapi_h:
             hata.append(
                 sorun.Sorun(
-                    f"{ad}:  kat kapısı yüksekliğinden ( {kapi_h:g} ) büyük olmalı — "
+                    f"{ad}:  kat kapısı yüksekliğinden ( {sayi_metni(kapi_h)} ) büyük olmalı — "
                     f"kapı üstteki durağın döşemesine giriyor.",
                     _KAT_KAPISI,
                     "kuyu_kesiti_yan",
@@ -142,8 +142,8 @@ def durak_kotlari(g, cizim_sabitleri=None):
         elif h <= bosluk_h:
             hata.append(
                 sorun.Sorun(
-                    f"{ad}:  kapı yüksekliği {kapi_h:g} + üst payı {S['kapi_ust_payi']:g} "
-                    f"+ eşik alt payı {esik:g} = {bosluk_h:g} mm'den büyük olmalı — "
+                    f"{ad}:  kapı yüksekliği {sayi_metni(kapi_h)} + üst payı {sayi_metni(S['kapi_ust_payi'])} "
+                    f"+ eşik alt payı {sayi_metni(esik)} = {sayi_metni(bosluk_h)} mm'den büyük olmalı — "
                     "ardışık kapı boşlukları arasında duvar kalmıyor.",
                     _KAT_KAPISI,
                     "kuyu_kesiti_yan",
@@ -153,7 +153,7 @@ def durak_kotlari(g, cizim_sabitleri=None):
         if h > ESIK_ARASI:
             hata.append(
                 sorun.Sorun(
-                    f"{ad} > {ESIK_ARASI:g} mm:  ara acil kapı gerekir "
+                    f"{ad} > {sayi_metni(ESIK_ARASI)} mm:  ara acil kapı gerekir "
                     f"( TS EN 81-20 m.5.2.3.1 );  bu çizim acil kapı çizmez.",
                     _KAT_KAPISI,
                     "kuyu_kesiti_yan",
@@ -261,7 +261,7 @@ def _girdi_hatalari(g, S, dy):
         if sayi_mi(boy) and sayi_mi(ezilme) and ezilme > boy:
             hata.append(
                 sorun.Sorun(
-                    f"{ad} tamponu ezilme miktarı ({ezilme:g} mm), tamponun boyundan ({boy:g} mm) büyük olamaz.",
+                    f"{ad} tamponu ezilme miktarı ({sayi_metni(ezilme)} mm), tamponun boyundan ({sayi_metni(boy)} mm) büyük olamaz.",
                     (tur + "_tamponu",),
                     "kuyu_kesiti_yan",
                     fark=boy - ezilme,
@@ -287,7 +287,7 @@ def _cerceve_ve_sase(g, S, dy, hata):
             [
                 sorun.Sorun(
                     f"dusey.agirlik_paten_arasi:  patenlerin merkezleri arasıdır;  çerçeve "
-                    f"ondan bir paten boyu kısa ( {cerceve:g} mm ) — kasnağına ve "
+                    f"ondan bir paten boyu kısa ( {sayi_metni(cerceve)} mm ) — kasnağına ve "
                     "kirişlerine yetmiyor.",
                     ("agirlik", "agirlik_paten", "agirlik_kasnagi"),
                     "kuyu_kesiti_yan",
@@ -306,7 +306,7 @@ def _cerceve_ve_sase(g, S, dy, hata):
             [
                 sorun.Sorun(
                     f"Kabin alt şase kirişi kabin tabanına giriyor:  kirişin üstü "
-                    f"{kabin['alt_kiris_ust']:g} mm, platformun altı {kabin['taban_alti']:g} mm "
+                    f"{sayi_metni(kabin['alt_kiris_ust'])} mm, platformun altı {sayi_metni(kabin['taban_alti'])} mm "
                     "( Sabitler:  şase altı, alt paten payı, paten ve alt kiriş yüksekliği ).",
                     ("sase_kiris", "sase_kirisi", "kabin"),
                     "kuyu_kesiti_yan",
@@ -319,8 +319,8 @@ def _cerceve_ve_sase(g, S, dy, hata):
         hata.append(
             sorun.Sorun(
                 f"Kabin üst şase kirişi kabin tavanına giriyor:  kirişin altı "
-                f"{kiris_alti:g} mm, tavan {kabin['tavan']:g} mm;  "
-                f"bu ölçülerle kabin paten arası en az {gerekli:g} mm olmalı.",
+                f"{sayi_metni(kiris_alti)} mm, tavan {sayi_metni(kabin['tavan'])} mm;  "
+                f"bu ölçülerle kabin paten arası en az {sayi_metni(gerekli)} mm olmalı.",
                 ("sase_kiris", "sase_kirisi", "kabin"),
                 "kuyu_kesiti_yan",
                 fark=kiris_alti - kabin["tavan"],
@@ -341,9 +341,9 @@ def _kuyu_dibi_acikliklari(g, S, dy, KD, hata):
     if abs(zincir - KY) > 0.5:
         hata.append(
             sorun.Sorun(
-                f"Kuyu dibi {KY:g} mm, ama kaide {dy['kabin_tampon_baba']:g} + tampon "
-                f"{dy['kabin_tampon_boyu']:g} + çarpma arası {dy['kabin_carpma_arasi']:g} + kabinin "
-                f"şase altı {S['sase_alt_derinlik']:g} = {zincir:g} mm — girdiler kabinle çelişiyor.",
+                f"Kuyu dibi {sayi_metni(KY)} mm, ama kaide {sayi_metni(dy['kabin_tampon_baba'])} + tampon "
+                f"{sayi_metni(dy['kabin_tampon_boyu'])} + çarpma arası {sayi_metni(dy['kabin_carpma_arasi'])} + kabinin "
+                f"şase altı {sayi_metni(S['sase_alt_derinlik'])} = {sayi_metni(zincir)} mm — girdiler kabinle çelişiyor.",
                 ("kabin_kaidesi", "kabin_tamponu"),
                 "kuyu_kesiti_yan",
             )
@@ -550,7 +550,7 @@ def _aciklik_iletisi(yer, ad, deger, asgari, madde, ust_engel):
     parca = _tavan_parcasi(yer, ad, ust_engel)
     if yer == "ust" and ad == "korkuluk" and madde == KORKULUK_YANDA:
         parca = parca[:-2] + " yanında, yatay "
-    return f"{AD[ad]}:  {parca}{deger:g} mm < {asgari:g} mm  ( TS EN 81-20 {madde} )."
+    return f"{AD[ad]}:  {parca}{sayi_metni(deger)} mm < {sayi_metni(asgari)} mm  ( TS EN 81-20 {madde} )."
 
 
 def _agirlik_uc_konumlari(g, S, dy, KD, M, H, taban, ust_aciklik, hata):
@@ -597,9 +597,9 @@ def _agirlik_uc_konumlari(g, S, dy, KD, M, H, taban, ust_aciklik, hata):
         _, tepe, z, engel_ad = ust_carpan[en]
         hata.append(
             sorun.Sorun(
-                f"Karşı ağırlık en üst konumunda tavana çarpıyor:  {en} tepesi {tepe - H:g} mm, "
+                f"Karşı ağırlık en üst konumunda tavana çarpıyor:  {en} tepesi {sayi_metni(tepe - H)} mm, "
                 f"üstündeki en alt tavan kısmı ( {donanim.TAVAN_PARCASI.get(engel_ad, engel_ad)} ) "
-                f"{z - H:g} mm ( son kattan ){ayrica(ust_carpan, en)}.",
+                f"{sayi_metni(z - H)} mm ( son kattan ){ayrica(ust_carpan, en)}.",
                 sum((_KESIT_PARCASI.get(a, ()) for a in ust_carpan), ()) + _KESIT_PARCASI.get(engel_ad, ()),
                 "kuyu_kesiti_yan",
                 fark=-ust_carpan[en][0],
@@ -610,7 +610,7 @@ def _agirlik_uc_konumlari(g, S, dy, KD, M, H, taban, ust_aciklik, hata):
         hata.append(
             sorun.Sorun(
                 f"Karşı ağırlık tamponu tam ezilmişken kuyu tabanına çarpıyor:  {en} altı "
-                f"tabanın {alt_carpan[en]:g} mm altında{ayrica(alt_carpan, en)} ( ağırlık "
+                f"tabanın {sayi_metni(alt_carpan[en])} mm altında{ayrica(alt_carpan, en)} ( ağırlık "
                 "tampon kaidesi ya da tampon boyu büyütülmeli ).",
                 sum((_KESIT_PARCASI.get(a, ()) for a in alt_carpan), ())
                 + ("agirlik_tamponu", "agirlik_kaidesi"),

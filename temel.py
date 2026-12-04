@@ -60,6 +60,20 @@ def cumle_basi(metin):
     return k[:1].replace("i", "İ").replace("ı", "I").upper() + k[1:]
 
 
+def sayi_metni(x, ondalik=1):
+    """İletideki sayı:  tam sayıysa ondalıksız ( 395.0 → "395" ), değilse en çok `ondalik`
+    haneli, Türkçe virgüllü ( 496.667 → "496,7";  37.5 → "37,5" ).  Hız gibi küçük değerde
+    ondalik=2 ( 1,75 m/s ).
+
+    4 Ara:  iletiler sayıyı "{x:g}" ile yazıyordu — kanat cebinde "496.667 mm gerekir",
+    Türkçede "dört yüz doksan altı bin" okunur.  Tam mm'ye yuvarlanmaz:  sınırdaki değer
+    çelişirdi ( 59,6 mm var, en az 60 gerekir → "60 mm var, en az 60" )."""
+    y = round(float(x), ondalik) + 0.0  # -0.0 → 0.0
+    if y.is_integer():
+        return f"{y:.0f}"
+    return f"{y:.{ondalik}f}".rstrip("0").replace(".", ",")
+
+
 def kutu_merkezi(k):
     return ((k[0] + k[2]) / 2.0, (k[1] + k[3]) / 2.0)
 

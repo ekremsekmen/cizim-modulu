@@ -32,7 +32,7 @@ olanlar gelir:
 
 import copy
 
-from temel import cumle_basi, eleman_kutusu, kutu_merkezi, ortusur, sayi_mi
+from temel import cumle_basi, eleman_kutusu, kutu_merkezi, ortusur, sayi_metni, sayi_mi
 from cizim import sorunlu
 from cizim import sorun
 from cizim import istek_onbellegi
@@ -678,7 +678,7 @@ def _gergi_rayda(kasnak, ry):
     return [
         sorun.Sorun(
             f"Regülatör gergisinin raya bağlantı plakası kabin rayına oturmuyor:  kasnak ile ray "
-            f"ekseni arası {kac:.0f} mm — Ø{cap:g} kasnakta {lo:.0f} – {hi:.0f} olmalı ( kollu gergi, "
+            f"ekseni arası {kac:.0f} mm — Ø{sayi_metni(cap)} kasnakta {lo:.0f} – {hi:.0f} olmalı ( kollu gergi, "
             "plakanın oluğu 175 mm ) — regülatör kaçıklığını değiştirin.",
             _PARCA["plaka"] + ("kabin_ray",),
             "kuyu_dibi",
@@ -1054,8 +1054,8 @@ def _cakismalar(
             hata.append(
                 sorun.Sorun(
                     f"Regülatör gergisinin ağırlığı duvara "
-                    f"{min(parca[0], parca[1], G - parca[2], D - parca[3]):g} mm ( en az "
-                    f"{girdi.ASGARI_ACIKLIK:g} — çizimin çakışma payı ) — regülatör kaçıklığını değiştirin.",
+                    f"{sayi_metni(min(parca[0], parca[1], G - parca[2], D - parca[3]))} mm ( en az "
+                    f"{sayi_metni(girdi.ASGARI_ACIKLIK)} — çizimin çakışma payı ) — regülatör kaçıklığını değiştirin.",
                     _PARCA["agirlik"],
                     "kuyu_dibi",
                     fark=sorun.icinde(parca, G, D) - girdi.ASGARI_ACIKLIK,
@@ -1170,7 +1170,7 @@ def _siginma_yeri(g, S, taban, tip, kabin, perde, ag_yan, engel, hata):
     a, b = SIGINMA[tip]
     hata.append(
         sorun.Sorun(
-            f"Kuyu dibinde {tip.lower()} tipi sığınma alanına ( {a:g} × {b:g} mm, "
+            f"Kuyu dibinde {tip.lower()} tipi sığınma alanına ( {sayi_metni(a)} × {sayi_metni(b)} mm, "
             "TS EN 81-20 Çizelge 4 ) yer yok — tamponlar, gergi ve karşı "
             "ağırlığın şeridi dışında kalmalı.",
             #  Merdiven yok:  sığınmanın yerini kapatamaz ( _merdiven_ve_siginma — 27 Kas )

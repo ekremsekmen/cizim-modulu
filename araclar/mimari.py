@@ -10,6 +10,7 @@ sözdizimi ağacından bulur ( testler/test_mimari.py ).
 import ast
 import glob
 import os
+import re
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KOKLER = (KOK, os.path.join(KOK, "hesap"), os.path.join(KOK, "ornekler"))
@@ -356,6 +357,54 @@ def yutan_genel_exceptler():
         with open(os.path.join(KOK, f), encoding="utf-8") as d:
             out += [(f, s) for s in yutan_exceptler(d.read())]
     return sorted(out)
+
+
+#  İLETİDE HAM SAYI ( 4 Ara ):  "{x:g}" altı haneye dek ve noktayla yazar — kanat cebinde
+#  "496.667 mm gerekir" ( Türkçede "dört yüz doksan altı bin" );  "{x:.1f}" de noktayla
+#  ( "α = 180.0°" ).  İletinin sayısı temel.sayi_metni ile yazılır.  İleti:  küçük harfli söz
+#  geçen f-metin;  çizimin kendi yazıları ( "KAPI 900", "ø 400" — büyük harf ), virgüle çevrilen
+#  ( .replace(".", ",") ) ve dosya / pafta yazıcıları ileti değildir.
+_ILETI_SOZU = re.compile(r"[a-zçğıöşü]{2,}")
+_HAM_BICIM = re.compile(r".*g|.*\.[1-9]f")
+ILETISIZ_DOSYALAR = frozenset(("cizim/svg.py", "cizim/dxf.py", "cizim/veri_tablosu.py", "cizim/elektrik.py"))
+
+
+def ham_sayili_iletiler(kaynak):
+    """[ satır ] — kaynağın iletilerinde ondalığı noktayla yazan biçim ( yukarıda )."""
+    agac = ast.parse(kaynak)
+    virgullu = {
+        id(n.func.value)
+        for n in ast.walk(agac)
+        if isinstance(n, ast.Call)
+        and isinstance(n.func, ast.Attribute)
+        and n.func.attr == "replace"
+        and n.args
+        and isinstance(n.args[0], ast.Constant)
+        and n.args[0].value == "."
+    }
+    out = set()
+    for n in ast.walk(agac):
+        if not isinstance(n, ast.JoinedStr) or id(n) in virgullu:
+            continue
+        duz = "".join(v.value for v in n.values if isinstance(v, ast.Constant))
+        if not _ILETI_SOZU.search(duz):
+            continue
+        for v in n.values:
+            if isinstance(v, ast.FormattedValue) and v.format_spec is not None:
+                bicim = "".join(c.value for c in v.format_spec.values if isinstance(c, ast.Constant))
+                if _HAM_BICIM.fullmatch(bicim):
+                    out.add(v.lineno)
+    return sorted(out)
+
+
+def programin_ham_sayili_iletileri():
+    """[ ( dosya, satır ) ] — programın iletilerinde ham sayı ( ham_sayili_iletiler )."""
+    out = []
+    for f in program_dosyalari():
+        if f not in ILETISIZ_DOSYALAR:
+            with open(os.path.join(KOK, f), encoding="utf-8") as d:
+                out += [(f, s) for s in ham_sayili_iletiler(d.read())]
+    return out
 
 
 if __name__ == "__main__":

@@ -21,7 +21,7 @@ yazılır;  kesin artan olmalıdır.  Kipi belirleyen de bu alandır ( kot_kipi 
 
 import math
 
-from temel import sayi_mi
+from temel import sayi_metni, sayi_mi
 from cizim import izli
 from cizim import dusey
 from cizim import sorun
@@ -453,7 +453,7 @@ def kot_tablosu(A, doseme, daireli):
         hata.append(
             f"{et['md_zemini_kotu']}:  tabliyenin üstünden yukarıda olamaz ( zemin "
             f"{_mm_metni(mm['md_zemini_kotu'])}, tabliyenin üstü {_mm_metni(tavan + doseme)} = kuyu "
-            f"tavanı + tavan döşemesi {float(doseme):g} mm )."
+            f"tavanı + tavan döşemesi {sayi_metni(float(doseme))} mm )."
         )
     if hata:
         return {}, {}, hata
@@ -474,7 +474,9 @@ def kot_tablosu(A, doseme, daireli):
     if tabliye:
         md = mm["md_zemini_kotu"]
         turetilen["tabliye_yuksekligi"] = _tam(tavan + doseme - md)
-        kaynak["tabliye_yuksekligi"] = f"{_mm_metni(tavan)} + {float(doseme):g} mm − ( {_mm_metni(md)} )"
+        kaynak["tabliye_yuksekligi"] = (
+            f"{_mm_metni(tavan)} + {sayi_metni(float(doseme))} mm − ( {_mm_metni(md)} )"
+        )
         if kuralla:  # ekranın soluk gösterdiği:  kuralın zemin kotu
             turetilen["md_zemini_kotu"] = md_m
     return turetilen, {"ofset": alt, "kaynak": kaynak}, []
@@ -491,7 +493,7 @@ def araliklar(ham, durak, seyir):
         return None, ["Kat yükseklikleri: mm cinsinden, noktalı virgülle ayrılmış bir liste olmalı."]
     if len(parcalar) != durak - 1:
         return None, [
-            f"Kat yükseklikleri: {durak:g} durak için {durak - 1:g} aralık girilmeli "
+            f"Kat yükseklikleri: {sayi_metni(durak)} durak için {sayi_metni(durak - 1)} aralık girilmeli "
             f"( {len(parcalar)} girildi )."
         ]
     sonuc, hata = [], []
@@ -523,7 +525,7 @@ def araliklar(ham, durak, seyir):
     toplam = izli.fsum(sonuc)
     if abs(toplam - seyir * 1000.0) > 0.5:
         return None, [
-            f"Kat yükseklikleri toplamı {toplam:g} mm, seyir mesafesi "
-            f"{seyir * 1000.0:g} mm — iki değer aynı olmalı."
+            f"Kat yükseklikleri toplamı {sayi_metni(toplam)} mm, seyir mesafesi "
+            f"{sayi_metni(seyir * 1000.0)} mm — iki değer aynı olmalı."
         ]
     return sonuc, []

@@ -115,10 +115,7 @@ def avan_cizimler_sonucu(veri):
         r["acik_bolum_adlari"] = [ad.get(b, b) for b in r.get("acik_bolumler") or []]
 
         def adli(nedenler):
-            return [
-                f"{ad.get(n[6:], n[6:])}:  hesabı uygun değil" if n.startswith("bölüm:") else n
-                for n in nedenler
-            ]
+            return [avan_cizimi.neden_yazisi(n) for n in nedenler]
 
         if r.get("nedenler"):
             r["nedenler"] = adli(r["nedenler"])

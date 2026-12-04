@@ -3278,7 +3278,9 @@ def azami_asimi(anahtar, d):
         return None
     birim = ALAN[anahtar].birim
     ust_ = f"{ust:,}".replace(",", ".")  # tavanlar tam sayıdır:  20.000 ( Türkçe binlik )
-    return f"en çok {ust_}{'' if birim == '—' else ' ' + birim} olabilir ( {d:g} girildi )."
+    #  Girilen:  ondalık virgülle ( 25000,5 );  çok büyüğü üslü kalır ( 1e+12 — sayi_metni 13 hane yazardı )
+    girilen = f"{d:g}".replace(".", ",")
+    return f"en çok {ust_}{'' if birim == '—' else ' ' + birim} olabilir ( {girilen} girildi )."
 
 
 #  OLAĞAN ARALIK ( 28 Kas — kullanıcı:  "devasa değerler girilebiliyor … duvar kalınlığını 300 cm

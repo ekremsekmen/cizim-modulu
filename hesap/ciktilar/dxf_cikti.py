@@ -50,7 +50,7 @@ from reportlab.pdfbase import pdfmetrics
 from pdfminer.high_level import extract_pages
 from pdfminer.layout import LTChar, LTCurve, LTLine, LTRect
 
-from temel import cad_yazisi
+from temel import cad_yazisi, sayi_metni
 from cizim import elektrik
 from cizim import pafta
 from cizim import sorun
@@ -895,8 +895,8 @@ def _okubeni(
         satir += [
             "",
             "KÂĞIT",
-            f"  Pafta {kagit / 10:g} cm enindeki rulo için dizildi:  çerçeve {kagit:g} mm yüksek,",
-            f"  PDF'in sayfası {(kagit + 10) / 10:g} cm ( çevresinde 5 mm pay ).  Şerit rulo boyunca",
+            f"  Pafta {sayi_metni(kagit / 10)} cm enindeki rulo için dizildi:  çerçeve {sayi_metni(kagit)} mm yüksek,",
+            f"  PDF'in sayfası {sayi_metni((kagit + 10) / 10)} cm ( çevresinde 5 mm pay ).  Şerit rulo boyunca",
             "  uzar;  çizimler ölçeğindedir ( 1/50, 1/20 ).  PDF'i %100 ( gerçek boyut )",
             "  basın — sayfaya sığdırma ölçeği bozar.",
         ]

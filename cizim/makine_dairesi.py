@@ -36,7 +36,7 @@ kuralla ( tek halat:  çap + 2 × pay ).
 
 import math
 
-from temel import cumle_basi, kucuk, ortusur, sayi_mi
+from temel import cumle_basi, kucuk, ortusur, sayi_metni, sayi_mi
 from cizim import sorunlu
 from cizim import sorun
 from cizim import istek_onbellegi
@@ -274,8 +274,8 @@ _BAKIM_ALANI_YOK = sorun.Sorun(
 
 def _kapi_sorunu(md):
     return sorun.Sorun(
-        f"Makine dairesi kapısı {md['kapi_genislik']:g} mm — TS EN 81-20 m.5.2.3.2 a "
-        f"en az {KAPI_ASGARI:g} mm ister.",
+        f"Makine dairesi kapısı {sayi_metni(md['kapi_genislik'])} mm — TS EN 81-20 m.5.2.3.2 a "
+        f"en az {sayi_metni(KAPI_ASGARI)} mm ister.",
         ("oda_kapisi",),
         "makine_dairesi",
     )
@@ -292,8 +292,8 @@ def _kapi_duvarda(md):
     return [
         sorun.Sorun(
             f"Makine dairesi kapısı {md['kapi_duvar'].lower()} duvarın dışına taşıyor:  köşeden "
-            f"{md['kapi_konum']:g} + kapı {md['kapi_genislik']:g} mm, duvarın iç boyu {boy:g} mm — "
-            f"kapının köşeden uzaklığı en çok {max(boy - md['kapi_genislik'], 0):g} mm olabilir.",
+            f"{sayi_metni(md['kapi_konum'])} + kapı {sayi_metni(md['kapi_genislik'])} mm, duvarın iç boyu {sayi_metni(boy)} mm — "
+            f"kapının köşeden uzaklığı en çok {sayi_metni(max(boy - md['kapi_genislik'], 0))} mm olabilir.",
             ("oda_kapisi",),
             "makine_dairesi",
             #  ≥ 0 iken uygun ( sorun.icinde gibi ):  çare bulucu kapıyı bu kadar kaydırır
@@ -305,7 +305,7 @@ def _kapi_duvarda(md):
 def _pano_sorunu(md):
     """Pano yerleşemeyince çizilmez:  duvarı dolduran parçalar işaretlenir."""
     return sorun.Sorun(
-        f"Kumanda panosu önündeki {CALISMA_DERINLIK:g} mm çalışma alanıyla "
+        f"Kumanda panosu önündeki {sayi_metni(CALISMA_DERINLIK)} mm çalışma alanıyla "
         f"{md['pano_duvar'].lower()} duvara sığmıyor ( TS EN 81-20 m.5.2.6.3.2.1 a ).",
         ("kumanda_panosu", "calisma_alani", "oda_kapisi", "makine_sasesi", "delik"),
         "makine_dairesi",
@@ -481,8 +481,8 @@ def _saptirma(g, M, dz, y_, ex, fark, hata):
     if fark < -1e-6:
         hata.append(
             sorun.Sorun(
-                f"Karşı ağırlık halatı tahrik kasnağının öbür teğetinden {-fark:g} mm içeride "
-                f"inmeli:  halat aralığı kasnak çapından ( {M['D1']:g} ) küçük — saptırma "
+                f"Karşı ağırlık halatı tahrik kasnağının öbür teğetinden {sayi_metni(-fark)} mm içeride "
+                f"inmeli:  halat aralığı kasnak çapından ( {sayi_metni(M['D1'])} ) küçük — saptırma "
                 "kasnağıyla çözülmez, tahrik kasnağı çapını ya da ağırlığın yerini değiştirin.",
                 ("tahrik_kasnagi", "agirlik_baglanti"),
                 "makine_dairesi",
@@ -494,7 +494,7 @@ def _saptirma(g, M, dz, y_, ex, fark, hata):
     D2 = g["makine"].get("saptirma_kasnak_capi")
     if not (sayi_mi(D2) and D2 > 0):
         hata.append(
-            f"makine.saptirma_kasnak_capi:  halat aralığı tahrik kasnağından {fark:g} mm "
+            f"makine.saptirma_kasnak_capi:  halat aralığı tahrik kasnağından {sayi_metni(fark)} mm "
             "büyük — saptırma kasnağı gerekir, çapı girilmeli ( hesap programında "
             "'Saptırma kasnağı çapı' )."
         )
@@ -751,7 +751,7 @@ def _makine_plakasi(g, M, S, dz, kaide, cerceve, makine_izi, saptirma, uk, y_, n
         if saptirma["z"] + saptirma["D"] / 2.0 > hs - t - 50.0:
             hata.append(
                 sorun.Sorun(
-                    f"Saptırma kasnağı ( ø {saptirma['D']:g} ) döşemedeki bağlantıların üstünde, "
+                    f"Saptırma kasnağı ( ø {sayi_metni(saptirma['D'])} ) döşemedeki bağlantıların üstünde, "
                     "makine plakasının altına sığmıyor — şase yüksekliğini büyütün.",
                     ("saptirma_kasnagi", "makine_sasesi"),
                 )

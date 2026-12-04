@@ -27,7 +27,7 @@ Makinenin gövdesi tahrik kasnağından ağırlık kasnağının merkezinden uza
 y ön duvardan arkaya ).
 """
 
-from temel import sayi_mi
+from temel import sayi_metni, sayi_mi
 from cizim import sorun
 from cizim import izli
 from cizim import standart
@@ -116,8 +116,8 @@ def geometri(g, S, yon=None):
     if aralik < 2.0 * Rk + KASNAK_ARALIGI_ASGARI:
         hata.append(
             sorun.Sorun(
-                f"Arkadaki ağırlıkla 2:1:  kabin kasnakları ( ø {2 * Rk:g} ) üst üste biniyor — "
-                f"merkezleri arası {aralik:.0f} mm, en az {2 * Rk:g};  kabin askı merkezinden "
+                f"Arkadaki ağırlıkla 2:1:  kabin kasnakları ( ø {sayi_metni(2 * Rk)} ) üst üste biniyor — "
+                f"merkezleri arası {aralik:.0f} mm, en az {sayi_metni(2 * Rk)};  kabin askı merkezinden "
                 f"tahrik kasnağının inişine uzaklık {L / 2.0:.0f} mm.",
                 ("kabin_kasnak_capraz", "kabin_kasnak"),
                 "kuyu_plani",

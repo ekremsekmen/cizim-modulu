@@ -26,7 +26,7 @@ arkada 2:1 kabin üstünde ( çapraz kasnaklar — _arka );  makine dairesinde 1
 kirişte ( LiftDesigner 1250 KG ).  Öteki düzenleri doğrulama açıkça reddeder.
 """
 
-from temel import cumle_basi, eleman_kutusu, kucuk, ortusur, sayi_mi
+from temel import cumle_basi, eleman_kutusu, kucuk, ortusur, sayi_metni, sayi_mi
 from cizim import sorunlu
 from cizim import sorun
 from cizim import istek_onbellegi
@@ -151,8 +151,8 @@ def _reg_halat_kiris_hatasi(g, reg_kasnak, kirisler):
         if any(k[0] - p < x < k[2] + p and k[1] - p < y < k[3] + p for k in kirisler):
             return [
                 sorun.Sorun(
-                    f"Regülatör halatı ( x = {x:g}, y = {y:g} ) makinenin duvardan duvara kirişine "
-                    f"{girdi.HALAT_PAYI:g} mm'den yakın iniyor — regülatör kaçıklığını ya da yanını "
+                    f"Regülatör halatı ( x = {sayi_metni(x)}, y = {sayi_metni(y)} ) makinenin duvardan duvara kirişine "
+                    f"{sayi_metni(girdi.HALAT_PAYI)} mm'den yakın iniyor — regülatör kaçıklığını ya da yanını "
                     "değiştirin.",
                     ("regulator_halati",) + _PARCA["regülatör"] + _KIRISLER,
                     "kuyu_ustu",

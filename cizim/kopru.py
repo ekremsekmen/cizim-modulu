@@ -30,7 +30,7 @@ x kabin derinliği boyunca kapıdan arkaya, y rayları birleştiren doğrultu;
 import logging
 import math
 
-from temel import bos_mu, sayi_mi
+from temel import bos_mu, sayi_metni, sayi_mi
 from cizim import sorun
 from cizim import girdi
 from cizim import geometri
@@ -423,7 +423,9 @@ class _Okuyucu:
             #  alanda ( tampon kaidesi = kuyu dibi − … ) türevi kaynağına gider
             self.hata.append(
                 sorun.Sorun(
-                    f"{et}:  " + ("negatif olamaz" if sifir else "sıfırdan büyük olmalı") + f" ( {v:g} ).",
+                    f"{et}:  "
+                    + ("negatif olamaz" if sifir else "sıfırdan büyük olmalı")
+                    + f" ( {sayi_metni(v)} ).",
                     fark=v,
                 )
             )
@@ -525,8 +527,8 @@ def konsol_araligi_hatalari(dy, S):
         v = dy.get(alan)
         if sayi_mi(v) and 0 < v < boy:
             hata.append(
-                f"{ad}:  konsolun ray boyunca boyundan ( {boy:g} mm ) küçük olamaz — "
-                f"konsollar üst üste biner ( {v:g} girildi )."
+                f"{ad}:  konsolun ray boyunca boyundan ( {sayi_metni(boy)} mm ) küçük olamaz — "
+                f"konsollar üst üste biner ( {sayi_metni(v)} girildi )."
             )
     return hata
 
@@ -596,12 +598,12 @@ def _cizilemeyen_kacikliklar(o, h, S):
     yc, ys = h["yc"], h["ys"]
     if abs(yc) > 1e-9:
         o.hata.append(
-            f"Kabin merkezinin y kaçıklığı ( yc ) {yc:g} mm:  çizim kabini iki rayın "
+            f"Kabin merkezinin y kaçıklığı ( yc ) {sayi_metni(yc)} mm:  çizim kabini iki rayın "
             "tam ortasında çizer — kabin raylara göre kaçıksa bu henüz çizilemiyor."
         )
     if abs(ys) > 1e-9:
         o.hata.append(
-            f"Askı noktasının y kaçıklığı ( ys ) {ys:g} mm:  çizim askıyı raylar "
+            f"Askı noktasının y kaçıklığı ( ys ) {sayi_metni(ys)} mm:  çizim askıyı raylar "
             "arasının ortasında çizer — yana kaçık askı henüz çizilemiyor."
         )
     if h["xs"] is None:
@@ -615,7 +617,7 @@ def _cizilemeyen_kacikliklar(o, h, S):
     if o.A.get("paten_tipi") == "Makaralı":
         o.hata.append(
             f"Kabin paten tipi makaralı:  çizim kabinde yalnız kaymalı patenin ölçüsünü "
-            f"bilir ( yükseklik {S['paten_yukseklik']:g} mm ) — makaralı kabin pateninin "
+            f"bilir ( yükseklik {sayi_metni(S['paten_yukseklik'])} mm ) — makaralı kabin pateninin "
             "ölçüleri gelene kadar çizilmez;  'Kaymalı' seçin."
         )
 
@@ -629,7 +631,7 @@ def _dusey_alanlar(o, S, durak):
     """Duraklar, kat yükseklikleri, kuyu dibi zinciri, yükseklikler, tamponlar."""
     sayi = o.sayi
     if durak < 2 or durak != int(durak):
-        o.hata.append(f"Durak adedi en az 2 olan bir tam sayı olmalı ( {durak:g} ).")
+        o.hata.append(f"Durak adedi en az 2 olan bir tam sayı olmalı ( {sayi_metni(durak)} ).")
     seyir = sayi("seyir_mesafesi", "Seyir mesafesi")
     kat_yuksekligi = None
     if seyir is not None and 2 <= durak <= DURAK_AZAMI and durak == int(durak):
@@ -656,10 +658,10 @@ def _dusey_alanlar(o, S, durak):
     if not o.hata and abs(baba + boy + carpma + S["sase_alt_derinlik"] - KY) > 0.5:
         dogru = KY - boy - carpma - S["sase_alt_derinlik"]
         o.hata.append(
-            f"Kuyu dibi zinciri kapanmıyor:  kaide {baba:g} + tampon {boy:g} + çarpma arası "
-            f"{carpma:g} + kabinin şase altı {S['sase_alt_derinlik']:g} = "
-            f"{baba + boy + carpma + S['sase_alt_derinlik']:g}, kuyu dibi {KY:g} — kabin "
-            f"tamponu kaidesine {dogru:g} girin ya da kutuyu boş bırakın ( çizimden gelir )."
+            f"Kuyu dibi zinciri kapanmıyor:  kaide {sayi_metni(baba)} + tampon {sayi_metni(boy)} + çarpma arası "
+            f"{sayi_metni(carpma)} + kabinin şase altı {sayi_metni(S['sase_alt_derinlik'])} = "
+            f"{sayi_metni(baba + boy + carpma + S['sase_alt_derinlik'])}, kuyu dibi {sayi_metni(KY)} — kabin "
+            f"tamponu kaidesine {sayi_metni(dogru)} girin ya da kutuyu boş bırakın ( çizimden gelir )."
         )
     #  Yükseklikler ( en az 2.000, kapı kabinden yüksek değil ) geometri.dogrula'da:
     #  hesap da o doğrulamada durur ( hesap.hesapla ).
@@ -672,7 +674,7 @@ def _dusey_alanlar(o, S, durak):
         n = sayi(f"{tur}_tampon_adedi", f"{et} tamponu adedi")
         ara = sayi(f"{tur}_tampon_arasi", bos=True)
         if n is not None and n not in (1, 2):
-            o.hata.append(f"{et} tamponu adedi {n:g}:  çizim 1 ya da 2 tampon çizer.")
+            o.hata.append(f"{et} tamponu adedi {sayi_metni(n)}:  çizim 1 ya da 2 tampon çizer.")
         elif n == 2 and ara is None:
             o.hata.append(f"{ALAN[f'{tur}_tampon_arasi'][1]}:  iki tamponda girilmeli.")
         tampon[tur] = (int(n) if n in (1, 2) else None, ara)
@@ -1540,8 +1542,8 @@ def _uyusmazliklar(g, A):
         liste.append(
             (
                 sorun.Sorun(
-                    f"Halat sarılma açısı:  çizimdeki halat geometrisi α = {sarim:.1f}° veriyor, "
-                    f"hesapta {alfa:g}° — α'yı boş bırakın ( çizimden gelir ).",
+                    f"Halat sarılma açısı:  çizimdeki halat geometrisi α = {sayi_metni(sarim)}° veriyor, "
+                    f"hesapta {sayi_metni(alfa)}° — α'yı boş bırakın ( çizimden gelir ).",
                     ("tahrik_kasnagi",),
                     "kasnak_duzeni",
                 ),
@@ -1555,13 +1557,13 @@ def _uyusmazliklar(g, A):
         ort, en_kucuk = sum(cap) / len(cap), min(cap)
         D2, Ds = A.get("saptirma_kasnak_capi"), A.get("saptirma_kasnak_min_capi")
         Ds = Ds if sayi_mi(Ds) else D2
-        yazi = " · ".join(f"{c:g}" for c in cap)
+        yazi = " · ".join(sayi_metni(c) for c in cap)
         if sayi_mi(D2) and abs(D2 - ort) >= 1.0:
             liste.append(
                 (
                     sorun.Sorun(
                         f"Saptırma kasnakları:  çizimdeki kasnaklar ( {yazi} ) ortalaması "
-                        f"{ort:.1f} mm, hesaptaki D2 {D2:g} — D2'yi boş bırakın ( çizimden gelir ) "
+                        f"{sayi_metni(ort)} mm, hesaptaki D2 {sayi_metni(D2)} — D2'yi boş bırakın ( çizimden gelir ) "
                         "ya da kasnak çaplarını düzeltin.",
                         _KASNAKLAR,
                     ),
@@ -1572,8 +1574,8 @@ def _uyusmazliklar(g, A):
             liste.append(
                 (
                     sorun.Sorun(
-                        f"Saptırma kasnakları:  çizimdeki en küçük kasnak {en_kucuk:g} mm, hesaptaki "
-                        f"Ds {Ds:g} — Ds'yi boş bırakın ( çizimden gelir ).",
+                        f"Saptırma kasnakları:  çizimdeki en küçük kasnak {sayi_metni(en_kucuk)} mm, hesaptaki "
+                        f"Ds {sayi_metni(Ds)} — Ds'yi boş bırakın ( çizimden gelir ).",
                         _KASNAKLAR,
                     ),
                     {"saptirma_kasnak_min_capi": en_kucuk},
@@ -1611,8 +1613,8 @@ def _uyusmazliklar(g, A):
             (
                 sorun.Sorun(
                     f"Arkadaki ağırlıkla 2:1:  kabin kasnaklarının aralığı çapraz düzlemden "
-                    f"{g['aski']['kasnak_arasi']:g} mm ( askı kabin merkezinde ), girilen "
-                    f"{A['kabin_kasnak_arasi']:g} — kutuyu boş bırakın.",
+                    f"{sayi_metni(g['aski']['kasnak_arasi'])} mm ( askı kabin merkezinde ), girilen "
+                    f"{sayi_metni(A['kabin_kasnak_arasi'])} — kutuyu boş bırakın.",
                     ("kabin_kasnak", "kabin_kasnak_capraz"),
                     "kuyu_plani",
                 ),
