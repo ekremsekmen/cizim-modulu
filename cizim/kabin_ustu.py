@@ -1152,6 +1152,18 @@ def _siginma_olculeri(g, Y, e):
         ]
     )
     yazilar = [geometri.sinir([el]) for el in e if el["tip"] == "yazi"]
+    eski_olculer = [el for el in e if el["tip"] == "olcu"]
+
+    def kopuk_zincir(kot_y, kot_x, yeni):
+        """AYNI HATTA BAŞKA ÖLÇÜ ( 4 Ara gece A/1334 ):  korkuluğun içeri alınma ölçüsü ( 37,5 )
+        sığınma sırasının hattındaydı — çizgiler üst üste, zincir kapanmıyordu ( 2157,5 ≠ 2120 ).
+        Sıranın hattında kapanmayan zincir sayısı."""
+        hat = {("yatay", round(kot_y, 3)), ("dusey", round(kot_x, 3))}
+        return sum(
+            1
+            for z in geometri.zincirler(eski_olculer + yeni)
+            if (z["yon"], z["kot"]) in hat and abs(z["toplam"] - (z["son"] - z["bas"])) > 0.5
+        )
 
     def puan(kot_y, kot_x):
         if not (
@@ -1162,14 +1174,16 @@ def _siginma_olculeri(g, Y, e):
         ):
             return 1e9
         yeni = olculer(kot_y, kot_x)
-        dene = [dict(el) for el in e if el["tip"] == "olcu"] + yeni
+        #  Kopuk zincir yazı binmesinden ağırdır:  yer yoksa en az bozan aday
+        kopuk = kopuk_zincir(kot_y, kot_x, yeni)
+        dene = [dict(el) for el in eski_olculer] + yeni
         geometri.yazilari_yerlestir([el for el in e if el["tip"] != "olcu"] + dene, kaydir=True, kopuk=False)
         diger = [_yazi_kutusu(el) for el in dene[: -len(yeni)]] + yazilar
         n = 0
         kutular_ = [_yazi_kutusu(el) for el in yeni if el["uzunluk"] >= 1e-6]
         for i_, k_ in enumerate(kutular_):
             n += sum(1 for b in diger + engel + kutular_[i_ + 1 :] if ortusur(k_, b))
-        return n
+        return n + 1e6 * kopuk
 
     adaylar = [
         (ky, kx)

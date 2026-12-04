@@ -152,6 +152,17 @@ class DenetcilerBosunaGecmez(unittest.TestCase):
         self.assertEqual(gece.denetle_cizim(_cizim("C/2", kuyu_duvar_kalinligi=1000))[0], [])
         self.assertEqual(gece.denetle_cizim(_cizim("C/1", kuyu_duvar_kalinligi=30000))[0], [])
 
+    def test_d7_okunmayan_alan_bulgu_degil(self, _h):
+        """Ölçüyle girişte kot kutuları okunmaz ( gorunum.kip_disi ):  tavanı aşan kotu kapının
+        geçirmesi doğru ( 4 Ara gece C/65, C/193, C/223, C/275 ).  Kotla girişte aynı değer okunur
+        ve reddedilir;  kapı geçirseydi D7 yine bulurdu ( denetçi körleşmez )."""
+        olcuyle = _cizim("C/0", kuyu_dibi_kotu=5001)["veri"]
+        self.assertEqual(gece._d7(olcuyle, [("kuyu_dibi_kotu", 5001)]), [])
+        kotla = _cizim("C/0", durak_kotlari="-3,00; ±0,00; +3,20; +6,40", kuyu_dibi_kotu=5001)["veri"]
+        self.assertTrue(gece._kapi_reddi(kotla))
+        with mock.patch.object(gece, "_kapi_reddi", return_value=None):
+            self.assertEqual(_kurallar(gece._d7(kotla, [("kuyu_dibi_kotu", 5001)])), ["D7"])
+
     def test_g_secicinin_guvencesi(self, _h):
         r = {
             "ihlal": ['G1:  istenen ölçüyle seçici yine "gereken" diyor'],
