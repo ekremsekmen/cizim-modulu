@@ -648,6 +648,23 @@ class AvanPaketi(unittest.TestCase):
         self.assertTrue(any("2 NOLU ASANSÖR" in y and "Yük" in y for y in yazilar), yazilar)
 
 
+class SigmazSebebi(unittest.TestCase):
+    def test_paket_notu_bolumun_adini_yazar(self):
+        """4 Ara:  sığmazın sebebi seçicinin adımlarından sonra kalan engel ( avan_secici );  engel
+        yalnız geçmeyen bir avan bölümüyse paketin notu kimliği ( "bölüm:siginma_alanlari" ) değil
+        ekrandaki adını yazar."""
+        r = {"durum": "sigmaz", "nedenler": ["bölüm:siginma_alanlari"]}
+        self.assertEqual(
+            avan_cizimi.cizimsiz_sebebi(r),
+            "bu kuyuya asansör sığmıyor:  Sığınma alanları:  hesabı uygun değil",
+        )
+        r = {"durum": "sigmaz", "nedenler": ["Kabin üstü kasnağı korkuluğun yolunu kesiyor.", "bölüm:x"]}
+        self.assertEqual(
+            avan_cizimi.cizimsiz_sebebi(r),
+            "bu kuyuya asansör sığmıyor:  Kabin üstü kasnağı korkuluğun yolunu kesiyor.",
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
 

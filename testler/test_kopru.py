@@ -275,7 +275,7 @@ class Tutarlilik(unittest.TestCase):
 
     def test_sarilma_acisi(self):
         hata = self._hata(sarilma_acisi=170)
-        self.assertTrue(any("α = 180.0°" in h and "170°" in h and "boş bırakın" in h for h in hata), hata)
+        self.assertTrue(any("α = 180°" in h and "170°" in h and "boş bırakın" in h for h in hata), hata)
         #  Boşsa çizimden:  halat geometrisi ( iki iniş düşey → 180° );  tahrik
         #  kontrolleri hesaplanır, çizim kurulur.
         v = _veri(sarilma_acisi=None)
@@ -320,7 +320,7 @@ class Tutarlilik(unittest.TestCase):
         ((g, _h),) = _kur(_veri())[0]
         A = _tam(_veri())
         self.assertTrue(
-            any("ortalaması 293.3" in h for h in kopru.tutarlilik(g, dict(A, saptirma_kasnak_capi=240)))
+            any("ortalaması 293,3" in h for h in kopru.tutarlilik(g, dict(A, saptirma_kasnak_capi=240)))
         )
         self.assertTrue(
             any(

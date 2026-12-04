@@ -13,7 +13,7 @@ burası uygulama projesinin kendi kaynağını uygular.  İki tarafın ortak kon
 kaynakları da ayrı yazılır.
 """
 
-from temel import sayi_mi
+from temel import sayi_metni, sayi_mi
 import math
 
 
@@ -826,7 +826,7 @@ def tampon_kural_stroku(ad, v, boy):
     if s is None or s <= 0:
         return None, None
     madde = "m.5.8.2.1.1" if biriktirmeli else "m.5.8.2.2.1"
-    alt = f" , en az {TAMPON_ASGARI_STROK:g} mm" if biriktirmeli else ""
+    alt = f" , en az {sayi_metni(TAMPON_ASGARI_STROK)} mm" if biriktirmeli else ""
     return math.ceil(round(s, 6)), f"{str(katsayi).replace('.', ',')} × v²{alt} — {madde}"
 
 
@@ -887,7 +887,7 @@ def tampon_kural_boyu(ad, v):
             return TAMPON_VARSAYILAN_BOY, None
         return None, (
             f"yaylı tamponda {hiz} m/s için strok en az {math.ceil(round(s, 6))} mm;  programın yaylı "
-            f"tampon kataloğu yok, {TAMPON_VARSAYILAN_BOY:g} mm'lik varsayılan yetmez — kullandığınız "
+            f"tampon kataloğu yok, {sayi_metni(TAMPON_VARSAYILAN_BOY)} mm'lik varsayılan yetmez — kullandığınız "
             "tamponun boyunu ( kataloğundan ) girin."
         )
     t = hidrolik_tampon(v)
@@ -913,7 +913,7 @@ def biriktirmeli_hiz_iletisi(v):
     çare değildir, tip değişmeli."""
     return (
         f"enerji biriktirmeli ( yaylı / poliüretan ) tampon {str(v).replace('.', ',')} m/s'de "
-        f"kullanılamaz — en çok {TAMPON_BIRIKTIRMELI_AZAMI_HIZ:g} m/s ( TS EN 81-20 m.5.8.1.5 );  "
+        f"kullanılamaz — en çok {sayi_metni(TAMPON_BIRIKTIRMELI_AZAMI_HIZ, 2)} m/s ( TS EN 81-20 m.5.8.1.5 );  "
         "hidrolik tampon seçin."
     )
 

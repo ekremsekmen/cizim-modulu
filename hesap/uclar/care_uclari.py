@@ -62,7 +62,7 @@ from fastapi import APIRouter, Body, Request
 from fastapi.responses import JSONResponse
 from starlette.concurrency import run_in_threadpool
 
-from temel import sayi_mi
+from temel import sayi_metni, sayi_mi
 from cizim import asamalar
 from cizim import istek_onbellegi
 from cizim import izli
@@ -901,7 +901,7 @@ def _kot_aciklamasi(c, degerler):
     if yon is None or not (sayi_mi(eski) and sayi_mi(c["yeni"])) or c["yeni"] == eski:
         return None
     fark = c["yeni"] - eski
-    return f"{round(abs(fark) * 100, 1):g} cm {yon[0] if fark > 0 else yon[1]}".replace(".", ",")
+    return f"{sayi_metni(abs(fark) * 100)} cm {yon[0] if fark > 0 else yon[1]}"
 
 
 def _sirala(liste, degerler):

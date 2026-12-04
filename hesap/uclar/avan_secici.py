@@ -792,7 +792,8 @@ def sec(m):
                    secimler, acik_bolumler ( geçirilemeyen ürün bölümleri — çoğunlukla boş )
       "gereken"    gereken [ { anahtar , etiket , eski , yeni , sebep } ] — mimarın
                    ölçüleri böyle olursa temiz;  istek o ölçülerle
-      "sigmaz"     nedenler [ metin ] — mimardan istenecek ölçü de bulunamadı
+      "sigmaz"     nedenler [ metin ] — mimardan istenecek ölçü de bulunamadı;  seçicinin
+                   adımlarından sonra kalan engel ( 4 Ara — ilk adayın ham sorunları değil )
                    "gereken" ve "sigmaz"de ayrıca yerlesim ( sonucun yerleşimi:  "ağırlık yanda" |
                    "ağırlık arkada" ), denenen [ { yerlesim , nedenler } ] — denenip
                    kullanılmayan yerleşimin mimarın ölçülerindeki sorunları ( 27 Kas:  ağırlık
@@ -1417,10 +1418,10 @@ def _sec(m, taban=None):
                     return "gereken", dict(gereken=gereken, _mimarda=_nedenler(kalan[0][1]), **ortak)
                 #  GERÇEK ENGEL ( 4 Ara, gece B/155 ):  mimarın kuyusunda, seçicinin kendi adımları
                 #  ( ray arası, ağırlık derinliği … ) denendikten sonra kalan sorun.  Sığmayan yerleşim
-                #  kullanılmazsa "denenen"de bu söylenir:  ilk adayın ham sorunları ( ray – duvar 6 mm,
-                #  50 mm açıklık, kanat cebi ) seçicinin kendi çözdükleriydi, asıl engel kabin üstü
-                #  kasnağının korkuluğun yolunu kesmesiydi.  Kuyu büyütülmüşse ( gereken ) ya da arama
-                #  bütçesi bittiyse ham sorunlar kalır.
+                #  kullanılmazsa "denenen"de, sonuç "sığmaz"sa sebebinde bu söylenir ( _yerlesimler ):
+                #  ilk adayın ham sorunları ( ray – duvar 6 mm, 50 mm açıklık, kanat cebi ) seçicinin
+                #  kendi çözdükleriydi, asıl engel kabin üstü kasnağının korkuluğun yolunu kesmesiydi.
+                #  Kuyu büyütülmüşse ( gereken ) ya da arama bütçesi bittiyse ham sorunlar kalır.
                 if not engel and not gereken and sina.var():
                     engel = _nedenler(d2)
         _v, d, _s, _ek = kalan[0]
@@ -1483,6 +1484,13 @@ def _yerlesimler(sira, yerlesim, sina, m=None, taban=None):
         if durum != "uygun" and durum_2 == "gereken":
             secenek.append({"yerlesim": ikinci, "gereken": alanlar_2["gereken"]})
     if durum != "uygun":
+        #  SIĞMAZ SONUCUNUN SEBEBİ ( 4 Ara ):  ekranın kırmızı kutusu ( "Bu kuyuya asansör sığmıyor
+        #  — Sebepler" ) ve paketin notu ilk adayın ham sorunlarını söylüyordu — seçicinin kendi
+        #  çözdüklerini ( B/155:  ray – duvar 6 mm, 50 mm açıklık, kanat cebi;  asıl engel kasnak –
+        #  korkuluk ).  Sebep de "denenen" gibi adımlardan sonra kalan gerçek engel;  o yoksa
+        #  ( kuyu büyütüldü, arama bütçesi bitti ) ham sorunlar
+        if durum == "sigmaz" and alanlar_.get("_engel"):
+            alanlar_["nedenler"] = alanlar_["_engel"]
         #  Her yerleşimin mimarın ölçülerindeki sebepleri ( _tek_seferde seçeneğe geçerse denenen
         #  öbürününkiyle yeniden kurulur;  sonda atılır — _sec_kapisiz )
         nedenler = {ad: _mimardaki(alanlar_)}

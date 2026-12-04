@@ -816,7 +816,7 @@
   },
   "1275 üst=Dik duruş dip=Yatarak Duvar boşluğuna v=1.6": {
    "durum": "ret",
-   "sebep": "Sığınma yüksekliği:  1660.4 mm < 2000 mm  ( TS EN 81-20 m.5.2.5.7.1 · Çizelge 3 )."
+   "sebep": "Sığınma yüksekliği:  1660,4 mm < 2000 mm  ( TS EN 81-20 m.5.2.5.7.1 · Çizelge 3 )."
   },
   "1275 üst=Dik duruş dip=Yatarak Kuyu içine v=1.0": {
    "durum": "ret",
@@ -824,7 +824,7 @@
   },
   "1275 üst=Dik duruş dip=Yatarak Kuyu içine v=1.6": {
    "durum": "ret",
-   "sebep": "Sığınma yüksekliği:  1660.4 mm < 2000 mm  ( TS EN 81-20 m.5.2.5.7.1 · Çizelge 3 )."
+   "sebep": "Sığınma yüksekliği:  1660,4 mm < 2000 mm  ( TS EN 81-20 m.5.2.5.7.1 · Çizelge 3 )."
   },
   "1275 üst=Dik duruş dip=Çömelme Duvar boşluğuna v=1.0": {
    "durum": "ret",
@@ -832,7 +832,7 @@
   },
   "1275 üst=Dik duruş dip=Çömelme Duvar boşluğuna v=1.6": {
    "durum": "ret",
-   "sebep": "Sığınma yüksekliği:  1660.4 mm < 2000 mm  ( TS EN 81-20 m.5.2.5.7.1 · Çizelge 3 )."
+   "sebep": "Sığınma yüksekliği:  1660,4 mm < 2000 mm  ( TS EN 81-20 m.5.2.5.7.1 · Çizelge 3 )."
   },
   "1275 üst=Dik duruş dip=Çömelme Kuyu içine v=1.0": {
    "durum": "ret",
@@ -840,7 +840,7 @@
   },
   "1275 üst=Dik duruş dip=Çömelme Kuyu içine v=1.6": {
    "durum": "ret",
-   "sebep": "Sığınma yüksekliği:  1660.4 mm < 2000 mm  ( TS EN 81-20 m.5.2.5.7.1 · Çizelge 3 )."
+   "sebep": "Sığınma yüksekliği:  1660,4 mm < 2000 mm  ( TS EN 81-20 m.5.2.5.7.1 · Çizelge 3 )."
   },
   "1275 üst=Çömelme dip=Dik duruş Duvar boşluğuna v=1.0": {
    "durum": "ret",
@@ -920,7 +920,7 @@
   },
   "2000 üst=Dik duruş dip=Yatarak Kuyu içine v=1.6": {
    "durum": "ret",
-   "sebep": "Sığınma yüksekliği:  1660.4 mm < 2000 mm  ( TS EN 81-20 m.5.2.5.7.1 · Çizelge 3 )."
+   "sebep": "Sığınma yüksekliği:  1660,4 mm < 2000 mm  ( TS EN 81-20 m.5.2.5.7.1 · Çizelge 3 )."
   },
   "2000 üst=Dik duruş dip=Çömelme Duvar boşluğuna v=1.0": {
    "durum": "ret",
@@ -936,7 +936,7 @@
   },
   "2000 üst=Dik duruş dip=Çömelme Kuyu içine v=1.6": {
    "durum": "ret",
-   "sebep": "Sığınma yüksekliği:  1660.4 mm < 2000 mm  ( TS EN 81-20 m.5.2.5.7.1 · Çizelge 3 )."
+   "sebep": "Sığınma yüksekliği:  1660,4 mm < 2000 mm  ( TS EN 81-20 m.5.2.5.7.1 · Çizelge 3 )."
   },
   "2000 üst=Çömelme dip=Dik duruş Duvar boşluğuna v=1.0": {
    "durum": "ret",
@@ -1104,7 +1104,7 @@
   },
   "630 üst=Dik duruş dip=Yatarak Duvar boşluğuna v=1.6": {
    "durum": "ret",
-   "sebep": "Sığınma yüksekliği:  1660.4 mm < 2000 mm  ( TS EN 81-20 m.5.2.5.7.1 · Çizelge 3 )."
+   "sebep": "Sığınma yüksekliği:  1660,4 mm < 2000 mm  ( TS EN 81-20 m.5.2.5.7.1 · Çizelge 3 )."
   },
   "630 üst=Dik duruş dip=Yatarak Kuyu içine v=1.0": {
    "durum": "ret",
@@ -1112,7 +1112,7 @@
   },
   "630 üst=Dik duruş dip=Yatarak Kuyu içine v=1.6": {
    "durum": "ret",
-   "sebep": "Sığınma yüksekliği:  1660.4 mm < 2000 mm  ( TS EN 81-20 m.5.2.5.7.1 · Çizelge 3 )."
+   "sebep": "Sığınma yüksekliği:  1660,4 mm < 2000 mm  ( TS EN 81-20 m.5.2.5.7.1 · Çizelge 3 )."
   },
   "630 üst=Dik duruş dip=Çömelme Duvar boşluğuna v=1.0": {
    "durum": "ret",
@@ -1120,7 +1120,7 @@
   },
   "630 üst=Dik duruş dip=Çömelme Duvar boşluğuna v=1.6": {
    "durum": "ret",
-   "sebep": "Sığınma yüksekliği:  1660.4 mm < 2000 mm  ( TS EN 81-20 m.5.2.5.7.1 · Çizelge 3 )."
+   "sebep": "Sığınma yüksekliği:  1660,4 mm < 2000 mm  ( TS EN 81-20 m.5.2.5.7.1 · Çizelge 3 )."
   },
   "630 üst=Dik duruş dip=Çömelme Kuyu içine v=1.0": {
    "durum": "ret",
@@ -1128,7 +1128,7 @@
   },
   "630 üst=Dik duruş dip=Çömelme Kuyu içine v=1.6": {
    "durum": "ret",
-   "sebep": "Sığınma yüksekliği:  1660.4 mm < 2000 mm  ( TS EN 81-20 m.5.2.5.7.1 · Çizelge 3 )."
+   "sebep": "Sığınma yüksekliği:  1660,4 mm < 2000 mm  ( TS EN 81-20 m.5.2.5.7.1 · Çizelge 3 )."
   },
   "630 üst=Çömelme dip=Dik duruş Duvar boşluğuna v=1.0": {
    "durum": "ret",

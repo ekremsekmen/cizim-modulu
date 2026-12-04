@@ -16,7 +16,7 @@ tutulmuştur ( bkz. motor/uygulama/mukavemet_tablolari.py ).
 
 import functools
 
-from temel import bos_mu, sayi_mi
+from temel import bos_mu, sayi_metni, sayi_mi
 from motor.ortak import ofis
 from motor.ortak.adimlar import evet_mi
 from motor.uygulama import mukavemet_tablolari
@@ -509,7 +509,9 @@ def tamamla(g):
         _kural_isareti(
             g,
             "agirlik_genisligi",
-            f"DBGW − {alanlar.AGIRLIK_PATEN_PAYI:g}" if rayli else "DBGW boş — referans projenin ölçüsü",
+            f"DBGW − {sayi_metni(alanlar.AGIRLIK_PATEN_PAYI)}"
+            if rayli
+            else "DBGW boş — referans projenin ölçüsü",
         )
     #  2. bükülgen kablo kat kapısı tipinden türetilir
     g["kablo_tipi_2"] = mukavemet_tablolari.kapi_kablosu(g.get("kat_kapisi_tipi"))
@@ -531,7 +533,9 @@ def tamamla(g):
         kh = kopru.varsayilan_deger(g, "kabin_ic_yuksekligi")
         if sayi_mi(kh):
             g["kabin_paten_arasi"] = kh + alanlar.KABIN_PATEN_PAYI
-            _kural_isareti(g, "kabin_paten_arasi", f"kabin iç yüksekliği + {alanlar.KABIN_PATEN_PAYI:g}")
+            _kural_isareti(
+                g, "kabin_paten_arasi", f"kabin iç yüksekliği + {sayi_metni(alanlar.KABIN_PATEN_PAYI)}"
+            )
 
     _tampon_kurallari(g)
     _cd = kopru.cizimden({**{a[0]: a[5] for a in EK_ALANLAR}, **g})
@@ -790,7 +794,7 @@ def _tampon_ezilmesi(g, atla):
     #  0 ya da negatifte strok kuralı kurulamıyor, hesap çöküyordu ( 17 Eki ).
     #  Kabininki pozitif alandır, orada söylenir.
     elif sayi_mi(_ab) and _ab <= 0:
-        return [f"Ağırlık tamponu uzunluğu:  sıfırdan büyük olmalıdır ( {_ab:g} girildi )."]
+        return [f"Ağırlık tamponu uzunluğu:  sıfırdan büyük olmalıdır ( {sayi_metni(_ab)} girildi )."]
     _tip = ALAN["tampon_tipi"][5] if bos_mu(g.get("tampon_tipi")) else g.get("tampon_tipi")
     lineer_olmayan = mukavemet_tablolari.tampon(_tip)[2] is None
     oran = mukavemet_tablolari.TAMPON_TAM_EZILME_ORANI
@@ -821,24 +825,24 @@ def _tampon_ezilmesi(g, atla):
             and float(ez) < oran * float(boy) - 1e-6
         ):
             hata.append(
-                f"{ad} tamponunun ezilmesi ({ez:g} mm), kurulu boyunun %{oran * 100:.0f}'ından "
-                f"({oran * float(boy):g} mm) az olamaz:  lineer olmayan tamponda tam ezilme kurulu boyun "
+                f"{ad} tamponunun ezilmesi ({sayi_metni(ez)} mm), kurulu boyunun %{oran * 100:.0f}'ından "
+                f"({sayi_metni(oran * float(boy))} mm) az olamaz:  lineer olmayan tamponda tam ezilme kurulu boyun "
                 f"%{oran * 100:.0f}'ıdır, bağlantı elemanları ezilmeyi daha azıyla sınırlasa da "
                 f"( TS EN 81-20 m.5.8.2.1.2.2 ).  {olcen[0].upper() + olcen[1:]} bu ezilmeyle ölçülür — "
-                f"alanı boş bırakın ( %{oran * 100:.0f} kullanılır ) ya da en az {oran * float(boy):g} girin."
+                f"alanı boş bırakın ( %{oran * 100:.0f} kullanılır ) ya da en az {sayi_metni(oran * float(boy))} girin."
             )
             continue
         if not float(ez) > float(boy):
             continue
         if anahtar in kural:
             hata.append(
-                f"{ad} tamponunun stroku boş:  tipten ve hızdan {ez:g} mm ( {kural[anahtar]} ).  "
-                f"Tamponun boyu ( {boy:g} mm ) bundan kısa olamaz — kullandığınız tamponun boyunu "
+                f"{ad} tamponunun stroku boş:  tipten ve hızdan {sayi_metni(ez)} mm ( {kural[anahtar]} ).  "
+                f"Tamponun boyu ( {sayi_metni(boy)} mm ) bundan kısa olamaz — kullandığınız tamponun boyunu "
                 "( kataloğundan ) ya da strokunu girin."
             )
         else:
             hata.append(
-                f"{ad} tamponunun ezilmesi ({ez:g} mm), tamponun kendi boyunu ({boy:g} mm) aşamaz — "
+                f"{ad} tamponunun ezilmesi ({sayi_metni(ez)} mm), tamponun kendi boyunu ({sayi_metni(boy)} mm) aşamaz — "
                 "tampon en çok kendi boyu kadar kısalabilir." + ek
             )
     return hata
@@ -1037,14 +1041,14 @@ def _sarilma_acisi(g, atla):
     if (mukavemet_tablolari.kanal_gecis_sayisi(_kanal) or 1) > 1:
         if _aci <= 180:
             return [
-                f"Sarılma açısı α ({_aci:g}°) çift sarımlı kanalda 180°'yi "
+                f"Sarılma açısı α ({sayi_metni(_aci)}°) çift sarımlı kanalda 180°'yi "
                 "aşmalıdır. Çift sarımda halat tahrik kasnağının üzerinden "
                 "iki kez geçer; 180° ve altı bir açı tek sarıma aittir. "
                 "İki geçişin TOPLAM sarılma açısını girin."
             ]
     elif _aci > 180:
         return [
-            f"Sarılma açısı α ({_aci:g}°) tek sarımlı kanalda 180°'yi "
+            f"Sarılma açısı α ({sayi_metni(_aci)}°) tek sarımlı kanalda 180°'yi "
             "aşamaz — halat tahrik kasnağını en çok yarım tur sarar. "
             "Çift sarım kullanılıyorsa kanal şeklini ona göre seçin."
         ]
@@ -1119,13 +1123,13 @@ def _opsiyonel_alanlar(g, atla):
             hata.append(f"{ALAN['paten_balata_boyu'][1]}: sıfırdan büyük olmalıdır ( {pbb!r} girildi ).")
         elif pbb < 20:
             hata.append(
-                f"Paten balatası uzunluğu ({pbb:g} mm) fiziksel değil — balata boyu en az 20 mm olmalıdır."
+                f"Paten balatası uzunluğu ({sayi_metni(pbb)} mm) fiziksel değil — balata boyu en az 20 mm olmalıdır."
             )
         else:
             kpa = g.get("kabin_paten_arasi")
             if sayi_mi(kpa) and pbb >= kpa:
                 hata.append(
-                    f"Paten balatası uzunluğu ({pbb:g} mm) kabin patenler arası mesafeden ({kpa:g} mm) küçük olmalıdır."
+                    f"Paten balatası uzunluğu ({sayi_metni(pbb)} mm) kabin patenler arası mesafeden ({sayi_metni(kpa)} mm) küçük olmalıdır."
                 )
     gdk = g.get("guvenlik_devreye_kuvvet")
     if gdk is not None and gdk != "" and (not sayi_mi(gdk) or gdk <= 0):
@@ -1240,14 +1244,14 @@ def _halat_boyu(g, atla):
     if _kb - _yigin > 0:
         return []
     return [
-        f"Tampon / paten yığını ({_yigin:g} mm) kuyu boyundan "
-        f"({_kb:g} mm) büyük — halat boyu negatif çıkar. "
+        f"Tampon / paten yığını ({sayi_metni(_yigin)} mm) kuyu boyundan "
+        f"({sayi_metni(_kb)} mm) büyük — halat boyu negatif çıkar. "
         "Toplama giren ölçüler:  ağırlık tampon babası "
-        f"{_y['agirlik_tampon_baba']:g} + ağırlık çarpma arası "
-        f"{_y['agirlik_carpma_arasi']:g} − ağırlık tampon ezilmesi "
-        f"{_y['agirlik_tampon_ezilme']:g} + ağırlık paten arası "
-        f"{_y['agirlik_paten_arasi']:g} + kabin paten arası "
-        f"{_y['kabin_paten_arasi']:g}."
+        f"{sayi_metni(_y['agirlik_tampon_baba'])} + ağırlık çarpma arası "
+        f"{sayi_metni(_y['agirlik_carpma_arasi'])} − ağırlık tampon ezilmesi "
+        f"{sayi_metni(_y['agirlik_tampon_ezilme'])} + ağırlık paten arası "
+        f"{sayi_metni(_y['agirlik_paten_arasi'])} + kabin paten arası "
+        f"{sayi_metni(_y['kabin_paten_arasi'])}."
     ]
 
 
@@ -1336,7 +1340,8 @@ def uyarilar(g):
     #  ------------------------------------------------------------------
     if standart.kuyu_dibi_kapisi_gerekir(g.get("kuyu_dibi")):
         uyari.append(
-            f"KUYU DİBİNE ERİŞİM KAPISI:  kuyu dibi {g['kuyu_dibi']:g} mm. " + standart.KUYU_DIBI_KAPISI_NOTU
+            f"KUYU DİBİNE ERİŞİM KAPISI:  kuyu dibi {sayi_metni(g['kuyu_dibi'])} mm. "
+            + standart.KUYU_DIBI_KAPISI_NOTU
         )
     return uyari + _kucuk_sarilma_acisi_uyarisi(g) + _narinlik_uyarilari(g)
 
@@ -1361,8 +1366,8 @@ def _kucuk_sarilma_acisi_uyarisi(g):
     if (mukavemet_tablolari.kanal_gecis_sayisi(g.get("kanal_sekli")) or 1) > 1:
         return []
     return [
-        f"SARILMA AÇISI KÜÇÜK:  α = {a:g}°  <  {ALFA_EN_AZ:g}°. Tek sarımlı tahrik "
-        f"kasnağında sarılma açısı uygulamada {ALFA_EN_AZ:g}°'nin altına "
+        f"SARILMA AÇISI KÜÇÜK:  α = {sayi_metni(a)}°  <  {sayi_metni(ALFA_EN_AZ)}°. Tek sarımlı tahrik "
+        f"kasnağında sarılma açısı uygulamada {sayi_metni(ALFA_EN_AZ)}°'nin altına "
         "düşürülmez ( standart alt sınır vermez;  tahrik yeteneğinin hükmü "
         "6. bölümdedir ). Açıyı büyütmek için tahrik kasnağı çapını büyütün "
         "ya da karşı ağırlığı kabine yaklaştırın ( askı noktaları arası kısalır )."
@@ -1417,7 +1422,7 @@ def _narinlik_uyarilari(g):
             #  bölümlerin sonucunu da göstermiyordu.
             uyari.append(
                 f"{ne} rayı fazla narin:  λ = konsol arası / imin = "
-                f"{l:g} / {imin:g} = {lam:.1f}  >  {mukavemet_tablolari.OMEGA_LAMBDA_MAX}. "
+                f"{sayi_metni(l)} / {sayi_metni(imin, 2)} = {sayi_metni(lam)}  >  {mukavemet_tablolari.OMEGA_LAMBDA_MAX}. "
                 "TS EN 81-50 m.5.10.3'ün ω tablosu bu narinliğin ötesinde "
                 "tanımlı değildir;  BURKULMA HESABI YAPILAMAZ ve bölüm "
                 f"uygun çıkmaz. '{ALAN[konsol_alan][1]}' en çok "

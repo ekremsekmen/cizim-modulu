@@ -26,7 +26,7 @@ kalıyordu ( kullanıcı 5 Eki:  "kapının görünmemesi saçma" ).
 import math
 from dataclasses import dataclass
 
-from temel import eleman_kutusu, kucuk, ortusur, sayi_mi
+from temel import eleman_kutusu, kucuk, ortusur, sayi_metni, sayi_mi
 from cizim import sorunlu
 from cizim import istek_onbellegi
 from cizim import eleman
@@ -282,9 +282,9 @@ def _korkuluk_kenarlari(g, tavan, parcalar, hata):
             if k["iceri"] > standart.KORKULUK_KENAR_AZAMI:
                 hata.append(
                     sorun.Sorun(
-                        f"{yan} kenarda korkuluk kuyudaki parçalara {standart.KORKULUK_PARCA_ASGARI:g} mm "
-                        f"uzak durmak için {k['iceri']:g} mm içeri alınmalı;  TS EN 81-20 "
-                        f"m.5.4.7.4 c en çok {standart.KORKULUK_KENAR_AZAMI:g} mm verir.",
+                        f"{yan} kenarda korkuluk kuyudaki parçalara {sayi_metni(standart.KORKULUK_PARCA_ASGARI)} mm "
+                        f"uzak durmak için {sayi_metni(k['iceri'])} mm içeri alınmalı;  TS EN 81-20 "
+                        f"m.5.4.7.4 c en çok {sayi_metni(standart.KORKULUK_KENAR_AZAMI)} mm verir.",
                         ("korkuluk",),
                         "kabin_ustu",
                     )
@@ -453,7 +453,7 @@ def _halatlar(g, S, taban, hata):
         if not (0 < hx < G):
             hata.append(
                 sorun.Sorun(
-                    f"Halat kuyunun dışına düşüyor ( x = {hx:g} ) — kasnak aralığını gözden geçirin.",
+                    f"Halat kuyunun dışına düşüyor ( x = {sayi_metni(hx)} ) — kasnak aralığını gözden geçirin.",
                     ("halat", "aski_halati", "kabin_kasnak", "kabin_kasnagi"),
                     "kabin_ustu",
                     fark=min(hx, G - hx),
@@ -466,8 +466,8 @@ def _halatlar(g, S, taban, hata):
                 kabinle = el["katman"] not in _KUYU_PARCALARI
                 hata.append(
                     sorun.Sorun(
-                        f"Halat ( x = {hx:g}, y = {hy:g} ) {_parca_adi(el)} parçasının içinden ya da ona "
-                        f"{HALAT_PAYI:g} mm'den yakın geçiyor — "
+                        f"Halat ( x = {sayi_metni(hx)}, y = {sayi_metni(hy)} ) {_parca_adi(el)} parçasının içinden ya da ona "
+                        f"{sayi_metni(HALAT_PAYI)} mm'den yakın geçiyor — "
                         + (
                             "kabin halat boyunca indiğinden sürtünür:  askı noktasının derinlikteki yerini "
                             "( xs ) ya da kasnak aralığını gözden geçirin."
@@ -509,7 +509,7 @@ def _kasnak_engelleri(g, S, taban, hata):
     ]
     A = girdi.KABIN_AGIRLIK_ACIKLIGI
     for k in geometri.kabin_kasnak_kutulari(g, S, taban):
-        yer = f"x {k[0]:g} – {k[2]:g}"
+        yer = f"x {sayi_metni(k[0])} – {sayi_metni(k[2])}"
         p = next((el for el in sabit if ortusur(k, _gercek_kutu(el), -1.0)), None)
         if p is not None:
             hata.append(
@@ -526,7 +526,7 @@ def _kasnak_engelleri(g, S, taban, hata):
         if p is not None:
             hata.append(
                 sorun.Sorun(
-                    f"Kabin kasnağı ( {yer} ) karşı ağırlığa {A:g} mm'den yakın ( TS EN 81-20 m.5.2.5.5.1 h ) "
+                    f"Kabin kasnağı ( {yer} ) karşı ağırlığa {sayi_metni(A)} mm'den yakın ( TS EN 81-20 m.5.2.5.5.1 h ) "
                     "— kasnak aralığını gözden geçirin.",
                     ("kabin_kasnak", "kabin_kasnak_capraz", p.get("ad")),
                     "kuyu_plani",
@@ -560,9 +560,9 @@ def _tavan_engelleri(g, S, taban, tavan, parcalar, kenarlar, ic, hata):
         if ortusur(operator, p):
             hata.append(
                 sorun.Sorun(
-                    f"Kabin kapısı operatörü ( kanatların yolu, x {operator[0]:g} – "
-                    f"{operator[2]:g} ) kuyudaki bir parçaya değiyor ( x {p[0]:g} – {p[2]:g}, "
-                    f"y {p[1]:g} – {p[3]:g} ):  "
+                    f"Kabin kapısı operatörü ( kanatların yolu, x {sayi_metni(operator[0])} – "
+                    f"{sayi_metni(operator[2])} ) kuyudaki bir parçaya değiyor ( x {sayi_metni(p[0])} – {sayi_metni(p[2])}, "
+                    f"y {sayi_metni(p[1])} – {sayi_metni(p[3])} ):  "
                     + f"{girdi.RK_ONERISI}, "
                     + (
                         "kapıyı öbür yana açın ya da kabini kaydırın."
@@ -695,10 +695,10 @@ def _siginma_yeri(S, tip, tavan, ic, engeller, hata, alcaklar=frozenset()):
     a, b = SIGINMA[tip]
     hata.append(
         sorun.Sorun(
-            f"Kabin tavanında {tip.lower()} tipi sığınma alanına ( {a:g} × {b:g} mm, "
+            f"Kabin tavanında {tip.lower()} tipi sığınma alanına ( {sayi_metni(a)} × {sayi_metni(b)} mm, "
             "TS EN 81-20 Çizelge 3 ) yer yok — korkulukların içinde;  kapı "
             "operatörü, şasenin üst kirişi ( ray ekseninde "
-            f"{S['sase_dikme_derinlik']:g} mm — Sabitler:  kabin şasesi dikmesinin "
+            f"{sayi_metni(S['sase_dikme_derinlik'])} mm — Sabitler:  kabin şasesi dikmesinin "
             "kesitteki eni ), kasnaklar ve aralarındaki halat dışında kalmalı.",
             ("tavan", "korkuluk"),
             "kabin_ustu",

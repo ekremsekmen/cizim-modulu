@@ -3,7 +3,7 @@
 import math
 import unittest
 
-from temel import bos_mu, cumle_basi, eleman_kutusu, kucuk, kutu_merkezi, ortusur, sayi_mi
+from temel import bos_mu, cumle_basi, eleman_kutusu, kucuk, kutu_merkezi, ortusur, sayi_metni, sayi_mi
 
 
 class Sayi(unittest.TestCase):
@@ -16,6 +16,28 @@ class Sayi(unittest.TestCase):
         #  Eskiden 13 kopyanın 10'u NaN'ı / sonsuzu sayı sayıyordu.
         for v in (True, False, math.nan, math.inf, -math.inf, None, "3", [1]):
             self.assertFalse(sayi_mi(v), v)
+
+    def test_sayi_metni(self):
+        """İletideki sayı ( 4 Ara:  kanat cebinde "496.667 mm gerekir" — Türkçede "dört yüz doksan
+        altı bin" ):  tam sayı ondalıksız, değilse tek ondalık, virgülle;  sınırdaki değer tam
+        sayıya yuvarlanmaz ( 59,6 — "en az 60" ile çelişmesin )."""
+        for x, beklenen in (
+            (395, "395"),
+            (395.0, "395"),
+            (12000, "12000"),
+            (496.667, "496,7"),
+            (800 / 3, "266,7"),
+            (37.5, "37,5"),
+            (59.6, "59,6"),
+            (-6.0, "-6"),
+            (-0.04, "0"),
+            (0, "0"),
+        ):
+            self.assertEqual(sayi_metni(x), beklenen, x)
+        #  Hız gibi küçük değer:  iki ondalık, sondaki sıfır atılır
+        self.assertEqual(sayi_metni(1.75, 2), "1,75")
+        self.assertEqual(sayi_metni(1.5, 2), "1,5")
+        self.assertEqual(sayi_metni(1.0, 2), "1")
 
     def test_bos(self):
         for v in (None, "", "   ", "\t"):

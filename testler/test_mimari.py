@@ -93,6 +93,22 @@ class Mimari(unittest.TestCase):
         )
         self.assertEqual(mimari.yutan_exceptler(kaynak), [3, 27])
 
+    def test_iletide_ham_sayi_yok(self):
+        """4 Ara:  iletinin sayısı temel.sayi_metni ile — "{x:g}" kanat cebinde "496.667 mm
+        gerekir" yazıyordu ( Türkçede "dört yüz doksan altı bin" ), "{x:.1f}" "α = 180.0°"."""
+        self.assertEqual(mimari.programin_ham_sayili_iletileri(), [])
+
+    def test_ham_sayi_kurali_yanilmaz(self):
+        kaynak = (
+            'a = f"duvara {x:g} mm"\n'  # 1 ileti, ham
+            'b = f"KAPI {x:g}"\n'  # 2 çizimin yazısı ( büyük harf )
+            'c = f"α = {x:.1f}° veriyor"\n'  # 3 ileti, ham
+            'd = f"{x:g} mm".replace(".", ",")\n'  # 4 virgüle çevrilmiş
+            'e = f"duvara {sayi_metni(x)} mm"\n'  # 5 doğru
+            'g = f"arası {x:.0f} mm"\n'  # 6 ondalıksız
+        )
+        self.assertEqual(mimari.ham_sayili_iletiler(kaynak), [1, 3])
+
 
 class Katmanlar(unittest.TestCase):
     """temel → tasarim ( şema ) → cizim → motor ( hesap ) → ciktilar → uclar:

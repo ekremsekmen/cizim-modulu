@@ -840,7 +840,7 @@ class PveMRLDenetimi(unittest.TestCase):
             return [x for x in mukavemet_girdi.uyarilar(g) if "SARILMA AÇISI KÜÇÜK" in x]
 
         self.assertEqual(len(u(149.9)), 1)
-        self.assertIn("149.9°", u(149.9)[0])
+        self.assertIn("149,9°", u(149.9)[0])
         self.assertEqual(u(150.0), [])
         self.assertEqual(u(180.0), [])
         self.assertEqual(u(None), [])

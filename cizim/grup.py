@@ -20,6 +20,7 @@ zinciri ile toplam;  bölmelerin üstünde asansörlerin adları.
 
 import math
 
+from temel import sayi_metni
 from cizim import cizimler
 from cizim import eleman
 from cizim import geometri
@@ -400,7 +401,7 @@ def perde_notu(gler):
     d, korkuluk, parca_asansoru, parca = korkuluk_mesafesi(gler)
     return [
         f"ASANSÖRLER ARASI PERDE KUYU BOYUNCA  —  {korkuluk} kabin üstü korkuluğu ile "
-        f"{parca_asansoru} {parca} arası {d:.0f} mm < {standart.PERDE_KORKULUK_ASGARI:g} mm"
+        f"{parca_asansoru} {parca} arası {d:.0f} mm < {sayi_metni(standart.PERDE_KORKULUK_ASGARI)} mm"
         "  ·  TS EN 81-20 m.5.2.5.5.2.2"
     ]
 

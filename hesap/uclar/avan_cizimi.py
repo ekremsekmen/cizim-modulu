@@ -14,12 +14,12 @@ Seçici ( uclar/avan_secici.py ) bu kuyuya doğrulanmış asansörü bulur.
 
 import copy
 
-from cizim import asamalar, avan_kipi, istek_onbellegi, katlar, kopru
+from cizim import asamalar, avan_kipi, hesap_isareti, istek_onbellegi, katlar, kopru
 from motor.avan import avan_hesabi, tablolar
 from motor.ortak.adimlar import evet_mi
 from motor.uygulama import uygulama_hesabi
 from tasarim import alanlar
-from temel import sayi_mi
+from temel import sayi_metni, sayi_mi
 from uclar import avan_secici, cizim_uclari, uygulama_istegi
 from uclar.uc_ortak import _sayi
 
@@ -305,8 +305,17 @@ def secim(g, i):
 
 
 def _sayi_yazi(x):
-    """Ölçü, okunduğu gibi:  2030.0 → "2030";  kot metni aynen."""
-    return x if isinstance(x, str) else f"{x:g}"
+    """Ölçü, okunduğu gibi:  2030.0 → "2030", 2030.5 → "2030,5" ( temel.sayi_metni );  kot metni aynen."""
+    return x if isinstance(x, str) else sayi_metni(x)
+
+
+def neden_yazisi(n):
+    """Seçicinin bir sebebi, ekrandaki diliyle:  geçmeyen avan bölümü "bölüm:<kimlik>" → "<adı>:
+    hesabı uygun değil" ( 4 Ara:  sığmazın sebebi gerçek engel — yalnız bir bölüm olabilir,
+    paketin notu kimliği yazardı );  öbürleri aynen."""
+    if n.startswith("bölüm:"):
+        return f"{hesap_isareti.KISA_AD.get(n[6:], n[6:])}:  hesabı uygun değil"
+    return n
 
 
 def cizimsiz_sebebi(r):
@@ -331,7 +340,9 @@ def cizimsiz_sebebi(r):
             return f"kartın kabini standarda uymuyor ( {' '.join(r.get('nedenler') or [])} );  {secilecek}"
         return secilecek
     if durum == "sigmaz":
-        return "bu kuyuya asansör sığmıyor:  " + (str((r.get("nedenler") or ["sebep bulunamadı"])[0]))
+        return "bu kuyuya asansör sığmıyor:  " + neden_yazisi(
+            str((r.get("nedenler") or ["sebep bulunamadı"])[0])
+        )
     if durum == "paket_yok":
         if r.get("hiz"):
             return "bu hızda avan çizimi çıkmaz ( uygulama projesinin hız listesinde yok )"

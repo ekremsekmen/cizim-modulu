@@ -40,6 +40,7 @@ import ezdxf
 from ezdxf import bbox
 from ezdxf import zoom
 
+from temel import sayi_metni
 from cizim import asamalar
 from cizim import cizimler
 from cizim import dxf
@@ -569,7 +570,9 @@ def birlestir(hesap_dxf, g, kagit=KAGIT):
         p.x for e in msp.query("LINE") for p in (e.dxf.start, e.dxf.end) if abs(p.y - ust_kenar(kagit)) <= 0.5
     ]
     if not ust or min(ust) > BANT[0] + 0.5:
-        raise ValueError(f"Hesap DXF'inde {kagit / 10:g} cm'lik TİP PROJE FORMATI çerçevesi bulunamadı.")
+        raise ValueError(
+            f"Hesap DXF'inde {sayi_metni(kagit / 10)} cm'lik TİP PROJE FORMATI çerçevesi bulunamadı."
+        )
     sag_eski = max(ust)
     #  Hesap sayfalarının sağı:  A4 çerçevelerinin en sağ ucu.  Hesap programı
     #  çerçeveleri 0 katmanına çizer ( orada şablonun kendi çizgileri de var ),

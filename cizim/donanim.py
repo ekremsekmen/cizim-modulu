@@ -31,7 +31,7 @@ MAKİNE DAİRESİNİN DENETİMLERİ ( TS EN 81-20 )
   m.5.2.3.2 a    makine dairesi kapısı ≥ 2,0 m yüksek ( eni makine_dairesi.py'de )
 """
 
-from temel import ortusur, sayi_mi
+from temel import ortusur, sayi_metni, sayi_mi
 from cizim import sorun
 from cizim import istek_onbellegi
 from cizim import kuyu_dibi
@@ -177,7 +177,7 @@ def _gergi_konsolda(M, S, taban):
                 hata.append(
                     sorun.Sorun(
                         f"Regülatör gergisinin {kuyu_dibi.GERGI_PARCA[ad]} kabin rayının konsoluna "
-                        f"çarpıyor:  konsol tabandan {z - S['konsol_yukseklik'] - taban:g} – {z - taban:g}, "
+                        f"çarpıyor:  konsol tabandan {sayi_metni(z - S['konsol_yukseklik'] - taban)} – {sayi_metni(z - taban)}, "
                         f"{kuyu_dibi.GERGI_PARCA[ad]} {z0 - taban:.0f} – {z1 - taban:.0f} — Sabitler:  "
                         "gergi kasnağının yüksekliği ya da ilk konsol.",
                         (
@@ -483,7 +483,7 @@ def _oda_yukseklikleri(md, TB, zd, ztv, kasnak_ustu, zkapi):
     if md["yukseklik"] < ODA_YUKSEKLIK - 1e-9:
         hata.append(
             sorun.Sorun(
-                f"Makine dairesinin temiz yüksekliği {md['yukseklik']:g} mm < {ODA_YUKSEKLIK:g} mm ( TS EN 81-20 m.5.2.6.3.2.1 ).",
+                f"Makine dairesinin temiz yüksekliği {sayi_metni(md['yukseklik'])} mm < {sayi_metni(ODA_YUKSEKLIK)} mm ( TS EN 81-20 m.5.2.6.3.2.1 ).",
                 ("oda_catisi", "oda_duvari"),
                 "kuyu_kesiti_yan",
                 fark=md["yukseklik"] - ODA_YUKSEKLIK,
@@ -493,9 +493,9 @@ def _oda_yukseklikleri(md, TB, zd, ztv, kasnak_ustu, zkapi):
         #  Makinenin başındaki çalışma alanı tabliyenin üstündedir
         hata.append(
             sorun.Sorun(
-                f"Tabliyenin üstünde temiz yükseklik {ztv - zd:g} mm < {ODA_YUKSEKLIK:g} mm:  "
+                f"Tabliyenin üstünde temiz yükseklik {sayi_metni(ztv - zd)} mm < {sayi_metni(ODA_YUKSEKLIK)} mm:  "
                 f"makinenin başındaki çalışma alanı tabliyededir ( TS EN 81-20 m.5.2.6.3.2.1 ) — "
-                f"makine dairesi yüksekliği en az {ODA_YUKSEKLIK + TB['yukseklik']:g} olmalı ya da "
+                f"makine dairesi yüksekliği en az {sayi_metni(ODA_YUKSEKLIK + TB['yukseklik'])} olmalı ya da "
                 f"tabliye alçalmalı.",
                 ("oda_catisi", "tabliye"),
                 "kuyu_kesiti_yan",
@@ -505,7 +505,7 @@ def _oda_yukseklikleri(md, TB, zd, ztv, kasnak_ustu, zkapi):
     if ztv - kasnak_ustu < DONEN_PARCA_USTU - 1e-9:
         hata.append(
             sorun.Sorun(
-                f"Tahrik kasnağının üstünde {ztv - kasnak_ustu:g} mm boşluk < {DONEN_PARCA_USTU:g} mm ( TS EN 81-20 m.5.2.6.3.2.3 ).",
+                f"Tahrik kasnağının üstünde {sayi_metni(ztv - kasnak_ustu)} mm boşluk < {sayi_metni(DONEN_PARCA_USTU)} mm ( TS EN 81-20 m.5.2.6.3.2.3 ).",
                 ("oda_catisi", "tahrik_kasnagi"),
                 "kuyu_kesiti_yan",
                 fark=(ztv - kasnak_ustu) - DONEN_PARCA_USTU,
@@ -513,16 +513,16 @@ def _oda_yukseklikleri(md, TB, zd, ztv, kasnak_ustu, zkapi):
         )
     if md["kapi_yukseklik"] < ODA_KAPI_YUKSEKLIK - 1e-9:
         hata.append(
-            f"Makine dairesi kapısı {md['kapi_yukseklik']:g} mm yüksek < {ODA_KAPI_YUKSEKLIK:g} mm ( TS EN 81-20 m.5.2.3.2 a )."
+            f"Makine dairesi kapısı {sayi_metni(md['kapi_yukseklik'])} mm yüksek < {sayi_metni(ODA_KAPI_YUKSEKLIK)} mm ( TS EN 81-20 m.5.2.3.2 a )."
         )
     elif zkapi + md["kapi_yukseklik"] > ztv + 1e-9:
         #  21 Eki bulanık tarama:  tabliyedeki kapı ( 1.500 + 2.425 ) oda tavanını
         #  ( 3.700 ) aşıyor, kesitte çatının betonuna giriyordu
         hata.append(
             sorun.Sorun(
-                f"Makine dairesi kapısı ( {md['kapi_yukseklik']:g} mm ) tavana sığmıyor:  kapının "
+                f"Makine dairesi kapısı ( {sayi_metni(md['kapi_yukseklik'])} mm ) tavana sığmıyor:  kapının "
                 f"durduğu zeminden ( {'tabliyenin üstünden' if zkapi > ztv - md['yukseklik'] + 1e-9 else 'oda zemininden'} ) "
-                f"tavana {ztv - zkapi:g} mm var — kapıyı alçaltın ya da makine dairesini yükseltin.",
+                f"tavana {sayi_metni(ztv - zkapi)} mm var — kapıyı alçaltın ya da makine dairesini yükseltin.",
                 ("oda_kapisi",),
                 "kuyu_kesiti_yan",
                 fark=(ztv - zkapi) - md["kapi_yukseklik"],

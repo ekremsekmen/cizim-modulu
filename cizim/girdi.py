@@ -14,6 +14,7 @@ EKSEN DÜZENİ  ( plan )
 
 import math
 
+from temel import sayi_metni
 from cizim import parcalar, sabitler
 from cizim import arka_aski
 from cizim import sorun
@@ -372,7 +373,7 @@ def _zorunlu_alanlar(g):
             elif v <= 0:
                 kaynak = TURETILEN.get(f"{bolum}.{a}")
                 hata.append(
-                    f"{ad} {f'{v:g}'.replace('.', ',')} mm çıktı;  sıfırdan büyük olmalı"
+                    f"{ad} {sayi_metni(v)} mm çıktı;  sıfırdan büyük olmalı"
                     + (f" ( {kaynak} türetilir )." if kaynak else ".")
                 )
     return hata
@@ -389,7 +390,7 @@ def _yukseklikler(g):
     if _sonlu_sayi(kabin_h) and kabin_h < ASGARI_YUKSEKLIK:
         hata.append(
             sorun.Sorun(
-                f"Kabin iç yüksekliği {kabin_h:g} mm:  TS EN 81-20 m.5.4.1 en az {ASGARI_YUKSEKLIK:g} mm ister.",
+                f"Kabin iç yüksekliği {sayi_metni(kabin_h)} mm:  TS EN 81-20 m.5.4.1 en az {sayi_metni(ASGARI_YUKSEKLIK)} mm ister.",
                 ("kabin",),
                 "kuyu_kesiti_yan",
                 fark=kabin_h - ASGARI_YUKSEKLIK,
@@ -398,7 +399,7 @@ def _yukseklikler(g):
     if _sonlu_sayi(kapi_h) and kapi_h < ASGARI_YUKSEKLIK:
         hata.append(
             sorun.Sorun(
-                f"Kat kapısı yüksekliği {kapi_h:g} mm:  TS EN 81-20 m.5.3.1.1 en az {ASGARI_YUKSEKLIK:g} mm ister.",
+                f"Kat kapısı yüksekliği {sayi_metni(kapi_h)} mm:  TS EN 81-20 m.5.3.1.1 en az {sayi_metni(ASGARI_YUKSEKLIK)} mm ister.",
                 P_KAPI,
                 "kapi_kesiti",
                 fark=kapi_h - ASGARI_YUKSEKLIK,
@@ -407,8 +408,8 @@ def _yukseklikler(g):
     if _sonlu_sayi(kabin_h) and _sonlu_sayi(kapi_h) and kapi_h > kabin_h:
         hata.append(
             sorun.Sorun(
-                f"Kat kapısı yüksekliği ( {kapi_h:g} mm ) kabin iç yüksekliğinden "
-                f"( {kabin_h:g} mm ) büyük olamaz:  kapı kabinin girişidir.",
+                f"Kat kapısı yüksekliği ( {sayi_metni(kapi_h)} mm ) kabin iç yüksekliğinden "
+                f"( {sayi_metni(kabin_h)} mm ) büyük olamaz:  kapı kabinin girişidir.",
                 P_KAPI + ("kabin",),
                 "kuyu_kesiti_yan",
                 fark=kabin_h - kapi_h,
@@ -476,11 +477,13 @@ def _ana_olculer(g, S):
     for yan, bosluk in kabin_rayi_duvar_bosluklari(g).items():
         if bosluk < en_az - 1e-6 and g["agirlik"]["yeri"] != yan:
             durum = (
-                f"duvara {-bosluk:g} mm giriyor" if bosluk < 0 else f"arkası ile duvar arası {bosluk:g} mm"
+                f"duvara {sayi_metni(-bosluk)} mm giriyor"
+                if bosluk < 0
+                else f"arkası ile duvar arası {sayi_metni(bosluk)} mm"
             )
             hata.append(
                 sorun.Sorun(
-                    f"Kabin rayı ( {yan.lower()} ) {durum} — ray konsoluna en az {en_az:g} mm "
+                    f"Kabin rayı ( {yan.lower()} ) {durum} — ray konsoluna en az {sayi_metni(en_az)} mm "
                     "gerekir ( Sabitler:  kabin rayının arkası ile duvar arası en az ):  kabin "
                     "rayları arasını ( DBG ), kabinin yana kaçıklığını ya da kuyu genişliğini "
                     "gözden geçirin.",
@@ -494,9 +497,9 @@ def _ana_olculer(g, S):
     if not (kb["on_pay"] <= kr["kapi_arasi"] <= kb["on_pay"] + kb["derinlik"]):
         hata.append(
             sorun.Sorun(
-                f"Kabin rayı ekseni ( kapıdan {kr['kapi_arasi']:g} ) kabinin "
-                f"derinliği içinden geçmiyor ( kabin {kb['on_pay']:g} – "
-                f"{kb['on_pay'] + kb['derinlik']:g} ).",
+                f"Kabin rayı ekseni ( kapıdan {sayi_metni(kr['kapi_arasi'])} ) kabinin "
+                f"derinliği içinden geçmiyor ( kabin {sayi_metni(kb['on_pay'])} – "
+                f"{sayi_metni(kb['on_pay'] + kb['derinlik'])} ).",
                 P_KABIN_RAYI + P_KABIN,
                 "kuyu_plani",
                 fark=min(kr["kapi_arasi"] - kb["on_pay"], kb["on_pay"] + kb["derinlik"] - kr["kapi_arasi"]),
@@ -599,7 +602,7 @@ def _kabin_ve_agirlik(g, K):
     ):
         hata.append(
             sorun.Sorun(
-                f"Karşı ağırlık ile kabin arasında {A:g} mm açıklık yok ( TS EN 81-20 "
+                f"Karşı ağırlık ile kabin arasında {sayi_metni(A)} mm açıklık yok ( TS EN 81-20 "
                 "m.5.2.5.5.1 h ) — ağırlık rayı – duvar ölçüsünü ya da kabin ölçülerini "
                 "gözden geçirin.",
                 P_AGIRLIK + P_KABIN,
@@ -624,9 +627,9 @@ def _kabin_ve_agirlik(g, K):
     if ag["ray_duvar"] < uzanim - 1e-6:
         hata.append(
             sorun.Sorun(
-                f"Ağırlık rayının tırnağı duvara {uzanim - ag['ray_duvar']:g} mm giriyor ( ray ekseni – "
-                f"duvar {ag['ray_duvar']:g}, tırnak eksenden {uzanim:g} uzanır ):  ağırlık rayı – duvar "
-                f"ölçüsünü en az {uzanim:g} yapın ya da daha dar tabanlı ağırlık rayı seçin.",
+                f"Ağırlık rayının tırnağı duvara {sayi_metni(uzanim - ag['ray_duvar'])} mm giriyor ( ray ekseni – "
+                f"duvar {sayi_metni(ag['ray_duvar'])}, tırnak eksenden {sayi_metni(uzanim)} uzanır ):  ağırlık rayı – duvar "
+                f"ölçüsünü en az {sayi_metni(uzanim)} yapın ya da daha dar tabanlı ağırlık rayı seçin.",
                 P_AGIRLIK_RAYI,
                 "kuyu_plani",
                 fark=ag["ray_duvar"] - uzanim,
@@ -649,9 +652,9 @@ def _kanat_cebi_hatalari(g, S):
             oneri = [t for t in KAPI_CEP_ONERILERI if t != kp.get("tip") and _cep_sigar(g, S, t)]
             hata.append(
                 sorun.Sorun(
-                    f"Kapının kanat cebi kuyuya sığmıyor:  kapı açıldığı yanda duvara {yan:g} mm, "
-                    f"açılan {yandaki} kanat için {c1 - c0:g} mm gerekir ( bir kanat eni "
-                    f"{kp['genislik'] / n:g} + {S['kanat_cebi_payi']:g} )"
+                    f"Kapının kanat cebi kuyuya sığmıyor:  kapı açıldığı yanda duvara {sayi_metni(yan)} mm, "
+                    f"açılan {yandaki} kanat için {sayi_metni(c1 - c0)} mm gerekir ( bir kanat eni "
+                    f"{sayi_metni(kp['genislik'] / n)} + {sayi_metni(S['kanat_cebi_payi'])} )"
                     + (f";  sığan kapı tipi:  {' · '.join(oneri)}." if oneri else "."),
                     P_KANAT,
                     "kuyu_plani",
@@ -671,8 +674,8 @@ def _agirlik_raylari(g, S, K):
     if ag["genislik"] >= ag["ray_arasi"]:
         hata.append(
             sorun.Sorun(
-                f"Karşı ağırlık genişliği ({ag['genislik']:g}) ağırlık rayları arasından "
-                f"( DBGW {ag['ray_arasi']:g} ) küçük olmalı — çerçeve iki rayın arasında durur.",
+                f"Karşı ağırlık genişliği ({sayi_metni(ag['genislik'])}) ağırlık rayları arasından "
+                f"( DBGW {sayi_metni(ag['ray_arasi'])} ) küçük olmalı — çerçeve iki rayın arasında durur.",
                 P_AGIRLIK + P_AGIRLIK_RAYI,
                 "kuyu_plani",
                 fark=ag["ray_arasi"] - ag["genislik"],
@@ -687,8 +690,8 @@ def _agirlik_raylari(g, S, K):
         if olcu <= 2 * cer:
             hata.append(
                 sorun.Sorun(
-                    f"Karşı ağırlık {ad} {olcu:g} mm:  çerçeve profilinin iki kalınlığından "
-                    f"( 2 × {cer:g} = {2 * cer:g} ) büyük olmalı — dolguya ve kasnağa yer kalmıyor.",
+                    f"Karşı ağırlık {ad} {sayi_metni(olcu)} mm:  çerçeve profilinin iki kalınlığından "
+                    f"( 2 × {sayi_metni(cer)} = {sayi_metni(2 * cer)} ) büyük olmalı — dolguya ve kasnağa yer kalmıyor.",
                     P_AGIRLIK + ("agirlik_dolgu",),
                     "kuyu_plani",
                     fark=olcu - 2 * cer,
@@ -747,8 +750,8 @@ def _sase_ve_kapi(g, K):
     if sase_dis >= g["kabin_ray"]["arasi"]:
         hata.append(
             sorun.Sorun(
-                f"Kabin şasesinin dış genişliği ({sase_dis:g}) kabin rayları arasından "
-                f"( DBG {g['kabin_ray']['arasi']:g} ) küçük olmalı.",
+                f"Kabin şasesinin dış genişliği ({sayi_metni(sase_dis)}) kabin rayları arasından "
+                f"( DBG {sayi_metni(g['kabin_ray']['arasi'])} ) küçük olmalı.",
                 ("sase_dikme", "sase") + P_KABIN_RAYI,
                 "kuyu_plani",
                 fark=g["kabin_ray"]["arasi"] - sase_dis,
@@ -792,8 +795,8 @@ def _ara_kiris(g, S, K):
     if bosluk < ASGARI_ACIKLIK:
         return [
             sorun.Sorun(
-                f"Karşı ağırlık ile kabin rayının ara kirişi arasında {bosluk:g} mm kalıyor "
-                f"( en az {ASGARI_ACIKLIK:g} ) — ağırlık rayı – duvar ölçüsünü ya da "
+                f"Karşı ağırlık ile kabin rayının ara kirişi arasında {sayi_metni(bosluk)} mm kalıyor "
+                f"( en az {sayi_metni(ASGARI_ACIKLIK)} ) — ağırlık rayı – duvar ölçüsünü ya da "
                 "kabinin yana kaçıklığını gözden geçirin.",
                 ("ara_kiris",) + P_AGIRLIK,
                 "kuyu_plani",
@@ -857,9 +860,9 @@ def _kapi_acikliklari(g, S):
     if esik_arasi <= 0:
         hata.append(
             sorun.Sorun(
-                f"Kabin eşiği kat kapısı eşiğine biniyor ( {esik_arasi:g} mm ):  kabin "
-                f"ön yüzü ( on_pay {kb['on_pay']:g} ) en az "
-                f"{KB['hat'] + S['kabin_esik_derinlik']:g} olmalı.",
+                f"Kabin eşiği kat kapısı eşiğine biniyor ( {sayi_metni(esik_arasi)} mm ):  kabin "
+                f"ön yüzü ( on_pay {sayi_metni(kb['on_pay'])} ) en az "
+                f"{sayi_metni(KB['hat'] + S['kabin_esik_derinlik'])} olmalı.",
                 P_ESIK,
                 "kapi_kesiti",
                 fark=esik_arasi,
@@ -868,8 +871,8 @@ def _kapi_acikliklari(g, S):
     elif esik_arasi > ESIK_ARASI_AZAMI:
         hata.append(
             sorun.Sorun(
-                f"Kabin eşiği ile kat kapısı eşiği arası {esik_arasi:g} mm — "
-                f"TS EN 81-20 m.5.3.4.1 en çok {ESIK_ARASI_AZAMI:g} mm verir.",
+                f"Kabin eşiği ile kat kapısı eşiği arası {sayi_metni(esik_arasi)} mm — "
+                f"TS EN 81-20 m.5.3.4.1 en çok {sayi_metni(ESIK_ARASI_AZAMI)} mm verir.",
                 P_ESIK,
                 "kapi_kesiti",
                 fark=ESIK_ARASI_AZAMI - esik_arasi,
@@ -881,8 +884,8 @@ def _kapi_acikliklari(g, S):
         hata.append(
             sorun.Sorun(
                 f"Kat kapısının kasası duvardaki kaba boşluğa sığmıyor:  kasa yanda "
-                f"{S['kasa_yan']:g}, kapının üstünde {S['kasa_ust']:g} mm;  boşluğun payları "
-                f"{S['kaba_bosluk_yan_payi']:g} ve {S['kapi_ust_payi']:g} mm ( Sabitler ).",
+                f"{sayi_metni(S['kasa_yan'])}, kapının üstünde {sayi_metni(S['kasa_ust'])} mm;  boşluğun payları "
+                f"{sayi_metni(S['kaba_bosluk_yan_payi'])} ve {sayi_metni(S['kapi_ust_payi'])} mm ( Sabitler ).",
                 ("kapi_kasasi",),
                 "giris",
             )
@@ -890,8 +893,8 @@ def _kapi_acikliklari(g, S):
     if kabin_esigi - KB["yuzey"] > KAPI_ARASI_AZAMI and not kabin_kapisi_kilitli(g):
         hata.append(
             sorun.Sorun(
-                f"Kuyu iç yüzü ile kabin eşiği arası {kabin_esigi - KB['yuzey']:g} mm — "
-                f"TS EN 81-20 m.5.2.5.3.1 en çok {KAPI_ARASI_AZAMI:g} mm verir:  kat kapısını "
+                f"Kuyu iç yüzü ile kabin eşiği arası {sayi_metni(kabin_esigi - KB['yuzey'])} mm — "
+                f"TS EN 81-20 m.5.2.5.3.1 en çok {sayi_metni(KAPI_ARASI_AZAMI)} mm verir:  kat kapısını "
                 "kuyu içine alın ya da kabin kapısını mekanik kilitli yapın ( m.5.2.5.3.1 c — "
                 "Kabin kapısı kilidi ).",
                 ("kabin_esigi",),
