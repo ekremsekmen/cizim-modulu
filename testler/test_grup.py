@@ -754,8 +754,11 @@ class EkranVePaket(unittest.TestCase):
         self.assertIn(grup.KIRIS_YOK, p["hata"])
 
     def test_obur_asansorun_sorunu_kuyunun_planini_durdurur(self):
-        #  630 kg, ağırlık arkada, makine dairesiz:  kabin üstüne çömelme sığınması sığmaz
-        d = yanit(ikili(Q1=630, Q2=800), 1)
+        #  450 kg ( 1.000 × 1.250 ), ağırlık arkada, makine dairesiz:  kasnaklar arasındaki
+        #  halat ve şasenin üst kirişi tavanı böler, kabin üstüne çömelme sığınması sığmaz.
+        #  5 Ara'ya dek örnek 630'du:  arka küpeşte ağırlık için 37,5 içeri alınıyordu, artık
+        #  kuruluyor ( arka_aski.agirlik_ray_duvari )
+        d = yanit(ikili(Q1=450, Q2=800), 1)
         self.assertFalse(d["aktif"])
         self.assertIn("Tek kuyunun çizimleri kurulamadı:  ASANSÖR 1 çiziminde sorun var.", d["hata"])
         self.assertFalse(set(grup.ADLAR.values()) & {x["ad"] for x in d["cizimler"]})
