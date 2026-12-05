@@ -769,8 +769,15 @@
   "yeniden": "uygun"
  },
  "kapi|1250|Teleskopik Sol|1100": {
-  "agirlik": "Sol",
-  "durum": "uygun"
+  "agirlik": "Sağ",
+  "durum": "gereken",
+  "gereken": [
+   [
+    "kuyu_genisligi",
+    2190.0
+   ]
+  ],
+  "yeniden": "uygun"
  },
  "kapi|1250|Teleskopik Sol|800": {
   "agirlik": "Sağ",
