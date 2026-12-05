@@ -621,8 +621,8 @@
    "sebep": "Arkadaki karşı ağırlıkla 2:1 askı kabin üstünde çizilir ( kasnaklar çapraz — ofisin 12495-18 ve 1275 projeleri de kabin üstü ):  askı kasnaklarının yeri için 'Kabin üstü' seçin ya da ağırlığı yana alın."
   },
   "630 Arka MD {'aski_duzeni': 'Kabin üstü'}": {
-   "durum": "ret",
-   "sebep": "Kabin tavanında çömelme tipi sığınma alanına ( 500 × 700 mm, TS EN 81-20 Çizelge 3 ) yer yok — korkulukların içinde;  kapı operatörü, şasenin üst kirişi ( ray ekseninde 240 mm — Sabitler:  kabin şasesi dikmesinin kesitteki eni ), kasnaklar ve aralarındaki halat dışında kalmalı."
+   "durum": "çizildi",
+   "sebep": ""
   },
   "630 Arka MD {'aski_orani': 1}": {
    "durum": "çizildi",
@@ -633,8 +633,8 @@
    "sebep": "Arkadaki karşı ağırlıkla 2:1 askı kabin üstünde çizilir ( kasnaklar çapraz — ofisin 12495-18 ve 1275 projeleri de kabin üstü ):  askı kasnaklarının yeri için 'Kabin üstü' seçin ya da ağırlığı yana alın."
   },
   "630 Arka MRL {'aski_duzeni': 'Kabin üstü'}": {
-   "durum": "ret",
-   "sebep": "Kabin tavanında çömelme tipi sığınma alanına ( 500 × 700 mm, TS EN 81-20 Çizelge 3 ) yer yok — korkulukların içinde;  kapı operatörü, şasenin üst kirişi ( ray ekseninde 240 mm — Sabitler:  kabin şasesi dikmesinin kesitteki eni ), kasnaklar ve aralarındaki halat dışında kalmalı."
+   "durum": "çizildi",
+   "sebep": ""
   },
   "630 Arka MRL {'aski_orani': 1}": {
    "durum": "ret",
@@ -2085,20 +2085,20 @@
    "sebep": ""
   },
   "630 Arka + 630 Arka": {
-   "durum": "ret",
-   "sebep": "Kabin tavanında çömelme tipi sığınma alanına ( 500 × 700 mm, TS EN 81-20 Çizelge 3 ) yer yok — korkulukların içinde;  kapı operatörü, şasenin üst kirişi ( ray ekseninde 240 mm — Sabitler:  kabin şasesi dikmesinin kesitteki eni ), kasnaklar ve aralarındaki halat dışında kalmalı."
+   "durum": "çizildi",
+   "sebep": ""
   },
   "630 Arka + 630 Sağ": {
-   "durum": "ret",
-   "sebep": "Kabin tavanında çömelme tipi sığınma alanına ( 500 × 700 mm, TS EN 81-20 Çizelge 3 ) yer yok — korkulukların içinde;  kapı operatörü, şasenin üst kirişi ( ray ekseninde 240 mm — Sabitler:  kabin şasesi dikmesinin kesitteki eni ), kasnaklar ve aralarındaki halat dışında kalmalı."
+   "durum": "çizildi",
+   "sebep": ""
   },
   "630 Arka + 630 Sol": {
-   "durum": "ret",
-   "sebep": "Kabin tavanında çömelme tipi sığınma alanına ( 500 × 700 mm, TS EN 81-20 Çizelge 3 ) yer yok — korkulukların içinde;  kapı operatörü, şasenin üst kirişi ( ray ekseninde 240 mm — Sabitler:  kabin şasesi dikmesinin kesitteki eni ), kasnaklar ve aralarındaki halat dışında kalmalı."
+   "durum": "çizildi",
+   "sebep": ""
   },
   "630 Sağ + 630 Arka": {
-   "durum": "ret",
-   "sebep": "Tek kuyunun çizimleri kurulamadı:  ASANSÖR 2 çiziminde sorun var."
+   "durum": "çizildi",
+   "sebep": ""
   },
   "630 Sağ + 630 Sağ": {
    "durum": "çizildi",
@@ -2109,8 +2109,8 @@
    "sebep": ""
   },
   "630 Sol + 630 Arka": {
-   "durum": "ret",
-   "sebep": "Tek kuyunun çizimleri kurulamadı:  ASANSÖR 2 çiziminde sorun var."
+   "durum": "çizildi",
+   "sebep": ""
   },
   "630 Sol + 630 Sağ": {
    "durum": "çizildi",

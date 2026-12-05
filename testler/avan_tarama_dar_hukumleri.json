@@ -538,15 +538,8 @@
   "durum": "uygun"
  },
  "dar|630|g-250|d+500|k+100": {
-  "agirlik": "Sağ",
-  "durum": "gereken",
-  "gereken": [
-   [
-    "kuyu_genisligi",
-    1850.0
-   ]
-  ],
-  "yeniden": "uygun"
+  "agirlik": "Arka",
+  "durum": "uygun"
  },
  "dar|630|g-400|d+500|k+0": {
   "agirlik": "Arka",

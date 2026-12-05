@@ -82,10 +82,6 @@
    }
   },
   "1275 Arka MD {'aski_duzeni': 'Kabin üstü'}": {
-   "kabin_ustu": {
-    "maske_kenar_siliyor": 1,
-    "yazi_yanlis_aralikta": 1
-   },
    "kapi_kesiti": {
     "uzak_olcu": 3,
     "yazi_bitisik": 1
@@ -98,10 +94,6 @@
    }
   },
   "1275 Arka MRL {'aski_duzeni': 'Kabin üstü'}": {
-   "kabin_ustu": {
-    "maske_kenar_siliyor": 1,
-    "yazi_yanlis_aralikta": 1
-   },
    "kapi_kesiti": {
     "uzak_olcu": 3,
     "yazi_bitisik": 1
@@ -570,6 +562,12 @@
     "yazi_yanlis_aralikta": 1
    }
   },
+  "630 Arka MD {'aski_duzeni': 'Kabin üstü'}": {
+   "kapi_kesiti": {
+    "uzak_olcu": 3,
+    "yazi_bitisik": 1
+   }
+  },
   "630 Arka MD {'aski_orani': 1}": {
    "kapi_kesiti": {
     "uzak_olcu": 3,
@@ -577,6 +575,12 @@
    },
    "makine_dairesi": {
     "maske_kenar_siliyor": 1
+   }
+  },
+  "630 Arka MRL {'aski_duzeni': 'Kabin üstü'}": {
+   "kapi_kesiti": {
+    "uzak_olcu": 3,
+    "yazi_bitisik": 1
    }
   },
   "630 Sağ MD {'aski_duzeni': 'Kabin altı'}": {
@@ -640,10 +644,6 @@
    }
   },
   "800 Arka MD {'aski_duzeni': 'Kabin üstü'}": {
-   "kabin_ustu": {
-    "maske_kenar_siliyor": 1,
-    "maske_olcu_siliyor": 1
-   },
    "kapi_kesiti": {
     "uzak_olcu": 3,
     "yazi_bitisik": 1
@@ -656,10 +656,6 @@
    }
   },
   "800 Arka MRL {'aski_duzeni': 'Kabin üstü'}": {
-   "kabin_ustu": {
-    "maske_kenar_siliyor": 1,
-    "maske_olcu_siliyor": 1
-   },
    "kapi_kesiti": {
     "uzak_olcu": 3,
     "yazi_bitisik": 1
@@ -897,29 +893,13 @@
    }
   },
   "1000 Arka Teleskopik 3 Kanat Sağ": {
-   "kabin_ustu": {
-    "maske_kenar_siliyor": 1,
-    "ok_yaziyi_kesiyor": 1
-   },
    "kapi_kesiti": {
     "uzak_olcu": 3
-   },
-   "kuyu_plani": {
-    "maske_kenar_siliyor": 1,
-    "ok_yaziyi_kesiyor": 1
    }
   },
   "1000 Arka Teleskopik 3 Kanat Sol": {
-   "kabin_ustu": {
-    "maske_kenar_siliyor": 1,
-    "ok_yaziyi_kesiyor": 1
-   },
    "kapi_kesiti": {
     "uzak_olcu": 3
-   },
-   "kuyu_plani": {
-    "maske_kenar_siliyor": 1,
-    "ok_yaziyi_kesiyor": 1
    }
   },
   "1000 Arka Teleskopik Sağ": {
@@ -1059,19 +1039,11 @@
   "1600 Arka Teleskopik 3 Kanat Sağ": {
    "kapi_kesiti": {
     "uzak_olcu": 3
-   },
-   "kuyu_plani": {
-    "maske_kenar_siliyor": 1,
-    "ok_yaziyi_kesiyor": 1
    }
   },
   "1600 Arka Teleskopik 3 Kanat Sol": {
    "kapi_kesiti": {
     "uzak_olcu": 3
-   },
-   "kuyu_plani": {
-    "maske_kenar_siliyor": 1,
-    "ok_yaziyi_kesiyor": 1
    }
   },
   "1600 Arka Teleskopik Sağ": {
@@ -1223,10 +1195,6 @@
    },
    "kuyu_kesiti_on": {
     "maske_kenar_siliyor": 1
-   },
-   "kuyu_plani": {
-    "maske_kenar_siliyor": 1,
-    "ok_yaziyi_kesiyor": 1
    }
   },
   "2500 Arka Teleskopik 3 Kanat Sol": {
@@ -1238,10 +1206,6 @@
    },
    "kuyu_kesiti_on": {
     "maske_kenar_siliyor": 1
-   },
-   "kuyu_plani": {
-    "maske_kenar_siliyor": 1,
-    "ok_yaziyi_kesiyor": 1
    }
   },
   "2500 Arka Teleskopik Sağ": {
@@ -1538,40 +1502,24 @@
    }
   },
   "800 Arka Manuel Sağ": {
-   "kabin_ustu": {
-    "maske_kenar_siliyor": 1,
-    "maske_olcu_siliyor": 1
-   },
    "kapi_kesiti": {
     "uzak_olcu": 4,
     "yazi_bitisik": 1
    }
   },
   "800 Arka Manuel Sol": {
-   "kabin_ustu": {
-    "maske_kenar_siliyor": 1,
-    "maske_olcu_siliyor": 1
-   },
    "kapi_kesiti": {
     "uzak_olcu": 4,
     "yazi_bitisik": 1
    }
   },
   "800 Arka Otomatik Merkezi": {
-   "kabin_ustu": {
-    "maske_kenar_siliyor": 1,
-    "maske_olcu_siliyor": 1
-   },
    "kapi_kesiti": {
     "uzak_olcu": 3,
     "yazi_bitisik": 1
    }
   },
   "800 Arka Otomatik Merkezi 4 Kanat": {
-   "kabin_ustu": {
-    "maske_kenar_siliyor": 1,
-    "maske_olcu_siliyor": 1
-   },
    "kapi_kesiti": {
     "uzak_olcu": 3,
     "yazi_bitisik": 1
@@ -1583,10 +1531,6 @@
    },
    "kapi_kesiti": {
     "uzak_olcu": 3
-   },
-   "kuyu_plani": {
-    "maske_kenar_siliyor": 1,
-    "ok_yaziyi_kesiyor": 1
    }
   },
   "800 Arka Teleskopik 3 Kanat Sol": {
@@ -1595,27 +1539,15 @@
    },
    "kapi_kesiti": {
     "uzak_olcu": 3
-   },
-   "kuyu_plani": {
-    "maske_kenar_siliyor": 1,
-    "ok_yaziyi_kesiyor": 1
    }
   },
   "800 Arka Teleskopik Sağ": {
-   "kabin_ustu": {
-    "maske_kenar_siliyor": 1,
-    "maske_olcu_siliyor": 1
-   },
    "kapi_kesiti": {
     "uzak_olcu": 3,
     "yazi_bitisik": 1
    }
   },
   "800 Arka Teleskopik Sol": {
-   "kabin_ustu": {
-    "maske_kenar_siliyor": 1,
-    "maske_olcu_siliyor": 1
-   },
    "kapi_kesiti": {
     "uzak_olcu": 3,
     "yazi_bitisik": 1
@@ -2170,10 +2102,6 @@
     "uzak_olcu": 3,
     "yazi_bitisik": 1
    },
-   "kuyu_grubu_kabin_ustu": {
-    "maske_kenar_siliyor": 1,
-    "maske_olcu_siliyor": 1
-   },
    "kuyu_grubu_kuyu_dibi": {
     "maske_kenar_siliyor": 3
    }
@@ -2219,10 +2147,6 @@
    "2/kapi_kesiti": {
     "uzak_olcu": 3,
     "yazi_bitisik": 1
-   },
-   "kuyu_grubu_kabin_ustu": {
-    "maske_kenar_siliyor": 1,
-    "maske_olcu_siliyor": 1
    },
    "kuyu_grubu_kuyu_dibi": {
     "maske_kenar_siliyor": 3
@@ -2277,8 +2201,7 @@
     "maske_kenar_siliyor": 1
    },
    "kuyu_grubu_kabin_ustu": {
-    "maske_kenar_siliyor": 2,
-    "maske_olcu_siliyor": 1
+    "maske_kenar_siliyor": 1
    },
    "kuyu_grubu_kuyu_dibi": {
     "maske_kenar_siliyor": 3
@@ -2332,6 +2255,63 @@
     "yazi_bitisik": 1
    }
   },
+  "630 Arka + 630 Arka": {
+   "1/kapi_kesiti": {
+    "uzak_olcu": 3,
+    "yazi_bitisik": 1
+   },
+   "2/kapi_kesiti": {
+    "uzak_olcu": 3,
+    "yazi_bitisik": 1
+   },
+   "kuyu_grubu_kuyu_dibi": {
+    "maske_kenar_siliyor": 2
+   }
+  },
+  "630 Arka + 630 Sağ": {
+   "1/kapi_kesiti": {
+    "uzak_olcu": 3,
+    "yazi_bitisik": 1
+   },
+   "2/kapi_kesiti": {
+    "uzak_olcu": 3,
+    "yazi_bitisik": 1
+   },
+   "kuyu_grubu_kuyu_dibi": {
+    "maske_kenar_siliyor": 2,
+    "yazi_cizgisinden_kopuk": 1
+   }
+  },
+  "630 Arka + 630 Sol": {
+   "1/kapi_kesiti": {
+    "uzak_olcu": 3,
+    "yazi_bitisik": 1
+   },
+   "2/kapi_kesiti": {
+    "uzak_olcu": 3,
+    "yazi_bitisik": 1
+   },
+   "kuyu_grubu_kuyu_dibi": {
+    "maske_kenar_siliyor": 2,
+    "maske_olcu_siliyor": 1
+   }
+  },
+  "630 Sağ + 630 Arka": {
+   "1/kapi_kesiti": {
+    "uzak_olcu": 3,
+    "yazi_bitisik": 1
+   },
+   "2/kapi_kesiti": {
+    "uzak_olcu": 3,
+    "yazi_bitisik": 1
+   },
+   "kuyu_grubu": {
+    "maske_kenar_siliyor": 1
+   },
+   "kuyu_grubu_kuyu_dibi": {
+    "maske_kenar_siliyor": 2
+   }
+  },
   "630 Sağ + 630 Sağ": {
    "1/kapi_kesiti": {
     "uzak_olcu": 3,
@@ -2361,6 +2341,25 @@
     "maske_kenar_siliyor": 2,
     "ok_yaziyi_kesiyor": 1,
     "yazi_cizgisinden_kopuk": 1
+   }
+  },
+  "630 Sol + 630 Arka": {
+   "1/kapi_kesiti": {
+    "uzak_olcu": 3,
+    "yazi_bitisik": 1
+   },
+   "2/kapi_kesiti": {
+    "uzak_olcu": 3,
+    "yazi_bitisik": 1
+   },
+   "kuyu_grubu": {
+    "maske_kenar_siliyor": 1
+   },
+   "kuyu_grubu_kabin_ustu": {
+    "maske_kenar_siliyor": 1
+   },
+   "kuyu_grubu_kuyu_dibi": {
+    "maske_kenar_siliyor": 2
    }
   },
   "630 Sol + 630 Sağ": {

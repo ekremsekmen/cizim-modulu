@@ -87,16 +87,32 @@ class Geometri(unittest.TestCase):
         self.assertAlmostEqual(g["aski"]["kasnak_arasi"], round(G["aralik"], 1))
 
     def test_agirlik_kabine_gore(self):
-        #  Ağırlık – duvar boşsa:  tahrik inişi kabin tavanının arka kenarından
-        #  korkuluk payı kadar içeride, ağırlık kabine en az 50 mm
+        #  Ağırlık – duvar boşsa:  karşı ağırlık kabine 0,10 m'ye dek uzaklaşır ( küpeşte
+        #  içeri alınmaz ), tahrik inişi kabin tavanının üstünde ( arka kasnak tavandan
+        #  taşmaz ), ağırlık kabine en az 50 mm
         _A, g, S = _cizim()
         G = arka_aski.geometri(g, S)
         kb, ag = g["kabin"], g["agirlik"]
         kabin_arka = kb["on_pay"] + kb["derinlik"] + S["kabin_pano_arka"]
-        self.assertAlmostEqual(kabin_arka - G["P"][1], standart.KORKULUK_PARCA_ASGARI)
-        self.assertGreaterEqual(G["ey"] - ag["derinlik"] / 2.0 - kabin_arka, 50.0)
+        aralik = G["ey"] - ag["derinlik"] / 2.0 - kabin_arka
+        self.assertGreaterEqual(aralik, 50.0)
+        self.assertGreaterEqual(kabin_arka - G["P"][1], S["kabin_kasnak_genislik"] / 2.0 - 1e-6)
+        if aralik >= standart.KORKULUK_PARCA_ASGARI - 1e-6:
+            self.assertEqual(kabin_ustu.yerlesim(g)["kenarlar"]["Arka"]["iceri"], 0.0)
         #  Arka kasnak korkuluğun yolunu kesmez
         self.assertEqual(kabin_ustu.dogrula(g), [])
+
+    def test_kupeste_agirlik_icin_iceri_alinmaz(self):
+        #  630 kg kabini ( 1.100 × 1.400 ) arkada, kuyu 2.050:  arka korkuluk gerekir;  ağırlık
+        #  kabine 0,10 m'de, küpeşte içeri alınmaz, çömelme alanı sığar.  5 Ara'ya dek ağırlık
+        #  kabine 62,5 mm'deydi, küpeşte 37,5 mm içeri — alana 20 mm yetmiyordu.
+        A = _girdi(kuyu_genisligi=2050, kuyu_derinligi=2050, kabin_genisligi=1100, kabin_derinligi=1400)
+        g, _h = kopru.cizim_girdisi(A)
+        Y = kabin_ustu.yerlesim(g)
+        k = Y["kenarlar"]["Arka"]
+        self.assertTrue(k["gerekli"])
+        self.assertEqual(k["iceri"], 0.0)
+        self.assertIsNotNone(Y["siginma"])
 
     def test_kucuk_tavanda_capraz_halat_siginmayi_boler(self):
         #  12495-18'in 1.100 × 1.100 kabini:  kasnaklar arasındaki çapraz halat
