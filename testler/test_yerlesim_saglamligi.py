@@ -164,19 +164,22 @@ class StandartAsansorler(unittest.TestCase):
         #  Kabin üstünde çapraz kasnaklar ( arka_aski ).  Kuyu kabinden 450 derin
         #  olunca ağırlık kabinin arkasına sığmaz ( kapı bölgesi + pano sonrası
         #  147 mm;  ağırlık 160 + 50 açıklık — m.5.2.5.5.1 h ):  gerçek ret.  700
-        #  derinde 800 kg'dan küçükler çizilmez:  kasnaklar arasındaki çapraz halat
-        #  ( tavanın 80 üstünde ) ve şasenin üst kirişi 900 × 1.000, 1.000 × 1.250,
-        #  1.100 × 1.400 tavanlarını çömelme alanının sığmadığı parçalara böler
-        #  ( 10 Eki'ye dek yalnız 320 kg;  halat ve kabin üstü askıda kiriş engel
-        #  sayılmıyordu — hareketli.kabin_parcalari ).  Makine dairesizde makine
-        #  duvardan duvara kirişte ( bina yapısına ), kabinin üstünde:  son kat 5.000.
+        #  derinde 630 kg'dan küçükler çizilmez:  kasnaklar arasındaki çapraz halat
+        #  ( tavanın 80 üstünde ) ve şasenin üst kirişi 900 × 1.000, 1.000 × 1.250
+        #  tavanlarını çömelme alanının sığmadığı parçalara böler ( 10 Eki'ye dek
+        #  yalnız 320 kg;  halat ve kabin üstü askıda kiriş engel sayılmıyordu —
+        #  hareketli.kabin_parcalari ).  630 ( 1.100 × 1.400 ) 5 Ara'ya dek
+        #  çizilmiyordu:  ağırlık kabine 62,5 mm'deydi, arka küpeşte ondan 0,10 m için
+        #  37,5 içeri alınıyor, alana 20 mm yetmiyordu ( arka_aski.agirlik_ray_duvari:
+        #  ağırlık artık kabine 0,10 m ).  Makine dairesizde makine duvardan duvara
+        #  kirişte ( bina yapısına ), kabinin üstünde:  son kat 5.000.
         for Q in KABIN:
             kd = KABIN[Q][1]
             for mrl, ek in (
                 (True, {"makine_raya_biniyor": "Bina yapısına", "son_kat_yuksekligi": 5000}),
                 (False, {}),
             ):
-                for derin, cizilir in ((450, False), (700, Q not in (320, 450, 630))):
+                for derin, cizilir in ((450, False), (700, Q not in (320, 450))):
                     v = standart_istek(Q, mrl, "Arka", aski_duzeni="Kabin üstü", **ek)
                     v["asansorler"][0]["kuyu_derinligi"] = kd + derin
                     d = cizim_yaniti(v)

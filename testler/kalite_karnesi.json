@@ -47,20 +47,12 @@
   }
  },
  "1275 Arka 2:1 MD": {
-  "kabin_ustu": {
-   "maske_kenar_siliyor": 1,
-   "yazi_yanlis_aralikta": 1
-  },
   "kapi_kesiti": {
    "uzak_olcu": 3,
    "yazi_bitisik": 1
   }
  },
  "1275 Arka 2:1 MRL": {
-  "kabin_ustu": {
-   "maske_kenar_siliyor": 1,
-   "yazi_yanlis_aralikta": 1
-  },
   "kapi_kesiti": {
    "uzak_olcu": 3,
    "yazi_bitisik": 1
@@ -154,20 +146,12 @@
   }
  },
  "800 Arka 2:1 MD": {
-  "kabin_ustu": {
-   "maske_kenar_siliyor": 1,
-   "maske_olcu_siliyor": 1
-  },
   "kapi_kesiti": {
    "uzak_olcu": 3,
    "yazi_bitisik": 1
   }
  },
  "800 Arka 2:1 MRL": {
-  "kabin_ustu": {
-   "maske_kenar_siliyor": 1,
-   "maske_olcu_siliyor": 1
-  },
   "kapi_kesiti": {
    "uzak_olcu": 3,
    "yazi_bitisik": 1

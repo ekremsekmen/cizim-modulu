@@ -54,19 +54,37 @@ def makine_yonu(g):
 
 
 def agirlik_ray_duvari(g, S):
-    """Ağırlık ekseni – arka duvar ( girilmemişse ):  tahrik kasnağının kabin
-    inişi ( P ) kabin tavanının arka kenarından korkuluk payı ( kabin_ustu:
-    parçalara 0,10 m ) kadar içeride — arka kabin kasnağı ve halat korkuluğun
-    içinde kalır.  Ofisin iki projesinde de P kabinin arka kenarındadır ( 1275:
-    ~50 içeride, 12495-18:  56 dışarıda — orada kasnak kenardan taşar ).
-    Ağırlık ekseni = P + D1.  Karşı ağırlık kabine en az 50 mm ( m.5.2.5.5.1 h ),
-    duvara eski kuraldan ( derinlik / 2 + 50 ) yakın olamaz."""
+    """Ağırlık ekseni – arka duvar ( girilmemişse ).  Ağırlık ekseni = P + D1:  tahrik kasnağının
+    kabin inişi ( P ) kabin tavanının üstündedir, karşı ağırlık onun D1 gerisinde.
+
+    KARŞI AĞIRLIK KABİNE 0,10 m'ye DEK UZAKLAŞIR ( standart.KORKULUK_PARCA_ASGARI ):  arka kenarda
+    korkuluk gerekince küpeşte kuyudaki parçalardan 0,10 m uzak durur ( m.5.4.7.4 d ) — ağırlık daha
+    yakınsa küpeşte o kadar içeri alınır:  tavanın kullanılan yeri daralır, küpeşte – duvar boşluğu
+    büyür ( 0,50 m'yi daha sığ kuyuda aşar:  1,10 m korkuluk — m.5.4.7.4 b ).  Bu aralıkta P ile
+    küpeşte arası ağırlığın yerinden BAĞIMSIZDIR ( D1 − ağırlığın yarı derinliği − 0,10 ):  ağırlık
+    ne kadar uzaklaşırsa P kenara o kadar yaklaşır, küpeşte o kadar az içeri alınır.  Sınırlar:
+      · P tavanın arka kenarından en az kabin kasnağının yarı eni içeride:  arka kasnağın izi
+        tavandan taşmaz ( korkuluk gerekmeyen kenarda );
+      · büyük tahrik kasnağında ağırlık zaten 0,10'dan uzaktır:  P kenardan korkuluk payı kadar
+        içeride ( eski kural — ağırlık daha da uzaklaşmaz );
+      · karşı ağırlık kabine en az 50 mm ( m.5.2.5.5.1 h ), duvara eski kuraldan ( derinlik / 2
+        + 50 ) yakın olamaz.
+    5 Ara'ya dek P hep kenardan 0,10 m içerideydi:  ø 240'ta ağırlık kabine 62,5 mm, küpeşte 37,5
+    mm içeri — 630 kg taslağı ( kabin 1.100 × 1.400 ) arkada kuyu 2.000 – 2.150'de çömelme alanına
+    20 mm yetmiyordu ( 1.950'de korkuluk gerekmiyor, kuruluyordu ).  Ofisin iki projesinde de P
+    kabinin arka kenarındadır ( 1275:  ~50 içeride, 12495-18:  56 dışarıda — orada kasnak kenardan
+    taşar )."""
 
     k, kb, ag, mk = g["kuyu"], g["kabin"], g["agirlik"], g["makine"]
     kabin_arka = kb["on_pay"] + kb["derinlik"] + S["kabin_pano_arka"]
-    ey = kabin_arka - standart.KORKULUK_PARCA_ASGARI + mk["tahrik_kasnak_capi"]
-    ey = max(ey, kabin_arka + 50.0 + ag["derinlik"] / 2.0)
-    return max(ag["derinlik"] / 2.0 + 50.0, k["derinlik"] - ey)
+    D1, yari = mk["tahrik_kasnak_capi"], ag["derinlik"] / 2.0
+    pay = standart.KORKULUK_PARCA_ASGARI
+    ey = max(
+        kabin_arka - pay + D1,
+        kabin_arka + yari + min(pay, D1 - yari - S["kabin_kasnak_genislik"] / 2.0),
+        kabin_arka + 50.0 + yari,
+    )
+    return max(yari + 50.0, k["derinlik"] - ey)
 
 
 def geometri(g, S, yon=None):
