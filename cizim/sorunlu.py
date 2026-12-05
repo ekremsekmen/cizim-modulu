@@ -39,3 +39,15 @@ def kip(acilsin=True):
         yield
     finally:
         _ACIK.reset(belirtec)
+
+
+@contextlib.contextmanager
+def kapali():
+    """Bloğun içinde kip KAPALI ( açık bir kipin içinde de ):  yerleşimlerin
+    sorunlarına bakarak girdiyi kuran köprünün kararı ( kopru — yandaki ağırlığın
+    yeri ) ekranın sorunlu kipinde de hesaptaki ve sorun listesindeki gibi çıkar."""
+    belirtec = _ACIK.set(False)
+    try:
+        yield
+    finally:
+        _ACIK.reset(belirtec)

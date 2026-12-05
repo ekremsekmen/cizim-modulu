@@ -241,10 +241,12 @@ class RegulatorHalatiKiris(unittest.TestCase):
     teğeti ) payıyla içine alır;  halat kirişin yüzüne düşüyordu ( r095, r670 )."""
 
     def test_yandaki_agirlikta_halat_kirise_degmez(self):
+        #  Kabin altı askı:  makine dairesizde yandaki ağırlıkla kabin üstü askı reddedilir
+        #  ( 5 Ara — kuyu_ustu.duzen_hatalari );  kirişler ve regülatör askıdan bağımsız
         sayilan = 0
         for Q, yer in itertools.product((630, 1000, 1600), ("Sağ", "Sol")):
             v = test_yerlesim_saglamligi.standart_istek(
-                Q, True, yer, aski_duzeni="Kabin üstü", makine_raya_biniyor="Bina yapısına"
+                Q, True, yer, aski_duzeni="Kabin altı", makine_raya_biniyor="Bina yapısına"
             )
             g, _A, _h = test_yerlesim_saglamligi.duzen_girdisi(copy.deepcopy(v))
             Y = kuyu_ustu.yerlesim(g)

@@ -90,8 +90,14 @@ VAKALAR = (
     ("ornek_altta", "agirlik_yeri", "Arka"),
     #  Makine dairesizde 1:1 çizilmez — çaresi askı oranı ( 1 Kas )
     ("mrl", "aski_orani", "1"),
-    #  Sığ kuyu dibi:  yatarak sığınma + kabin üstü askı ANCAK BİRLİKTE ( seçim çifti, 2 Ara )
+    #  Sığ kuyu dibi, makine daireli 2:1:  yatarak sığınma + kabin üstü askı ANCAK BİRLİKTE
+    #  ( seçim çifti, 2 Ara )
+    ("md630", "kuyu_dibi", "1200"),
+    #  Sığ kuyu dibi, makine dairesiz:  yandaki ağırlıkla kabin üstü askı reddedilir ( 5 Ara ) —
+    #  çift yok, çare kuyuyu derinleştirir
     ("taslak630", "kuyu_dibi_kotu", "-1,20"),
+    #  Makine dairesizde yandaki ağırlıkla kabin üstü askı:  çaresi seçim ( 5 Ara )
+    ("taslak630", "aski_duzeni", "Kabin üstü"),
 )
 
 
@@ -104,6 +110,9 @@ def _taslak(kimlik):
 def _taban(ad):
     if ad == "taslak630":
         return _taslak("630")
+    if ad == "md630":
+        #  Makine daireli 630, 2:1 kabin altı askı ( taslakların makine dairelileri 1:1 )
+        return test_yerlesim_saglamligi.standart_istek(630, False, "Sağ")
     if ad == "ornek":
         return {"asansorler": [dict(ORNEK)], "proje_geneli": {}, "sabitler": {}}
     if ad == "ornek_altta":
@@ -206,23 +215,44 @@ class Care(unittest.TestCase):
         self.assertEqual(o["aski_duzeni"][:2], ("Kabin üstü", "seçim"))
 
     def test_sig_kuyu_dibinde_secim_cifti(self):
-        """2 Ara ( katlanır etek planı Adım 1 ):  630 MRL ( 2:1, kabin altı askı ) kuyu dibi 1,20.
-        Yatarak tek başına ( kabin altı kasnaklarla 415 < 500 ), kabin üstü tek başına ( çömelme
+        """2 Ara ( katlanır etek planı Adım 1 ):  2:1 kabin altı askı, kuyu dibi 1,20.  Yatarak
+        tek başına ( kabin altı kasnaklarla 415 < 500 ), kabin üstü tek başına ( çömelme
         910 < 1000 ) gidermez;  çare yalnız kuyuyu derinleştirmeyi öneriyordu.  Çift ikisini
-        birlikte yazar;  uygulanınca proje TAM UYGUN ( α makine dairesizde ofis kabulü 180° )."""
-        veri, r = self.coz("taslak630", "kuyu_dibi_kotu", "-1,20")
+        birlikte yazar.  5 Ara'dan yalnız makine dairesinde:  makine dairesizde yandaki ağırlıkla
+        kabin üstü askı reddedilir ( test_sig_kuyu_dibinde_mrl_cift_yok ).  Uygulanınca çizim
+        sorunsuz, sığınma uygun;  kabin üstü askıyla tahrik yeteneği uygun değil olur — öneri
+        bunu söyler ( hesapta ortaya çıkan )."""
+        veri, r = self.coz("md630", "kuyu_dibi", "1200")
         c = next(c for c in r["careler"] if "Sığınma yüksekliği" in c["metin"])
         cift = [o for o in c["oneriler"] if o["ek"]]
         self.assertEqual(
             [(o["anahtar"], o["yeni"], [(e["anahtar"], e["yeni"]) for e in o["ek"]]) for o in cift],
             [("siginma_tipi_dip", "Yatarak", [("aski_duzeni", "Kabin üstü")])],
         )
-        self.assertEqual(cift[0]["hesapta_ortaya_cikan"], [])
+        self.assertEqual(cift[0]["hesapta_ortaya_cikan"], ["tahrik_yetenegi"])
         s = care_uclari.girdi_durumu(care_uclari.oneriyi_yaz(veri, 0, cift[0]), 0)
-        self.assertEqual((s[0], s[1], s[3]), ({}, True, set()))
+        self.assertEqual((s[0], s[1]), ({}, True))
+        self.assertNotIn("siginma_alanlari", s[3])
         #  Tek seçimin giderdiği sorunda çift aranmaz;  avan seçicisi çift istemez
         r2 = care_uclari.coz(veri, 0, cift=False)
         self.assertFalse([o for c in r2["careler"] for o in c["oneriler"] if o["ek"]])
+
+    def test_sig_kuyu_dibinde_mrl_cift_yok(self):
+        """5 Ara:  makine dairesizde yandaki ağırlıkla kabin üstü askı reddedilir ( kasnaklar
+        korkuluğun içinde kaldıkça halat eğik iner — kuyu_ustu.duzen_hatalari ).  630 MRL kuyu
+        dibi 1,20'de çift de askı düzeni de önerilmez;  çare kuyuyu derinleştirir."""
+        _veri, r = self.coz("taslak630", "kuyu_dibi_kotu", "-1,20")
+        oneriler = [o for c in r["careler"] for o in c["oneriler"]]
+        self.assertEqual([o["anahtar"] for o in oneriler if o["ek"]], [])
+        self.assertNotIn("aski_duzeni", {o["anahtar"] for o in oneriler})
+        o = _oneriler(r, "Sığınma yüksekliği")
+        self.assertAlmostEqual(o["kuyu_dibi_kotu"][0], -1.29)
+
+    def test_mrl_yan_agirlikta_kabin_ustunun_caresi_kabin_alti(self):
+        """5 Ara:  ret iletisi "'Kabin altı' seçin" der;  çare o seçimi önerir."""
+        _veri, r = self.coz("taslak630", "aski_duzeni", "Kabin üstü")
+        o = _oneriler(r, "Makine dairesizde yandaki karşı ağırlıkla")
+        self.assertEqual(o["aski_duzeni"][:2], ("Kabin altı", "seçim"))
 
     def test_kasnak_40_kat_halatin_altina_inmez(self):
         """2 Ara:  aynı sığ kuyuda çare kabin kasnağını 240 → 70 mm önerdi.  Kasnak belgesi "Var"

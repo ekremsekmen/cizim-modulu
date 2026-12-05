@@ -19,9 +19,9 @@ karşı ağırlık kasnağının teğetine düşmelidir.  Düşmüyorsa sapma ö
 gösterilir — bu referans projenin paftasında birebir tutar ( 370 − 240 = 130 ).
 
 Çizilen düzenler ( duzen_hatalari ):  karşı ağırlık yanda 2:1 — kasnaklar
-kabinin altında ( ofisin ve referans projenin düzeni ) ya da üstünde;  ağırlık
-arkada 2:1 kabin üstünde ( çapraz kasnaklar — _arka );  makine dairesinde 1:1
-( ağırlık yanda ya da arkada — _dogrudan ).  Makine ağırlık raylarına oturan
+kabinin altında ( ofisin ve referans projenin düzeni;  makine dairesinde üstünde
+de );  ağırlık arkada 2:1 kabin üstünde ( çapraz kasnaklar — _arka );  makine
+dairesinde 1:1 ( ağırlık yanda ya da arkada — _dogrudan ).  Makine ağırlık raylarına oturan
 şasede ya da ( "Bina yapısına" ) kuyunun genişliğince duvardan duvara iki
 kirişte ( LiftDesigner 1250 KG ).  Öteki düzenleri doğrulama açıkça reddeder.
 """
@@ -163,10 +163,11 @@ def _reg_halat_kiris_hatasi(g, reg_kasnak, kirisler):
 
 def duzen_hatalari(g):
     """Askı düzeni ile karşı ağırlığın yerinin çizilebilir bir birleşim olup
-    olmadığı.  Çizilenler:  yandaki ağırlıkla 2:1 ( kasnaklar kabinin altında ya
-    da üstünde ), arkadaki ağırlıkla 2:1 kabin üstünde, makine dairesinde 1:1
-    ( ağırlık yanda ya da arkada — ofisin 12744-3 ve 477-8 projeleri ).  Öbürleri gerçek projelerde yoktur, sebebiyle
-    reddedilir ( düşey kesit de ilk bunu söyler ).  Döner:  hata listesi."""
+    olmadığı.  Çizilenler:  yandaki ağırlıkla 2:1 kabin altında ( makine dairesinde
+    kabin üstünde de ), arkadaki ağırlıkla 2:1 kabin üstünde, makine dairesinde 1:1
+    ( ağırlık yanda ya da arkada — ofisin 12744-3 ve 477-8 projeleri ).  Öbürleri
+    gerçek projelerde yoktur, sebebiyle reddedilir ( düşey kesit de ilk bunu söyler ).
+    Döner:  hata listesi."""
     hata = []
     duzen = (g.get("aski") or {}).get("duzen")
     yer = (g.get("agirlik") or {}).get("yeri")
@@ -186,6 +187,21 @@ def duzen_hatalari(g):
                 "Arkadaki karşı ağırlıkla 2:1 askı kabin üstünde çizilir ( kasnaklar çapraz — "
                 "ofisin 12495-18 ve 1275 projeleri de kabin üstü ):  askı kasnaklarının yeri "
                 "için 'Kabin üstü' seçin ya da ağırlığı yana alın.",
+                ("kabin_kasnak", "kabin_kasnak_ucu", "agirlik_blok"),
+                "kuyu_plani",
+            )
+        )
+    elif yer in YANLAR and duzen == "Kabin üstü" and not oda_ici:
+        #  Aynası ( 5 Ara, kullanıcı:  sahada yapılmıyor ):  kabin üstü kasnakları halat
+        #  düşey inecek kadar açılınca korkuluğu kesiyor ( 630 / 800 / 1000 denendi );
+        #  makine dairesinde saptırma kasnağı halatın yönünü sabitler — orada kalır.
+        hata.append(
+            sorun.Sorun(
+                "Makine dairesizde yandaki karşı ağırlıkla 2:1 askı kabin altında çizilir ( ofisin "
+                "ve referans projenin MRL'leri de kabin altı ):  kabin üstündeki kasnaklar "
+                "korkuluğun içinde kaldıkça ağırlığa inen halat eğik iner ( ağırlık kasnağına "
+                "yandan girer ), düz inmesi için korkuluğu keser.  Askı kasnaklarının yeri için "
+                "'Kabin altı' seçin ya da ağırlığı arkaya alın.",
                 ("kabin_kasnak", "kabin_kasnak_ucu", "agirlik_blok"),
                 "kuyu_plani",
             )

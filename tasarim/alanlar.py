@@ -1741,8 +1741,11 @@ _GRUPLAR = (
                 bilgi=(
                     "İki kasnağın eksenleri arası.  Boşsa kabin altında halat karşı ağırlığa DÜŞEY "
                     "iner ( sarım açısı 180°, çizimden );  panoya ya da ray ara kirişine çarpacaksa "
-                    "kabin genişliği + 30 ( halat eğik iner, α girilir ).  Kabin üstünde kasnakların "
-                    "dış ucu kabin kenarından 200 içeride ( korkuluğun içinde )."
+                    "kabin genişliği + 30.  O zaman makine dairesizde karşı ağırlığın rayı – duvarı "
+                    "boşsa ağırlık halatın altına kayar, halat yine düz iner;  kayamazsa halat eğik "
+                    "iner, α girilir ( makine dairesizde girilmezse ofis kabulü 180° ).  Kabin "
+                    "üstünde ( makine dairesinde ) kasnakların dış ucu kabin kenarından 200 içeride "
+                    "( korkuluğun içinde )."
                 ),
             ),
             A(

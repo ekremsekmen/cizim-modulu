@@ -1940,14 +1940,12 @@ class KuyuUstu(unittest.TestCase):
     def test_desteklenmeyen_duzenler_reddedilir(self):
         self.assertTrue(kuyu_ustu.dogrula(_ornek(agirlik={"yeri": "Arka"})))
         self.assertTrue(kuyu_ustu.dogrula(_ornek(kuyu_ustu={"acil_pano_yan": "Arka"})))
-
-    def test_kabin_ustu_askida_halatlar_ayni_yerden_iner(self):
-        #  Kasnaklar kabinin üstünde de planda aynı yerde:  halat, makine ve
-        #  bağlantılar kabin altı askıdakiyle aynı noktalarda
-        alt, ust = kuyu_ustu.yerlesim(_ornek()), kuyu_ustu.yerlesim(_ornek(aski={"duzen": "Kabin üstü"}))
-        self.assertEqual(ust["hata"], [])
-        for k in ("halatlar", "kasnak", "agirlik_baglanti", "kabin_baglanti"):
-            self.assertEqual(ust[k], alt[k], k)
+        #  Yandaki ağırlıkla kabin üstü askı ( 5 Ara ):  makine dairesizde reddedilir —
+        #  kasnaklar korkuluğun içindeyken ağırlığa inen halat eğik;  makine dairesinde kalır
+        ust = _ornek(aski={"duzen": "Kabin üstü"})
+        self.assertTrue(any("'Kabin altı' seçin" in str(h) for h in kuyu_ustu.dogrula(ust)))
+        ust["makine"] = dict(ust["makine"], yeri="Makine dairesi")
+        self.assertEqual(kuyu_ustu.duzen_hatalari(ust), [])
 
     def test_parcalar_ust_uste_binmez(self):
         #  Regülatör kabin halat bağlantısının üstüne kaydırılınca reddedilir

@@ -47,7 +47,11 @@ def _veri(md=False, **ek):
 
 def _yeni_duzen(md, **ek):
     """Örneğin asansörü, askı düzeni değişerek;  türetilenler boş ( çizimden )."""
-    v = _veri(md, **ek)
+    return _bos_birak(_veri(md, **ek))
+
+
+def _bos_birak(v):
+    """İsteğin türetilen girdileri boş ( çizimden )."""
     for k in (
         "saptirma_kasnak_capi",
         "saptirma_kasnak_min_capi",
@@ -68,10 +72,13 @@ DUZENLER = {
     "örnek makine daireli, kotla ( bodrumdan )": lambda: test_yerlesim_saglamligi.kotla(
         _veri(True), kayma=-3500
     ),
-    #  xs −200:  çizimden gelen −250'de kasnaklar ve aralarındaki halat şasenin
-    #  üst kirişinin önünden ayrı bant olarak geçer, tavanda çömelme alanına yer
-    #  kalmaz ( test_kopru.test_kabin_ustu_kasnaklari_kirisin_onunde )
-    "kabin üstü 2:1": lambda: _yeni_duzen(False, aski_duzeni="Kabin üstü", aski_kaciklik_x=-200),
+    #  Yandaki ağırlıkla kabin üstü askı makine dairesinde ( 5 Ara — makine dairesizde
+    #  reddedilir ):  altının "800 Sağ kabin üstü MD" düzeni ( test_kopru.test_kabin_ustu_2_1 )
+    "kabin üstü 2:1 makine daireli": lambda: _bos_birak(
+        test_yerlesim_saglamligi.standart_istek(
+            800, False, "Sağ", aski_duzeni="Kabin üstü", son_kat_yuksekligi=5000
+        )
+    ),
     "makine dairesinde 1:1": lambda: _yeni_duzen(True, aski_orani=1),
     "makine dairesinde 1:1, ağırlık arkada": lambda: _yeni_duzen(
         True, aski_orani=1, agirlik_yeri="Arka", kuyu_derinligi=2250, kabin_yana_kaciklik=0
