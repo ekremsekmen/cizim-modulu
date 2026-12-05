@@ -362,12 +362,14 @@ def yerlesim(g, cizim_sabitleri=None):
     kx, ky = dz.p(uk)
     halat_ortasi = ((kx + agirlik_dusus[0]) / 2.0, (ky + agirlik_dusus[1]) / 2.0)
     girdi = (oda, md, S, TB, iz, uzun_x, E, F, delikler, sabit0, kapi, kapi_onu, halat_ortasi)
+    #  Saptırma kasnaklı 1:1'de kaide uzun eksende halatlara ortalanmaz ( _KaideAramasi )
+    uzun_ortala = not (M.get("dogrudan") and saptirma)
     if izli.izlemede() and izli.aramalar_duz():
         #  Çare bulucu:  yer araması düz sayılarla ( izli.duz_arama )
         with izli.izsiz():
-            cerceve, alanlar = _KaideAramasi(*izli.duz(girdi)).ara()
+            cerceve, alanlar = _KaideAramasi(*izli.duz(girdi), uzun_ortala=uzun_ortala).ara()
     else:
-        cerceve, alanlar = _KaideAramasi(*girdi).ara()
+        cerceve, alanlar = _KaideAramasi(*girdi, uzun_ortala=uzun_ortala).ara()
     if cerceve:
         cerceve, boy, ortali = cerceve
         #  Yan yatakların mesnet aralığı:  dikine kirişlerin eksenleri arası
@@ -573,6 +575,14 @@ class _KaideAramasi:
        ortalanır ( iki yan yatağa eşit yük hesabın kabulüdür ), sonra uzun
        eksen ( dişli makinede motor kasnaktan uzağa uzanır:  kaide ortalanırsa
        motorun boyu kadar öbür yana taşar — oda buna çoğu zaman yer vermez ).
+     · SAPTIRMA KASNAKLI 1:1'DE UZUN EKSENDE ORTALANMAZ ( 5 Ara, kullanıcı ):
+       halatların ortası tahrik kasnağı ile saptırma kasnağının arasıdır;  kaide
+       ortalanınca makinenin öbür yanına uzar, tahrik kasnağı mesnetten
+       uzaklaşmaz, açıklık ( hesabın L'si ) büyür.  Oda büyüdükçe daha ortalı ve
+       daha uzun kaide sığıyordu:  630-md yandaki ağırlıkta kuyu 2.100 → 2.150'de
+       L 1.732,5 → 1.920, makine konstrüksiyonu UYGUN DEĞİL.  Enine eksen yine
+       ortalanır;  2:1'de ve saptırmasız 1:1'de ( 30 Eyl kuralı:  kasnak
+       açıklığın ortasında ) uzun eksen de.
     Ayak plakaları döşeme deliklerine basmaz ve kaide odaya sığar:  basıyorsa
     pay büyür ( 100 → 200 → 300 ) — önce enine, sonra uzun eksende ( uzun
     eksendeki pay açıklığı, yani momenti büyütür ).  Kaide odanın standart
@@ -584,7 +594,24 @@ class _KaideAramasi:
 
     ORANLAR = (1.0, 0.75, 0.5, 0.25, 0.0)  # ortalama:  1 tam ortalı, 0 ortalamasız
 
-    def __init__(self, oda, md, S, TB, iz, uzun_x, E, F, delikler, sabit, kapi, kapi_onu, halat_ortasi):
+    def __init__(
+        self,
+        oda,
+        md,
+        S,
+        TB,
+        iz,
+        uzun_x,
+        E,
+        F,
+        delikler,
+        sabit,
+        kapi,
+        kapi_onu,
+        halat_ortasi,
+        uzun_ortala=True,
+    ):
+        self.uzun_ortala = uzun_ortala
         self.oda, self.md, self.S, self.TB = oda, md, S, TB
         self.iz, self.uzun_x, self.E, self.F = iz, uzun_x, E, F
         self.delikler, self.sabit, self.kapi, self.kapi_onu = delikler, sabit, kapi, kapi_onu
@@ -638,7 +665,8 @@ class _KaideAramasi:
         return any(ortusur(p, d_) for p in self._plakalar(c) for _, d_ in self.delikler)
 
     def _adaylar(self):
-        for te, tu in ((te, tu) for te in self.ORANLAR for tu in self.ORANLAR):
+        tu_lar = self.ORANLAR if self.uzun_ortala else (0.0,)
+        for te, tu in ((te, tu) for te in self.ORANLAR for tu in tu_lar):
             for pu, pe in ((pu, pe) for pu in self.paylar for pe in self.paylar):
                 yield pu, pe, tu, te
 

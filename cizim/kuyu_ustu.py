@@ -745,7 +745,7 @@ def _dogrudan(g, S, mk, ag):
     hata = []
     taban, kabin, blok = _taban(g, S)
     k, kb, a = g["kuyu"], g["kabin"], g["aski"]
-    G, D = k["genislik"], k["derinlik"]
+    G = k["genislik"]
     ry = g["kabin_ray"]["kapi_arasi"]
     #  Kabin bağlantısı:  kuyu planındaki askı noktası ( geometri.plan )
     hx = G / 2.0 + kb["kaciklik_y"]
@@ -769,7 +769,16 @@ def _dogrudan(g, S, mk, ag):
     g0 = d.v0 + s * (kt + S["makine_kasnak_boslugu"])
     govde = d.kutu(kmu - S["makine_en"] / 2.0, kmu + S["makine_en"] / 2.0, g0, g0 + s * S["makine_boy"])
     rx, rgy, reg_kasnak, reg_govde, reg_ayak, reg_cizim = _regulator(g, S, taban, kabin, G)
-    m_yon = 1.0 if kmu < (G if d.yon == "x" else D) / 2.0 else -1.0
+    #  Motor yönü:  yandaki ağırlıkta kuyunun ortasına doğru;  ARKADAKİ ağırlıkta
+    #  ağırlık tarafına, saptırma kasnağının üstüne ( LiftDesigner 800 KG ve 1022
+    #  paftaları gibi — 5 Ara ).  Kuyunun ortasına göre yönlenince sığ kuyuda motor
+    #  öne uzanıyor, kaide saptırmadan motorun ucuna uzayıp derinlikle sıçrıyordu
+    #  ( 800-md:  hesabın L'si 1.852,5 → 2.115 → 1.482,5;  kuyu 2.050 – 2.100'de
+    #  makine konstrüksiyonu UYGUN DEĞİL ).  Sığmazsa _sira_once_govde döndürür.
+    if d.yon == "y":
+        m_yon = y_
+    else:
+        m_yon = 1.0 if kmu < G / 2.0 else -1.0
     makine_parcalari, zarf, s, m_yon = _makine(
         mk,
         S,
