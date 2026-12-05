@@ -41,16 +41,16 @@
    "sebep": ""
   },
   "1000 Sağ MRL bina yapısına Kabin üstü": {
-   "durum": "çizildi",
-   "sebep": ""
+   "durum": "ret",
+   "sebep": "Makine dairesizde yandaki karşı ağırlıkla 2:1 askı kabin altında çizilir ( ofisin ve referans projenin MRL'leri de kabin altı ):  kabin üstündeki kasnaklar korkuluğun içinde kaldıkça ağırlığa inen halat eğik iner ( ağırlık kasnağına yandan girer ), düz inmesi için korkuluğu keser.  Askı kasnaklarının yeri için 'Kabin altı' seçin ya da ağırlığı arkaya alın."
   },
   "1000 Sağ MRL {'aski_duzeni': 'Kabin altı'}": {
    "durum": "çizildi",
    "sebep": ""
   },
   "1000 Sağ MRL {'aski_duzeni': 'Kabin üstü'}": {
-   "durum": "çizildi",
-   "sebep": ""
+   "durum": "ret",
+   "sebep": "Makine dairesizde yandaki karşı ağırlıkla 2:1 askı kabin altında çizilir ( ofisin ve referans projenin MRL'leri de kabin altı ):  kabin üstündeki kasnaklar korkuluğun içinde kaldıkça ağırlığa inen halat eğik iner ( ağırlık kasnağına yandan girer ), düz inmesi için korkuluğu keser.  Askı kasnaklarının yeri için 'Kabin altı' seçin ya da ağırlığı arkaya alın."
   },
   "1000 Sağ MRL {'aski_orani': 1}": {
    "durum": "ret",
@@ -73,16 +73,16 @@
    "sebep": ""
   },
   "1000 Sol MRL bina yapısına Kabin üstü": {
-   "durum": "çizildi",
-   "sebep": ""
+   "durum": "ret",
+   "sebep": "Makine dairesizde yandaki karşı ağırlıkla 2:1 askı kabin altında çizilir ( ofisin ve referans projenin MRL'leri de kabin altı ):  kabin üstündeki kasnaklar korkuluğun içinde kaldıkça ağırlığa inen halat eğik iner ( ağırlık kasnağına yandan girer ), düz inmesi için korkuluğu keser.  Askı kasnaklarının yeri için 'Kabin altı' seçin ya da ağırlığı arkaya alın."
   },
   "1000 Sol MRL {'aski_duzeni': 'Kabin altı'}": {
    "durum": "çizildi",
    "sebep": ""
   },
   "1000 Sol MRL {'aski_duzeni': 'Kabin üstü'}": {
-   "durum": "çizildi",
-   "sebep": ""
+   "durum": "ret",
+   "sebep": "Makine dairesizde yandaki karşı ağırlıkla 2:1 askı kabin altında çizilir ( ofisin ve referans projenin MRL'leri de kabin altı ):  kabin üstündeki kasnaklar korkuluğun içinde kaldıkça ağırlığa inen halat eğik iner ( ağırlık kasnağına yandan girer ), düz inmesi için korkuluğu keser.  Askı kasnaklarının yeri için 'Kabin altı' seçin ya da ağırlığı arkaya alın."
   },
   "1000 Sol MRL {'aski_orani': 1}": {
    "durum": "ret",
@@ -129,16 +129,16 @@
    "sebep": ""
   },
   "1275 Sağ MRL bina yapısına Kabin üstü": {
-   "durum": "çizildi",
-   "sebep": ""
+   "durum": "ret",
+   "sebep": "Makine dairesizde yandaki karşı ağırlıkla 2:1 askı kabin altında çizilir ( ofisin ve referans projenin MRL'leri de kabin altı ):  kabin üstündeki kasnaklar korkuluğun içinde kaldıkça ağırlığa inen halat eğik iner ( ağırlık kasnağına yandan girer ), düz inmesi için korkuluğu keser.  Askı kasnaklarının yeri için 'Kabin altı' seçin ya da ağırlığı arkaya alın."
   },
   "1275 Sağ MRL {'aski_duzeni': 'Kabin altı'}": {
    "durum": "çizildi",
    "sebep": ""
   },
   "1275 Sağ MRL {'aski_duzeni': 'Kabin üstü'}": {
-   "durum": "çizildi",
-   "sebep": ""
+   "durum": "ret",
+   "sebep": "Makine dairesizde yandaki karşı ağırlıkla 2:1 askı kabin altında çizilir ( ofisin ve referans projenin MRL'leri de kabin altı ):  kabin üstündeki kasnaklar korkuluğun içinde kaldıkça ağırlığa inen halat eğik iner ( ağırlık kasnağına yandan girer ), düz inmesi için korkuluğu keser.  Askı kasnaklarının yeri için 'Kabin altı' seçin ya da ağırlığı arkaya alın."
   },
   "1275 Sağ MRL {'aski_orani': 1}": {
    "durum": "ret",
@@ -161,16 +161,16 @@
    "sebep": ""
   },
   "1275 Sol MRL bina yapısına Kabin üstü": {
-   "durum": "çizildi",
-   "sebep": ""
+   "durum": "ret",
+   "sebep": "Makine dairesizde yandaki karşı ağırlıkla 2:1 askı kabin altında çizilir ( ofisin ve referans projenin MRL'leri de kabin altı ):  kabin üstündeki kasnaklar korkuluğun içinde kaldıkça ağırlığa inen halat eğik iner ( ağırlık kasnağına yandan girer ), düz inmesi için korkuluğu keser.  Askı kasnaklarının yeri için 'Kabin altı' seçin ya da ağırlığı arkaya alın."
   },
   "1275 Sol MRL {'aski_duzeni': 'Kabin altı'}": {
    "durum": "çizildi",
    "sebep": ""
   },
   "1275 Sol MRL {'aski_duzeni': 'Kabin üstü'}": {
-   "durum": "çizildi",
-   "sebep": ""
+   "durum": "ret",
+   "sebep": "Makine dairesizde yandaki karşı ağırlıkla 2:1 askı kabin altında çizilir ( ofisin ve referans projenin MRL'leri de kabin altı ):  kabin üstündeki kasnaklar korkuluğun içinde kaldıkça ağırlığa inen halat eğik iner ( ağırlık kasnağına yandan girer ), düz inmesi için korkuluğu keser.  Askı kasnaklarının yeri için 'Kabin altı' seçin ya da ağırlığı arkaya alın."
   },
   "1275 Sol MRL {'aski_orani': 1}": {
    "durum": "ret",
@@ -217,16 +217,16 @@
    "sebep": ""
   },
   "1600 Sağ MRL bina yapısına Kabin üstü": {
-   "durum": "çizildi",
-   "sebep": ""
+   "durum": "ret",
+   "sebep": "Makine dairesizde yandaki karşı ağırlıkla 2:1 askı kabin altında çizilir ( ofisin ve referans projenin MRL'leri de kabin altı ):  kabin üstündeki kasnaklar korkuluğun içinde kaldıkça ağırlığa inen halat eğik iner ( ağırlık kasnağına yandan girer ), düz inmesi için korkuluğu keser.  Askı kasnaklarının yeri için 'Kabin altı' seçin ya da ağırlığı arkaya alın."
   },
   "1600 Sağ MRL {'aski_duzeni': 'Kabin altı'}": {
    "durum": "çizildi",
    "sebep": ""
   },
   "1600 Sağ MRL {'aski_duzeni': 'Kabin üstü'}": {
-   "durum": "çizildi",
-   "sebep": ""
+   "durum": "ret",
+   "sebep": "Makine dairesizde yandaki karşı ağırlıkla 2:1 askı kabin altında çizilir ( ofisin ve referans projenin MRL'leri de kabin altı ):  kabin üstündeki kasnaklar korkuluğun içinde kaldıkça ağırlığa inen halat eğik iner ( ağırlık kasnağına yandan girer ), düz inmesi için korkuluğu keser.  Askı kasnaklarının yeri için 'Kabin altı' seçin ya da ağırlığı arkaya alın."
   },
   "1600 Sağ MRL {'aski_orani': 1}": {
    "durum": "ret",
@@ -249,16 +249,16 @@
    "sebep": ""
   },
   "1600 Sol MRL bina yapısına Kabin üstü": {
-   "durum": "çizildi",
-   "sebep": ""
+   "durum": "ret",
+   "sebep": "Makine dairesizde yandaki karşı ağırlıkla 2:1 askı kabin altında çizilir ( ofisin ve referans projenin MRL'leri de kabin altı ):  kabin üstündeki kasnaklar korkuluğun içinde kaldıkça ağırlığa inen halat eğik iner ( ağırlık kasnağına yandan girer ), düz inmesi için korkuluğu keser.  Askı kasnaklarının yeri için 'Kabin altı' seçin ya da ağırlığı arkaya alın."
   },
   "1600 Sol MRL {'aski_duzeni': 'Kabin altı'}": {
    "durum": "çizildi",
    "sebep": ""
   },
   "1600 Sol MRL {'aski_duzeni': 'Kabin üstü'}": {
-   "durum": "çizildi",
-   "sebep": ""
+   "durum": "ret",
+   "sebep": "Makine dairesizde yandaki karşı ağırlıkla 2:1 askı kabin altında çizilir ( ofisin ve referans projenin MRL'leri de kabin altı ):  kabin üstündeki kasnaklar korkuluğun içinde kaldıkça ağırlığa inen halat eğik iner ( ağırlık kasnağına yandan girer ), düz inmesi için korkuluğu keser.  Askı kasnaklarının yeri için 'Kabin altı' seçin ya da ağırlığı arkaya alın."
   },
   "1600 Sol MRL {'aski_orani': 1}": {
    "durum": "ret",
@@ -305,16 +305,16 @@
    "sebep": ""
   },
   "2000 Sağ MRL bina yapısına Kabin üstü": {
-   "durum": "çizildi",
-   "sebep": ""
+   "durum": "ret",
+   "sebep": "Makine dairesizde yandaki karşı ağırlıkla 2:1 askı kabin altında çizilir ( ofisin ve referans projenin MRL'leri de kabin altı ):  kabin üstündeki kasnaklar korkuluğun içinde kaldıkça ağırlığa inen halat eğik iner ( ağırlık kasnağına yandan girer ), düz inmesi için korkuluğu keser.  Askı kasnaklarının yeri için 'Kabin altı' seçin ya da ağırlığı arkaya alın."
   },
   "2000 Sağ MRL {'aski_duzeni': 'Kabin altı'}": {
    "durum": "çizildi",
    "sebep": ""
   },
   "2000 Sağ MRL {'aski_duzeni': 'Kabin üstü'}": {
-   "durum": "çizildi",
-   "sebep": ""
+   "durum": "ret",
+   "sebep": "Makine dairesizde yandaki karşı ağırlıkla 2:1 askı kabin altında çizilir ( ofisin ve referans projenin MRL'leri de kabin altı ):  kabin üstündeki kasnaklar korkuluğun içinde kaldıkça ağırlığa inen halat eğik iner ( ağırlık kasnağına yandan girer ), düz inmesi için korkuluğu keser.  Askı kasnaklarının yeri için 'Kabin altı' seçin ya da ağırlığı arkaya alın."
   },
   "2000 Sağ MRL {'aski_orani': 1}": {
    "durum": "ret",
@@ -337,16 +337,16 @@
    "sebep": ""
   },
   "2000 Sol MRL bina yapısına Kabin üstü": {
-   "durum": "çizildi",
-   "sebep": ""
+   "durum": "ret",
+   "sebep": "Makine dairesizde yandaki karşı ağırlıkla 2:1 askı kabin altında çizilir ( ofisin ve referans projenin MRL'leri de kabin altı ):  kabin üstündeki kasnaklar korkuluğun içinde kaldıkça ağırlığa inen halat eğik iner ( ağırlık kasnağına yandan girer ), düz inmesi için korkuluğu keser.  Askı kasnaklarının yeri için 'Kabin altı' seçin ya da ağırlığı arkaya alın."
   },
   "2000 Sol MRL {'aski_duzeni': 'Kabin altı'}": {
    "durum": "çizildi",
    "sebep": ""
   },
   "2000 Sol MRL {'aski_duzeni': 'Kabin üstü'}": {
-   "durum": "çizildi",
-   "sebep": ""
+   "durum": "ret",
+   "sebep": "Makine dairesizde yandaki karşı ağırlıkla 2:1 askı kabin altında çizilir ( ofisin ve referans projenin MRL'leri de kabin altı ):  kabin üstündeki kasnaklar korkuluğun içinde kaldıkça ağırlığa inen halat eğik iner ( ağırlık kasnağına yandan girer ), düz inmesi için korkuluğu keser.  Askı kasnaklarının yeri için 'Kabin altı' seçin ya da ağırlığı arkaya alın."
   },
   "2000 Sol MRL {'aski_orani': 1}": {
    "durum": "ret",
@@ -393,16 +393,16 @@
    "sebep": ""
   },
   "2500 Sağ MRL bina yapısına Kabin üstü": {
-   "durum": "çizildi",
-   "sebep": ""
+   "durum": "ret",
+   "sebep": "Makine dairesizde yandaki karşı ağırlıkla 2:1 askı kabin altında çizilir ( ofisin ve referans projenin MRL'leri de kabin altı ):  kabin üstündeki kasnaklar korkuluğun içinde kaldıkça ağırlığa inen halat eğik iner ( ağırlık kasnağına yandan girer ), düz inmesi için korkuluğu keser.  Askı kasnaklarının yeri için 'Kabin altı' seçin ya da ağırlığı arkaya alın."
   },
   "2500 Sağ MRL {'aski_duzeni': 'Kabin altı'}": {
    "durum": "çizildi",
    "sebep": ""
   },
   "2500 Sağ MRL {'aski_duzeni': 'Kabin üstü'}": {
-   "durum": "çizildi",
-   "sebep": ""
+   "durum": "ret",
+   "sebep": "Makine dairesizde yandaki karşı ağırlıkla 2:1 askı kabin altında çizilir ( ofisin ve referans projenin MRL'leri de kabin altı ):  kabin üstündeki kasnaklar korkuluğun içinde kaldıkça ağırlığa inen halat eğik iner ( ağırlık kasnağına yandan girer ), düz inmesi için korkuluğu keser.  Askı kasnaklarının yeri için 'Kabin altı' seçin ya da ağırlığı arkaya alın."
   },
   "2500 Sağ MRL {'aski_orani': 1}": {
    "durum": "ret",
@@ -425,16 +425,16 @@
    "sebep": ""
   },
   "2500 Sol MRL bina yapısına Kabin üstü": {
-   "durum": "çizildi",
-   "sebep": ""
+   "durum": "ret",
+   "sebep": "Makine dairesizde yandaki karşı ağırlıkla 2:1 askı kabin altında çizilir ( ofisin ve referans projenin MRL'leri de kabin altı ):  kabin üstündeki kasnaklar korkuluğun içinde kaldıkça ağırlığa inen halat eğik iner ( ağırlık kasnağına yandan girer ), düz inmesi için korkuluğu keser.  Askı kasnaklarının yeri için 'Kabin altı' seçin ya da ağırlığı arkaya alın."
   },
   "2500 Sol MRL {'aski_duzeni': 'Kabin altı'}": {
    "durum": "çizildi",
    "sebep": ""
   },
   "2500 Sol MRL {'aski_duzeni': 'Kabin üstü'}": {
-   "durum": "çizildi",
-   "sebep": ""
+   "durum": "ret",
+   "sebep": "Makine dairesizde yandaki karşı ağırlıkla 2:1 askı kabin altında çizilir ( ofisin ve referans projenin MRL'leri de kabin altı ):  kabin üstündeki kasnaklar korkuluğun içinde kaldıkça ağırlığa inen halat eğik iner ( ağırlık kasnağına yandan girer ), düz inmesi için korkuluğu keser.  Askı kasnaklarının yeri için 'Kabin altı' seçin ya da ağırlığı arkaya alın."
   },
   "2500 Sol MRL {'aski_orani': 1}": {
    "durum": "ret",
@@ -482,7 +482,7 @@
   },
   "320 Sağ MRL bina yapısına Kabin üstü": {
    "durum": "ret",
-   "sebep": "Kabin tavanında çömelme tipi sığınma alanına ( 500 × 700 mm, TS EN 81-20 Çizelge 3 ) yer yok — korkulukların içinde;  kapı operatörü, şasenin üst kirişi ( ray ekseninde 240 mm — Sabitler:  kabin şasesi dikmesinin kesitteki eni ), kasnaklar ve aralarındaki halat dışında kalmalı."
+   "sebep": "Makine dairesizde yandaki karşı ağırlıkla 2:1 askı kabin altında çizilir ( ofisin ve referans projenin MRL'leri de kabin altı ):  kabin üstündeki kasnaklar korkuluğun içinde kaldıkça ağırlığa inen halat eğik iner ( ağırlık kasnağına yandan girer ), düz inmesi için korkuluğu keser.  Askı kasnaklarının yeri için 'Kabin altı' seçin ya da ağırlığı arkaya alın."
   },
   "320 Sağ MRL {'aski_duzeni': 'Kabin altı'}": {
    "durum": "ret",
@@ -490,7 +490,7 @@
   },
   "320 Sağ MRL {'aski_duzeni': 'Kabin üstü'}": {
    "durum": "ret",
-   "sebep": "Kabin tavanında çömelme tipi sığınma alanına ( 500 × 700 mm, TS EN 81-20 Çizelge 3 ) yer yok — korkulukların içinde;  kapı operatörü, şasenin üst kirişi ( ray ekseninde 240 mm — Sabitler:  kabin şasesi dikmesinin kesitteki eni ), kasnaklar ve aralarındaki halat dışında kalmalı."
+   "sebep": "Makine dairesizde yandaki karşı ağırlıkla 2:1 askı kabin altında çizilir ( ofisin ve referans projenin MRL'leri de kabin altı ):  kabin üstündeki kasnaklar korkuluğun içinde kaldıkça ağırlığa inen halat eğik iner ( ağırlık kasnağına yandan girer ), düz inmesi için korkuluğu keser.  Askı kasnaklarının yeri için 'Kabin altı' seçin ya da ağırlığı arkaya alın."
   },
   "320 Sağ MRL {'aski_orani': 1}": {
    "durum": "ret",
@@ -514,7 +514,7 @@
   },
   "320 Sol MRL bina yapısına Kabin üstü": {
    "durum": "ret",
-   "sebep": "Kabin tavanında çömelme tipi sığınma alanına ( 500 × 700 mm, TS EN 81-20 Çizelge 3 ) yer yok — korkulukların içinde;  kapı operatörü, şasenin üst kirişi ( ray ekseninde 240 mm — Sabitler:  kabin şasesi dikmesinin kesitteki eni ), kasnaklar ve aralarındaki halat dışında kalmalı."
+   "sebep": "Makine dairesizde yandaki karşı ağırlıkla 2:1 askı kabin altında çizilir ( ofisin ve referans projenin MRL'leri de kabin altı ):  kabin üstündeki kasnaklar korkuluğun içinde kaldıkça ağırlığa inen halat eğik iner ( ağırlık kasnağına yandan girer ), düz inmesi için korkuluğu keser.  Askı kasnaklarının yeri için 'Kabin altı' seçin ya da ağırlığı arkaya alın."
   },
   "320 Sol MRL {'aski_duzeni': 'Kabin altı'}": {
    "durum": "ret",
@@ -522,7 +522,7 @@
   },
   "320 Sol MRL {'aski_duzeni': 'Kabin üstü'}": {
    "durum": "ret",
-   "sebep": "Kabin tavanında çömelme tipi sığınma alanına ( 500 × 700 mm, TS EN 81-20 Çizelge 3 ) yer yok — korkulukların içinde;  kapı operatörü, şasenin üst kirişi ( ray ekseninde 240 mm — Sabitler:  kabin şasesi dikmesinin kesitteki eni ), kasnaklar ve aralarındaki halat dışında kalmalı."
+   "sebep": "Makine dairesizde yandaki karşı ağırlıkla 2:1 askı kabin altında çizilir ( ofisin ve referans projenin MRL'leri de kabin altı ):  kabin üstündeki kasnaklar korkuluğun içinde kaldıkça ağırlığa inen halat eğik iner ( ağırlık kasnağına yandan girer ), düz inmesi için korkuluğu keser.  Askı kasnaklarının yeri için 'Kabin altı' seçin ya da ağırlığı arkaya alın."
   },
   "320 Sol MRL {'aski_orani': 1}": {
    "durum": "ret",
@@ -569,16 +569,16 @@
    "sebep": ""
   },
   "450 Sağ MRL bina yapısına Kabin üstü": {
-   "durum": "çizildi",
-   "sebep": ""
+   "durum": "ret",
+   "sebep": "Makine dairesizde yandaki karşı ağırlıkla 2:1 askı kabin altında çizilir ( ofisin ve referans projenin MRL'leri de kabin altı ):  kabin üstündeki kasnaklar korkuluğun içinde kaldıkça ağırlığa inen halat eğik iner ( ağırlık kasnağına yandan girer ), düz inmesi için korkuluğu keser.  Askı kasnaklarının yeri için 'Kabin altı' seçin ya da ağırlığı arkaya alın."
   },
   "450 Sağ MRL {'aski_duzeni': 'Kabin altı'}": {
    "durum": "çizildi",
    "sebep": ""
   },
   "450 Sağ MRL {'aski_duzeni': 'Kabin üstü'}": {
-   "durum": "çizildi",
-   "sebep": ""
+   "durum": "ret",
+   "sebep": "Makine dairesizde yandaki karşı ağırlıkla 2:1 askı kabin altında çizilir ( ofisin ve referans projenin MRL'leri de kabin altı ):  kabin üstündeki kasnaklar korkuluğun içinde kaldıkça ağırlığa inen halat eğik iner ( ağırlık kasnağına yandan girer ), düz inmesi için korkuluğu keser.  Askı kasnaklarının yeri için 'Kabin altı' seçin ya da ağırlığı arkaya alın."
   },
   "450 Sağ MRL {'aski_orani': 1}": {
    "durum": "ret",
@@ -601,16 +601,16 @@
    "sebep": ""
   },
   "450 Sol MRL bina yapısına Kabin üstü": {
-   "durum": "çizildi",
-   "sebep": ""
+   "durum": "ret",
+   "sebep": "Makine dairesizde yandaki karşı ağırlıkla 2:1 askı kabin altında çizilir ( ofisin ve referans projenin MRL'leri de kabin altı ):  kabin üstündeki kasnaklar korkuluğun içinde kaldıkça ağırlığa inen halat eğik iner ( ağırlık kasnağına yandan girer ), düz inmesi için korkuluğu keser.  Askı kasnaklarının yeri için 'Kabin altı' seçin ya da ağırlığı arkaya alın."
   },
   "450 Sol MRL {'aski_duzeni': 'Kabin altı'}": {
    "durum": "çizildi",
    "sebep": ""
   },
   "450 Sol MRL {'aski_duzeni': 'Kabin üstü'}": {
-   "durum": "çizildi",
-   "sebep": ""
+   "durum": "ret",
+   "sebep": "Makine dairesizde yandaki karşı ağırlıkla 2:1 askı kabin altında çizilir ( ofisin ve referans projenin MRL'leri de kabin altı ):  kabin üstündeki kasnaklar korkuluğun içinde kaldıkça ağırlığa inen halat eğik iner ( ağırlık kasnağına yandan girer ), düz inmesi için korkuluğu keser.  Askı kasnaklarının yeri için 'Kabin altı' seçin ya da ağırlığı arkaya alın."
   },
   "450 Sol MRL {'aski_orani': 1}": {
    "durum": "ret",
@@ -657,16 +657,16 @@
    "sebep": ""
   },
   "630 Sağ MRL bina yapısına Kabin üstü": {
-   "durum": "çizildi",
-   "sebep": ""
+   "durum": "ret",
+   "sebep": "Makine dairesizde yandaki karşı ağırlıkla 2:1 askı kabin altında çizilir ( ofisin ve referans projenin MRL'leri de kabin altı ):  kabin üstündeki kasnaklar korkuluğun içinde kaldıkça ağırlığa inen halat eğik iner ( ağırlık kasnağına yandan girer ), düz inmesi için korkuluğu keser.  Askı kasnaklarının yeri için 'Kabin altı' seçin ya da ağırlığı arkaya alın."
   },
   "630 Sağ MRL {'aski_duzeni': 'Kabin altı'}": {
    "durum": "çizildi",
    "sebep": ""
   },
   "630 Sağ MRL {'aski_duzeni': 'Kabin üstü'}": {
-   "durum": "çizildi",
-   "sebep": ""
+   "durum": "ret",
+   "sebep": "Makine dairesizde yandaki karşı ağırlıkla 2:1 askı kabin altında çizilir ( ofisin ve referans projenin MRL'leri de kabin altı ):  kabin üstündeki kasnaklar korkuluğun içinde kaldıkça ağırlığa inen halat eğik iner ( ağırlık kasnağına yandan girer ), düz inmesi için korkuluğu keser.  Askı kasnaklarının yeri için 'Kabin altı' seçin ya da ağırlığı arkaya alın."
   },
   "630 Sağ MRL {'aski_orani': 1}": {
    "durum": "ret",
@@ -689,16 +689,16 @@
    "sebep": ""
   },
   "630 Sol MRL bina yapısına Kabin üstü": {
-   "durum": "çizildi",
-   "sebep": ""
+   "durum": "ret",
+   "sebep": "Makine dairesizde yandaki karşı ağırlıkla 2:1 askı kabin altında çizilir ( ofisin ve referans projenin MRL'leri de kabin altı ):  kabin üstündeki kasnaklar korkuluğun içinde kaldıkça ağırlığa inen halat eğik iner ( ağırlık kasnağına yandan girer ), düz inmesi için korkuluğu keser.  Askı kasnaklarının yeri için 'Kabin altı' seçin ya da ağırlığı arkaya alın."
   },
   "630 Sol MRL {'aski_duzeni': 'Kabin altı'}": {
    "durum": "çizildi",
    "sebep": ""
   },
   "630 Sol MRL {'aski_duzeni': 'Kabin üstü'}": {
-   "durum": "çizildi",
-   "sebep": ""
+   "durum": "ret",
+   "sebep": "Makine dairesizde yandaki karşı ağırlıkla 2:1 askı kabin altında çizilir ( ofisin ve referans projenin MRL'leri de kabin altı ):  kabin üstündeki kasnaklar korkuluğun içinde kaldıkça ağırlığa inen halat eğik iner ( ağırlık kasnağına yandan girer ), düz inmesi için korkuluğu keser.  Askı kasnaklarının yeri için 'Kabin altı' seçin ya da ağırlığı arkaya alın."
   },
   "630 Sol MRL {'aski_orani': 1}": {
    "durum": "ret",
@@ -745,16 +745,16 @@
    "sebep": ""
   },
   "800 Sağ MRL bina yapısına Kabin üstü": {
-   "durum": "çizildi",
-   "sebep": ""
+   "durum": "ret",
+   "sebep": "Makine dairesizde yandaki karşı ağırlıkla 2:1 askı kabin altında çizilir ( ofisin ve referans projenin MRL'leri de kabin altı ):  kabin üstündeki kasnaklar korkuluğun içinde kaldıkça ağırlığa inen halat eğik iner ( ağırlık kasnağına yandan girer ), düz inmesi için korkuluğu keser.  Askı kasnaklarının yeri için 'Kabin altı' seçin ya da ağırlığı arkaya alın."
   },
   "800 Sağ MRL {'aski_duzeni': 'Kabin altı'}": {
    "durum": "çizildi",
    "sebep": ""
   },
   "800 Sağ MRL {'aski_duzeni': 'Kabin üstü'}": {
-   "durum": "çizildi",
-   "sebep": ""
+   "durum": "ret",
+   "sebep": "Makine dairesizde yandaki karşı ağırlıkla 2:1 askı kabin altında çizilir ( ofisin ve referans projenin MRL'leri de kabin altı ):  kabin üstündeki kasnaklar korkuluğun içinde kaldıkça ağırlığa inen halat eğik iner ( ağırlık kasnağına yandan girer ), düz inmesi için korkuluğu keser.  Askı kasnaklarının yeri için 'Kabin altı' seçin ya da ağırlığı arkaya alın."
   },
   "800 Sağ MRL {'aski_orani': 1}": {
    "durum": "ret",
@@ -777,16 +777,16 @@
    "sebep": ""
   },
   "800 Sol MRL bina yapısına Kabin üstü": {
-   "durum": "çizildi",
-   "sebep": ""
+   "durum": "ret",
+   "sebep": "Makine dairesizde yandaki karşı ağırlıkla 2:1 askı kabin altında çizilir ( ofisin ve referans projenin MRL'leri de kabin altı ):  kabin üstündeki kasnaklar korkuluğun içinde kaldıkça ağırlığa inen halat eğik iner ( ağırlık kasnağına yandan girer ), düz inmesi için korkuluğu keser.  Askı kasnaklarının yeri için 'Kabin altı' seçin ya da ağırlığı arkaya alın."
   },
   "800 Sol MRL {'aski_duzeni': 'Kabin altı'}": {
    "durum": "çizildi",
    "sebep": ""
   },
   "800 Sol MRL {'aski_duzeni': 'Kabin üstü'}": {
-   "durum": "çizildi",
-   "sebep": ""
+   "durum": "ret",
+   "sebep": "Makine dairesizde yandaki karşı ağırlıkla 2:1 askı kabin altında çizilir ( ofisin ve referans projenin MRL'leri de kabin altı ):  kabin üstündeki kasnaklar korkuluğun içinde kaldıkça ağırlığa inen halat eğik iner ( ağırlık kasnağına yandan girer ), düz inmesi için korkuluğu keser.  Askı kasnaklarının yeri için 'Kabin altı' seçin ya da ağırlığı arkaya alın."
   },
   "800 Sol MRL {'aski_orani': 1}": {
    "durum": "ret",

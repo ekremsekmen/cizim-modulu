@@ -24,6 +24,7 @@ from motor.uygulama import uygulama_girdisi
 from motor.uygulama import uygulama_hesabi
 from hesap_girdi import ASANSOR, ASANSOR_MD, ORTAK, ORTAK_MD, SABITLER
 from cizim import parca_kotlari
+from testler import test_yerlesim_saglamligi
 from uclar import uygulama_istegi
 
 
@@ -185,10 +186,12 @@ class CizimdenTuretilen(unittest.TestCase):
         self.assertEqual(hata, [])
 
     def test_mrl_halat_sapmasinda_ofis_kabulu_180(self):
-        """2 Ara ( kullanıcı:  "makine dairesiz düzende 180 giriyoruz hep" ):  kabin üstü askıda
-        ağırlık tarafındaki iniş eğik ( HALAT SAPMASI ), çizimin tek açısı yok ( sarim_acisi
-        None ).  α boşsa 180° ve kaynağı KURAL ( ofis kabulü );  çizimle uyuşmazlık sayılmaz,
-        tahrik bölümü HESAP EKSİK kalmaz.  Girilen açı olduğu gibi kalır."""
+        """2 Ara ( kullanıcı:  "makine dairesiz düzende 180 giriyoruz hep" ):  ağırlık tarafındaki
+        iniş eğikse ( HALAT SAPMASI ) çizimin tek açısı yok ( sarim_acisi None ).  α boşsa 180°
+        ve kaynağı KURAL ( ofis kabulü );  çizimle uyuşmazlık sayılmaz, tahrik bölümü HESAP
+        EKSİK kalmaz.  Girilen açı olduğu gibi kalır.  5 Ara'dan beri eğik iniş:  geniş kuyuda
+        ağırlığın yeri ELLE girilmiş ( duvara yaslı, kuralın 127,5'i — kabin üstü askı yandaki
+        ağırlıkla reddedilir );  yeri boşsa ağırlık halatın altına kayar, açı çizimden 180°."""
         with open(os.path.join(KOK, "on-yuz", "src", "lib", "taslaklar.json"), encoding="utf-8") as f:
             t = next(x for x in json.load(f) if x["kimlik"] == "630")
 
@@ -199,7 +202,7 @@ class CizimdenTuretilen(unittest.TestCase):
                 "sabitler": {},
             }
 
-        v = taslak(aski_duzeni="Kabin üstü")
+        v = taslak(kuyu_genisligi="2450", agirlik_ray_duvar="127.5")
         A = _tam(v)
         A["sarilma_acisi"] = None
         d = kopru.cizimden(A)
@@ -210,12 +213,15 @@ class CizimdenTuretilen(unittest.TestCase):
             x for b in h["asansorler"][0]["bolumler"] for x in b.get("adimlar", []) if x.get("sembol") == "α"
         )
         self.assertEqual((adim["deger"], adim["kaynak"]), (180.0, "KURAL  ·  " + kopru.MRL_SARIM_KABUL_METNI))
-        #  Kabin altı askıda iki iniş düşey:  ölçülen 180° ( işaretsiz kalır )
-        A2 = _tam(taslak(aski_duzeni="Kabin altı"))
-        A2["sarilma_acisi"] = None
-        d2 = kopru.cizimden(A2)
-        self.assertEqual(d2.get("sarilma_acisi"), 180.0)
-        self.assertNotIn(kopru.KABUL_ISARETI, d2)
+        #  Kabin altı askıda iki iniş düşey:  ölçülen 180° ( işaretsiz kalır ) — taslağın kuyusunda
+        #  da, ağırlığın yeri boşken geniş kuyuda da ( ağırlık halatın altına kayar )
+        for ek in ({"aski_duzeni": "Kabin altı"}, {"kuyu_genisligi": "2450"}):
+            with self.subTest(**ek):
+                A2 = _tam(taslak(**ek))
+                A2["sarilma_acisi"] = None
+                d2 = kopru.cizimden(A2)
+                self.assertEqual(d2.get("sarilma_acisi"), 180.0)
+                self.assertNotIn(kopru.KABUL_ISARETI, d2)
 
     def test_motora_dogrudan_verilen_d2(self):
         #  Formu atlayan çağrıda ( motor doğrudan ) D2 çizimin en küçük kasnağından
@@ -292,11 +298,11 @@ class Tutarlilik(unittest.TestCase):
         #  düzende 180 giriyoruz hep" );  çizimden ölçülmüş sayılmaz.
         from cizim import kuyu_ustu
 
-        #  xs −200:  çizimden gelen −250'de kasnaklar ve aralarındaki halat
-        #  şasenin üst kirişinin 250 önünden geçer, tavanda çömelme alanına
-        #  yer kalmaz ( test_kabin_ustu_kasnaklari_kirisin_onunde )
-        ek = dict(aski_duzeni="Kabin üstü", kabin_kasnak_arasi=None, aski_kaciklik_x=-200)
+        #  Eğik iniş ( 5 Ara ):  kuyu 200 geniş, ağırlığın yeri elle kuralın 130'unda ( duvara
+        #  yaslı ) — boşken ağırlık halatın altına kayardı ( kopru._yan_agirligi_halatin_altina )
+        ek = dict(kuyu_genisligi=2300, agirlik_ray_duvar=130)
         ((g, hata),) = _kur(_veri(**ek))[0]
+        self.assertEqual(hata, [])
         self.assertGreater(abs(kuyu_ustu.yerlesim(g)["sapma"][0]), 0.5)
         self.assertIsNone(kopru.sarim_acisi(g))
         self.assertEqual(_tam(_veri(sarilma_acisi=None, **ek))["sarilma_acisi"], kopru.MRL_SARIM_KABULU)
@@ -475,7 +481,9 @@ class YeniDuzenler(unittest.TestCase):
     gelir ve hesaba o girer."""
 
     def _kur(self, md, **ek):
-        v = _veri(md, **ek)
+        return self._kur_istek(_veri(md, **ek))
+
+    def _kur_istek(self, v):
         for k in (
             "saptirma_kasnak_capi",
             "saptirma_kasnak_min_capi",
@@ -507,7 +515,14 @@ class YeniDuzenler(unittest.TestCase):
         self.assertTrue(any("sığınma alanına" in h and "aralarındaki halat" in h for h in hata), hata)
 
     def test_kabin_ustu_2_1(self):
-        g, hata, s = self._kur(False, aski_duzeni="Kabin üstü", aski_kaciklik_x=-200)
+        #  Yandaki ağırlıkla kabin üstü askı makine dairesinde ( 5 Ara — makine dairesizde
+        #  reddedilir;  örneğin makine dairelisinde makine halat bağlantılarına biner ):
+        #  altının "800 Sağ kabin üstü MD" düzeni
+        g, hata, s = self._kur_istek(
+            test_yerlesim_saglamligi.standart_istek(
+                800, False, "Sağ", aski_duzeni="Kabin üstü", son_kat_yuksekligi=5000
+            )
+        )
         self.assertEqual(hata, [])
         from cizim import dusey
 

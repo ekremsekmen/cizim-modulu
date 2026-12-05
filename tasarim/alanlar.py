@@ -1739,10 +1739,10 @@ _GRUPLAR = (
                 sozlesme=CIZ,
                 gelismis=True,
                 bilgi=(
-                    "İki kasnağın eksenleri arası.  Boşsa kabin altında halat karşı ağırlığa DÜŞEY "
-                    "iner ( sarım açısı 180°, çizimden );  panoya ya da ray ara kirişine çarpacaksa "
-                    "kabin genişliği + 30 ( halat eğik iner, α girilir ).  Kabin üstünde kasnakların "
-                    "dış ucu kabin kenarından 200 içeride ( korkuluğun içinde )."
+                    "Kasnak eksenleri arası.  Boşsa kabin altında halat ağırlığa DÜŞEY iner ( α 180° );  "
+                    "panoya ya da ray ara kirişine çarpacaksa kabin genişliği + 30.  Halat eğikse makine "
+                    "dairesizde ağırlık ekseni – duvar boşken ağırlık halatın altına kayar;  kayamazsa α "
+                    "girilir.  Kabin üstünde kasnak dış ucu kenardan 200 içeride."
                 ),
             ),
             A(

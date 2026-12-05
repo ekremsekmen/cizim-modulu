@@ -230,6 +230,9 @@ AZAMI_SECIM = 12
 #  yetmez ( çömelme 910 < 1000 );  ikisi birlikte kurulur.  Çare tek kutu deniyordu:  kullanıcıya
 #  yalnız kuyuyu derinleştirmek önerildi.  Çift ancak tek seçimin gideremediği sorunda denenir;
 #  öneri iki kutuyu birlikte yazar ( "ek" ).  Avan seçicisi çift istemez ( coz cift=False ).
+#  5 Ara:  makine dairesizde yandaki ağırlıkla kabin üstü askı reddedilir ( kuyu_ustu.
+#  duzen_hatalari — sahada yapılmıyor, halat eğik iner ):  orada çift artık bir şey çözmez,
+#  çare kuyuyu derinleştirir;  makine daireli 2:1'de çift kalır.
 SECIM_CIFTLERI = (("siginma_tipi_dip", "aski_duzeni"),)
 #  Bir istekte en çok sınanan çift
 AZAMI_CIFT = 6

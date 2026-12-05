@@ -45,19 +45,7 @@
     "yazi_bitisik": 1
    }
   },
-  "1000 Sağ MRL bina yapısına Kabin üstü": {
-   "kapi_kesiti": {
-    "uzak_olcu": 3,
-    "yazi_bitisik": 1
-   }
-  },
   "1000 Sağ MRL {'aski_duzeni': 'Kabin altı'}": {
-   "kapi_kesiti": {
-    "uzak_olcu": 3,
-    "yazi_bitisik": 1
-   }
-  },
-  "1000 Sağ MRL {'aski_duzeni': 'Kabin üstü'}": {
    "kapi_kesiti": {
     "uzak_olcu": 3,
     "yazi_bitisik": 1
@@ -87,19 +75,7 @@
     "yazi_bitisik": 1
    }
   },
-  "1000 Sol MRL bina yapısına Kabin üstü": {
-   "kapi_kesiti": {
-    "uzak_olcu": 3,
-    "yazi_bitisik": 1
-   }
-  },
   "1000 Sol MRL {'aski_duzeni': 'Kabin altı'}": {
-   "kapi_kesiti": {
-    "uzak_olcu": 3,
-    "yazi_bitisik": 1
-   }
-  },
-  "1000 Sol MRL {'aski_duzeni': 'Kabin üstü'}": {
    "kapi_kesiti": {
     "uzak_olcu": 3,
     "yazi_bitisik": 1
@@ -147,19 +123,7 @@
     "yazi_bitisik": 1
    }
   },
-  "1275 Sağ MRL bina yapısına Kabin üstü": {
-   "kapi_kesiti": {
-    "uzak_olcu": 3,
-    "yazi_bitisik": 1
-   }
-  },
   "1275 Sağ MRL {'aski_duzeni': 'Kabin altı'}": {
-   "kapi_kesiti": {
-    "uzak_olcu": 3,
-    "yazi_bitisik": 1
-   }
-  },
-  "1275 Sağ MRL {'aski_duzeni': 'Kabin üstü'}": {
    "kapi_kesiti": {
     "uzak_olcu": 3,
     "yazi_bitisik": 1
@@ -189,19 +153,7 @@
     "yazi_bitisik": 1
    }
   },
-  "1275 Sol MRL bina yapısına Kabin üstü": {
-   "kapi_kesiti": {
-    "uzak_olcu": 3,
-    "yazi_bitisik": 1
-   }
-  },
   "1275 Sol MRL {'aski_duzeni': 'Kabin altı'}": {
-   "kapi_kesiti": {
-    "uzak_olcu": 3,
-    "yazi_bitisik": 1
-   }
-  },
-  "1275 Sol MRL {'aski_duzeni': 'Kabin üstü'}": {
    "kapi_kesiti": {
     "uzak_olcu": 3,
     "yazi_bitisik": 1
@@ -249,19 +201,7 @@
     "yazi_bitisik": 1
    }
   },
-  "1600 Sağ MRL bina yapısına Kabin üstü": {
-   "kapi_kesiti": {
-    "uzak_olcu": 3,
-    "yazi_bitisik": 1
-   }
-  },
   "1600 Sağ MRL {'aski_duzeni': 'Kabin altı'}": {
-   "kapi_kesiti": {
-    "uzak_olcu": 3,
-    "yazi_bitisik": 1
-   }
-  },
-  "1600 Sağ MRL {'aski_duzeni': 'Kabin üstü'}": {
    "kapi_kesiti": {
     "uzak_olcu": 3,
     "yazi_bitisik": 1
@@ -291,19 +231,7 @@
     "yazi_bitisik": 1
    }
   },
-  "1600 Sol MRL bina yapısına Kabin üstü": {
-   "kapi_kesiti": {
-    "uzak_olcu": 3,
-    "yazi_bitisik": 1
-   }
-  },
   "1600 Sol MRL {'aski_duzeni': 'Kabin altı'}": {
-   "kapi_kesiti": {
-    "uzak_olcu": 3,
-    "yazi_bitisik": 1
-   }
-  },
-  "1600 Sol MRL {'aski_duzeni': 'Kabin üstü'}": {
    "kapi_kesiti": {
     "uzak_olcu": 3,
     "yazi_bitisik": 1
@@ -374,23 +302,7 @@
     "uzak_olcu": 3
    }
   },
-  "2000 Sağ MRL bina yapısına Kabin üstü": {
-   "giris": {
-    "uzak_olcu": 1
-   },
-   "kapi_kesiti": {
-    "uzak_olcu": 3
-   }
-  },
   "2000 Sağ MRL {'aski_duzeni': 'Kabin altı'}": {
-   "giris": {
-    "uzak_olcu": 1
-   },
-   "kapi_kesiti": {
-    "uzak_olcu": 3
-   }
-  },
-  "2000 Sağ MRL {'aski_duzeni': 'Kabin üstü'}": {
    "giris": {
     "uzak_olcu": 1
    },
@@ -430,23 +342,7 @@
     "uzak_olcu": 3
    }
   },
-  "2000 Sol MRL bina yapısına Kabin üstü": {
-   "giris": {
-    "uzak_olcu": 1
-   },
-   "kapi_kesiti": {
-    "uzak_olcu": 3
-   }
-  },
   "2000 Sol MRL {'aski_duzeni': 'Kabin altı'}": {
-   "giris": {
-    "uzak_olcu": 1
-   },
-   "kapi_kesiti": {
-    "uzak_olcu": 3
-   }
-  },
-  "2000 Sol MRL {'aski_duzeni': 'Kabin üstü'}": {
    "giris": {
     "uzak_olcu": 1
    },
@@ -522,14 +418,6 @@
     "maske_olcu_siliyor": 1
    }
   },
-  "2500 Sağ MRL bina yapısına Kabin üstü": {
-   "giris": {
-    "uzak_olcu": 1
-   },
-   "kapi_kesiti": {
-    "uzak_olcu": 3
-   }
-  },
   "2500 Sağ MRL {'aski_duzeni': 'Kabin altı'}": {
    "giris": {
     "uzak_olcu": 1
@@ -539,14 +427,6 @@
    },
    "kuyu_dibi": {
     "maske_olcu_siliyor": 1
-   }
-  },
-  "2500 Sağ MRL {'aski_duzeni': 'Kabin üstü'}": {
-   "giris": {
-    "uzak_olcu": 1
-   },
-   "kapi_kesiti": {
-    "uzak_olcu": 3
    }
   },
   "2500 Sol MD {'aski_duzeni': 'Kabin altı'}": {
@@ -584,23 +464,7 @@
     "uzak_olcu": 3
    }
   },
-  "2500 Sol MRL bina yapısına Kabin üstü": {
-   "giris": {
-    "uzak_olcu": 1
-   },
-   "kapi_kesiti": {
-    "uzak_olcu": 3
-   }
-  },
   "2500 Sol MRL {'aski_duzeni': 'Kabin altı'}": {
-   "giris": {
-    "uzak_olcu": 1
-   },
-   "kapi_kesiti": {
-    "uzak_olcu": 3
-   }
-  },
-  "2500 Sol MRL {'aski_duzeni': 'Kabin üstü'}": {
    "giris": {
     "uzak_olcu": 1
    },
@@ -647,15 +511,6 @@
     "yazi_yanlis_aralikta": 1
    }
   },
-  "450 Sağ MRL bina yapısına Kabin üstü": {
-   "kabin_ustu": {
-    "yazi_yanlis_aralikta": 1
-   },
-   "kapi_kesiti": {
-    "uzak_olcu": 3,
-    "yazi_bitisik": 1
-   }
-  },
   "450 Sağ MRL {'aski_duzeni': 'Kabin altı'}": {
    "kapi_kesiti": {
     "uzak_olcu": 3,
@@ -663,15 +518,6 @@
    },
    "kuyu_dibi": {
     "yazi_yanlis_aralikta": 1
-   }
-  },
-  "450 Sağ MRL {'aski_duzeni': 'Kabin üstü'}": {
-   "kabin_ustu": {
-    "yazi_yanlis_aralikta": 1
-   },
-   "kapi_kesiti": {
-    "uzak_olcu": 3,
-    "yazi_bitisik": 1
    }
   },
   "450 Sol MD {'aski_duzeni': 'Kabin altı'}": {
@@ -707,15 +553,6 @@
     "yazi_yanlis_aralikta": 1
    }
   },
-  "450 Sol MRL bina yapısına Kabin üstü": {
-   "kabin_ustu": {
-    "yazi_yanlis_aralikta": 1
-   },
-   "kapi_kesiti": {
-    "uzak_olcu": 3,
-    "yazi_bitisik": 1
-   }
-  },
   "450 Sol MRL {'aski_duzeni': 'Kabin altı'}": {
    "kapi_kesiti": {
     "uzak_olcu": 3,
@@ -723,15 +560,6 @@
    },
    "kuyu_dibi": {
     "yazi_yanlis_aralikta": 1
-   }
-  },
-  "450 Sol MRL {'aski_duzeni': 'Kabin üstü'}": {
-   "kabin_ustu": {
-    "yazi_yanlis_aralikta": 1
-   },
-   "kapi_kesiti": {
-    "uzak_olcu": 3,
-    "yazi_bitisik": 1
    }
   },
   "630 Arka MD {'aski_duzeni': 'Kabin üstü'}": {
@@ -779,19 +607,7 @@
     "yazi_bitisik": 1
    }
   },
-  "630 Sağ MRL bina yapısına Kabin üstü": {
-   "kapi_kesiti": {
-    "uzak_olcu": 3,
-    "yazi_bitisik": 1
-   }
-  },
   "630 Sağ MRL {'aski_duzeni': 'Kabin altı'}": {
-   "kapi_kesiti": {
-    "uzak_olcu": 3,
-    "yazi_bitisik": 1
-   }
-  },
-  "630 Sağ MRL {'aski_duzeni': 'Kabin üstü'}": {
    "kapi_kesiti": {
     "uzak_olcu": 3,
     "yazi_bitisik": 1
@@ -821,19 +637,7 @@
     "yazi_bitisik": 1
    }
   },
-  "630 Sol MRL bina yapısına Kabin üstü": {
-   "kapi_kesiti": {
-    "uzak_olcu": 3,
-    "yazi_bitisik": 1
-   }
-  },
   "630 Sol MRL {'aski_duzeni': 'Kabin altı'}": {
-   "kapi_kesiti": {
-    "uzak_olcu": 3,
-    "yazi_bitisik": 1
-   }
-  },
-  "630 Sol MRL {'aski_duzeni': 'Kabin üstü'}": {
    "kapi_kesiti": {
     "uzak_olcu": 3,
     "yazi_bitisik": 1
@@ -881,19 +685,7 @@
     "yazi_bitisik": 1
    }
   },
-  "800 Sağ MRL bina yapısına Kabin üstü": {
-   "kapi_kesiti": {
-    "uzak_olcu": 3,
-    "yazi_bitisik": 1
-   }
-  },
   "800 Sağ MRL {'aski_duzeni': 'Kabin altı'}": {
-   "kapi_kesiti": {
-    "uzak_olcu": 3,
-    "yazi_bitisik": 1
-   }
-  },
-  "800 Sağ MRL {'aski_duzeni': 'Kabin üstü'}": {
    "kapi_kesiti": {
     "uzak_olcu": 3,
     "yazi_bitisik": 1
@@ -935,25 +727,7 @@
     "maske_kenar_siliyor": 1
    }
   },
-  "800 Sol MRL bina yapısına Kabin üstü": {
-   "kapi_kesiti": {
-    "uzak_olcu": 3,
-    "yazi_bitisik": 1
-   },
-   "kuyu_kesiti_on": {
-    "maske_kenar_siliyor": 1
-   }
-  },
   "800 Sol MRL {'aski_duzeni': 'Kabin altı'}": {
-   "kapi_kesiti": {
-    "uzak_olcu": 3,
-    "yazi_bitisik": 1
-   },
-   "kuyu_kesiti_on": {
-    "maske_kenar_siliyor": 1
-   }
-  },
-  "800 Sol MRL {'aski_duzeni': 'Kabin üstü'}": {
    "kapi_kesiti": {
     "uzak_olcu": 3,
     "yazi_bitisik": 1

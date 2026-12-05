@@ -179,13 +179,18 @@ class KesitYerlesimRegresyon(unittest.TestCase):
         #  üstü planında korkuluk çizgilerine biniyordu ).  Kabin altı askının
         #  taşıyıcısı eskisi gibi.
         #  Kapı ağırlığın tersine açılır:  sola açılan kabin kapısının cebi soldaki
-        #  ağırlığın ara kirişine çarpar ( geometri.kanat_cebi_carpismalari )
+        #  ağırlığın ara kirişine çarpar ( geometri.kanat_cebi_carpismalari ).  Makine
+        #  dairesinde:  makine dairesizde yandaki ağırlıkla kabin üstü askı reddedilir
+        #  ( 5 Ara — kuyu_ustu.duzen_hatalari )
         for v in (
             {
                 "aski_duzeni": "Kabin üstü",
                 "agirlik_yeri": "Sol",
                 "son_kat_yuksekligi": 5000,
                 "kat_kapisi_tipi": "Teleskopik Sağ",
+                "mk_yok": False,
+                "mk_uzunluk": 3800,
+                "mk_genislik": 2600,
             },
             gercek_projeler.PROJELER["1275"],
         ):

@@ -168,12 +168,13 @@ yapılmaz;  motorun elle doğrulanan örneği kendi değerleriyle ( 150 · 3.000
 | Düzen | Makine dairesiz | Makine daireli |
 |---|---|---|
 | 2:1 kabin altı, ağırlık yanda | ✓ | ✓ |
-| 2:1 kabin üstü, ağırlık yanda | ✓ | ✓ ( varsayılan kasnak arasıyla dişli makine plakada üst bağlantılarla çakışabilir — çizim reddeder, söyler ) |
+| 2:1 kabin üstü, ağırlık yanda | ✗ reddedilir ( 5 Ara:  kasnaklar korkuluğun içinde kaldıkça halat ağırlığa eğik iner;  "Kabin altı" önerilir ) | ✓ ( varsayılan kasnak arasıyla dişli makine plakada üst bağlantılarla çakışabilir — çizim reddeder, söyler ) |
 | 1:1, ağırlık yanda ya da arkada | ✗ reddedilir | ✓ |
 | 2:1 kabin üstü, ağırlık arkada ( çapraz kasnaklar ) | ✓ | ✓ |
 | 2:1 kabin altı, ağırlık arkada | ✗ reddedilir | ✗ reddedilir |
 
-- **Kabin üstü 2:1, ağırlık yanda:**  iki kasnak kabin şasesinin üst kirişinin üstünde;
+- **Kabin üstü 2:1, ağırlık yanda** ( makine dairesinde;  saptırma kasnağı halatın
+  yönünü sabitler ):  iki kasnak kabin şasesinin üst kirişinin üstünde;
   kasnağın alt ucu kirişten 30 mm yukarıda ( `kabin_ustu_kasnak_boslugu` —
   ÇİZİM KABULÜ, tedarikçi ölçüsü gelince değişir ).  Bölüm 11'de kasnağın
   tepesi ile kuyu tavanı arası ayrı satırdır ( m.5.2.5.7.2 a:  ≥ 0,50 m ).
@@ -1227,7 +1228,10 @@ planından;  kabin, karşı ağırlık ve kat kapısı yalnız izleriyle ( kesik
   370 − 240 = 130 ( ağırlık ekseni ).  Kabin kasnakları arası boşsa program
   onu halat ağırlığa düşey inecek biçimde seçer ( sapma 0, α çizimden 180° );
   halat kabinin panosuna ya da ray ara kirişine çarpacaksa eski kural
-  ( kabin genişliği + 30 — halat eğik iner, α girilir ).
+  ( kabin genişliği + 30 ).  O zaman karşı ağırlığın rayı – duvarı boşsa ağırlık
+  halatın altına kayar, halat yine düz iner ( 5 Ara;  ofisin ve referans projenin
+  MRL'lerinde halat düz );  kayamazsa ( rayı – duvar girilmiş ya da kaymış düzenin
+  bir sorunu var ) halat eğik iner, α girilir ( girilmezse ofis kabulü 180° ).
 - **Makine** tahrik kasnağının ağırlık eksenine bakan tarafında;  **halat
   bağlantıları** ağırlık kasnağının öbür teğetinin ve kabinin uzak halatının
   üstünde;  **regülatör** kuyu dibindeki gergi kasnağının tam üstünde,

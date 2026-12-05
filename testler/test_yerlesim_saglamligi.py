@@ -190,25 +190,26 @@ class StandartAsansorler(unittest.TestCase):
                         self.assertTrue(any("aralarındaki halat" in h for h in d["hata"]), d["hata"])
 
     def test_kabin_ustu_askiya_yuksek_son_kat_gerekir(self):
-        #  Kabin tepede:  tavandaki kasnak, kabinin öbür halatının kuyu tavanındaki
-        #  bağlantısının altına gelir ( 645 sarkar );  aralarında en az 0,50 m
-        #  ( m.5.2.5.7.2 a ).  Ofisin kabiniyle ( kabin 2.000;  8 Eki'den kasnaklar
-        #  gerçek üst kirişin üstünde — 2.340, eskiden 2.270 ) varsayılan 4.200 yeter,
-        #  4.030'da çizilir, 4.029'da kasnak – tavan 499 < 500 kalır ( eskiden 4.000
-        #  yetiyordu ).  Referans projenin kabiniyle ( şase 3.300 ) 4.600 gerekiyordu.
+        #  Kabin tepede:  kabin üstündeki kasnak ile kuyu tavanı arasında en az 0,50 m
+        #  ( m.5.2.5.7.2 a ).  Yandaki ağırlıkla kabin üstü askı yalnız makine dairesinde
+        #  ( 5 Ara — makine dairesizde reddedilir:  kuyu_ustu.duzen_hatalari ).  Ofisin
+        #  kabiniyle ( kabin 2.000;  kasnaklar gerçek üst kirişin üstünde ) varsayılan son
+        #  kat yeter, 3.535'te çizilir, 3.534'te kasnak – tavan 499 < 500 kalır.  ( Makine
+        #  dairesizde tavandaki kasnak kabinin öbür halatının kuyu tavanındaki bağlantısının
+        #  altına geliyordu — 645 sarkar:  4.030 gerekiyordu. )
         for Q in (450, 1000, 2500):
-            self.assertTrue(cizim_yaniti(standart_istek(Q, aski_duzeni="Kabin üstü")).get("aktif"), Q)
+            self.assertTrue(cizim_yaniti(standart_istek(Q, False, aski_duzeni="Kabin üstü")).get("aktif"), Q)
             self.assertTrue(
-                cizim_yaniti(standart_istek(Q, aski_duzeni="Kabin üstü", son_kat_yuksekligi=4030)).get(
+                cizim_yaniti(standart_istek(Q, False, aski_duzeni="Kabin üstü", son_kat_yuksekligi=3535)).get(
                     "aktif"
                 ),
                 Q,
             )
-            d = cizim_yaniti(standart_istek(Q, aski_duzeni="Kabin üstü", son_kat_yuksekligi=4029))
-            self.assertTrue(
-                any("m.5.2.5.7.1" in h or "m.5.2.5.7.2 a" in h for h in d.get("hata") or []),
-                (Q, d.get("hata")),
-            )
+            d = cizim_yaniti(standart_istek(Q, False, aski_duzeni="Kabin üstü", son_kat_yuksekligi=3534))
+            self.assertTrue(any("m.5.2.5.7.2 a" in h for h in d.get("hata") or []), (Q, d.get("hata")))
+            d = cizim_yaniti(standart_istek(Q, aski_duzeni="Kabin üstü", son_kat_yuksekligi=5000))
+            self.assertFalse(d.get("aktif"), Q)
+            self.assertTrue(any("'Kabin altı' seçin" in h for h in d.get("hata") or []), (Q, d.get("hata")))
 
 
 class SiginmaAlani(unittest.TestCase):

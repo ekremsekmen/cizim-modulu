@@ -47,6 +47,7 @@ from cizim import kuyu_dibi, makine
 from cizim import parcalar
 from cizim import kuyu_ustu
 from cizim import makine_dairesi
+from cizim import sorunlu
 
 log = logging.getLogger(__name__)
 
@@ -355,6 +356,67 @@ def _yan_agirligi_kabine_yaklastir(g, A, h, S):
     _aci_buyumediyse_geri(g, aci0, onceki)
 
 
+def _yan_agirligi_halatin_altina(g, A, h, S):
+    """MAKİNE DAİRESİZ, YANDAKİ AĞIRLIK, KABİN ALTI 2:1, ağırlık rayı – duvar BOŞSA:
+    ağırlığın ekseni halatın altına gelir.
+
+    Tahrik kasnağının bir teğeti kabinin yakın halatının, öbürü ağırlığa inen halatın
+    üstündedir ( kuyu_ustu._yandaki_agirlik ).  Kasnaklar arası halatı düşey indirecek
+    biçimde kurulur ( _dusey_kasnak_arasi );  kuyu kabinden genişse o aralık halatı
+    kabin rayına çarptırır, eski kurala döner ( _kasnak_arasi_sec ) ve duvara yaslı
+    ağırlık teğetin DIŞINDA kalır:  halat eğik iner ( HALAT SAPMASI — 630 kuyu 2450:
+    172,5 mm ).  Eğik halat tahrik kasnağında sarım açısını düşürür ( kabin en alt
+    durakta 173,9° ) ve ağırlık kasnağına YANDAN girer ( iki kasnak birbirine dik:
+    kabin en altta 6° ).  Ofisin ve referans projenin MRL'lerinde halat düzdür.
+
+    Ağırlık yalnız sapma kadar kabine kayar;  kasnaklar ve makine yerinde kalır.
+    Kaymış düzen SORUNSUZ değilse ( kuyu planı — ara kiriş, kabinle 50 mm …, kabin
+    üstü, kuyu dibi, kuyu tepesindeki bağlantılar, kesitte korkuluk – tavan ) ya da
+    halat yine eğikse eski yer kalır:  halat bugünkü gibi eğik, hesap ofis kabulüyle
+    ( MRL_SARIM_KABULU ).  Böylece kayma yeni bir sorun açamaz;  düzenin başka bir
+    sorunu varken ağırlık yerinde durur, sorun giderilince kayar ( yalnız YENİ
+    sorunlara bakmak yerleşimleri bir de eski yerle kurardı ).  Ağırlık duvara yaslı
+    kuraldan ( _agirlik_ray_duvari ) duvara yaklaşmaz;  tek kuyuda da yalnız kendi
+    kabinine kayar ( komşudan uzaklaşır )."""
+    ag, aski = g["agirlik"], g.get("aski") or {}
+    if not h["mk_yok"] or ag["yeri"] not in ("Sağ", "Sol") or not bos_mu(A.get("agirlik_ray_duvar")):
+        return
+    D1 = g["makine"].get("tahrik_kasnak_capi")
+    if aski.get("duzen") != "Kabin altı" or not (sayi_mi(D1) and D1 > 0):
+        return
+    sag = ag["yeri"] == "Sağ"
+    halatlar = geometri.halat_konumlari(g, S)
+    if len(halatlar) != 2:
+        return
+    (xl, _y), (xr, _y2) = halatlar
+    #  Tahrik kasnağının ağırlık tarafındaki teğeti ( kuyu_ustu:  ag_dusus_x )
+    dusus = xr + D1 if sag else xl - D1
+    eski = ag["ray_duvar"]
+    yeni = round(g["kuyu"]["genislik"] - dusus if sag else dusus, 1)
+    if yeni <= eski + 0.5:
+        return
+    #  Karar sorunlu kipten bağımsız:  ekran, hesap ve sorun listesi aynı yeri görür.
+    #  Tek denetim:  temiz düzenin yerleşimlerini çizim istek önbelleğinden yeniden kullanır.
+    with sorunlu.kapali():
+        ag["ray_duvar"] = _kural(yeni, "agirlik_ray_duvar")
+        if halat_sapmali(g) or _agirliga_bagli_sorunlar(g):
+            ag["ray_duvar"] = eski
+
+
+def _agirliga_bagli_sorunlar(g):
+    """Yandaki ağırlığın yerine bağlı çizimlerin sorunları ( metin kümesi ):  kuyu
+    planı ( girdi:  ara kiriş, kabinle 50 mm … ), kabin üstü, kuyu dibi, kuyu üstü,
+    düşey kesitler ( kuyu_kesiti dusey'in yerleşimini çizer ).  Kurulamayan yerleşim
+    de sorundur."""
+    out = {str(e) for e in geometri.dogrula(g)}
+    for yerlesim in (kabin_ustu.yerlesim, kuyu_dibi.yerlesim, kuyu_ustu.yerlesim, dusey.yerlesim):
+        try:
+            out.update(str(e) for e in yerlesim(g)["hata"])
+        except sorun.BILINEN as e:
+            out.add(str(e))
+    return out
+
+
 def _aci_buyumediyse_geri(g, aci0, onceki):
     """Kaydırılmış ağırlıkla sarım açısı büyümediyse ( ya da çizimden bulunamıyorsa )
     eski yer ve eski kasnak aralığı ( 1:1'de None — dokunulmaz )."""
@@ -510,6 +572,9 @@ def cizim_girdisi(A, sonuc=None, proje_adi="", sira=1):
             g["aski"]["kasnak_arasi"] = round(A_["aralik"], 1)
     if k["reg_bos"] or k["reg_yan_serbest"]:
         _regulator_yeri(g, kaciklik_serbest=k["reg_bos"], yan_serbest=k["reg_yan_serbest"])
+    #  Regülatör yerini bulduktan sonra:  kaymanın denetimi son düzene bakar ( temiz
+    #  düzende yerleşimleri çizim yeniden kullanır )
+    _yan_agirligi_halatin_altina(g, A, h, S)
     return g, []
 
 
@@ -1007,7 +1072,9 @@ def _kasnak_arasi_sec(g, eski_kural):
     """Düşey iniş için bulunan kasnaklar arası halatı kuyudaki bir parçaya
     ( kabin rayının ara kirişi, konsol ) çarptırıyorsa eski kural:  kuyu
     kabinden geniş, ağırlık duvarla birlikte uzaklaşmışsa halat kabine yakın
-    kalır, ağırlığa eğik iner ( sapma ölçüsü;  sarım açısı girilmeli )."""
+    kalır, ağırlığa eğik iner ( sapma ölçüsü;  sarım açısı girilmeli ).  Makine
+    dairesizde rayı – duvar boşsa ağırlık sonra halatın altına kayar
+    ( _yan_agirligi_halatin_altina )."""
 
     try:
         #  Kasnağın kendisi de çarpabilir ( kabin_ustu._kasnak_engelleri — 15 Eki )
