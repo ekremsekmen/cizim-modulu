@@ -2624,6 +2624,71 @@ def _girdi_yollari(r):
         "makine:  düşen kirişin adı ve profili yazılıyor", "yan yatak" in _mk and "60" in _mk, f"→ {_mk}"
     )
 
+    #  3b. Makine:  ret YETEN PROFİLİ önerir ( "en az NPU …" ) ve söz TAM DOĞRUDUR:  önerilen
+    #      ve seçim listesinde ardından gelenlerin hepsi geçer, bir öncesi düşer.  Dikine
+    #      kirişte sıra tekdüze değil ( şase 1.100'de NPU 30 · 40 geçer, 40x20 · 50x25 düşer ):
+    #      ilk yeteni önermek "en az NPU 30" derdi — yanlış.
+    def _makine(ek):
+        _s = mukavemet.hesapla(ek)
+        return next(x for x in _s["bolumler"] if x["kimlik"] == "makine_konstruksiyonu")["sonuc"]
+
+    _npu = mukavemet_tablolari.NPU_OLCULERI
+    for _alan, _ek, _adaylar, _beklenen in (
+        ("yan_yatak", {"mk_yok": "Yok", "yan_yatak": 60}, _npu, "120"),
+        (
+            "dikine_kiris",
+            {"dikine_kiris": "30x15"},
+            [p for p in _npu if mukavemet_tablolari.npu(p, "iy")],
+            "50",
+        ),
+    ):
+        _so = _makine(_ek)
+        _on = [m["oneri"] for m in _so.get("maddeler") or [] if m["oneri"]]
+        _p = _on[0].split("NPU ")[1].split(" ")[0] if len(_on) == 1 and "NPU " in _on[0] else None
+        r.kontrol(
+            f"makine:  {_alan} reddinde yeten profil öneriliyor ve metinde yazılı",
+            _p == _beklenen and _on[0][1:].rstrip(".") in _so["metin"],
+            f"→ {_on} | {_so['metin']}",
+        )
+        if _p in [str(x) for x in _adaylar]:
+            _i = [str(x) for x in _adaylar].index(_p)
+            _dusen = [x for x in _adaylar[_i:] if not _makine({**_ek, _alan: x})["uygun"]]
+            r.kontrol(
+                f"makine:  {_alan} önerisi ve ardından gelenler geçiyor", not _dusen, f"→ düşen {_dusen}"
+            )
+            r.kontrol(
+                f"makine:  {_alan} önerisinden bir öncesi düşüyor ( 'en az' )",
+                _i > 0 and not _makine({**_ek, _alan: _adaylar[_i - 1]})["uygun"],
+            )
+
+    #  İki kiriş birden düşünce iki madde, her biri kendi önerisiyle;  hiçbir profil
+    #  yetmiyorsa ( şase 6.000:  NPU 200'de bile λ ω çizelgesinin dışında ) öneri uydurulmaz.
+    _mi = _makine({"yan_yatak": 60, "dikine_kiris": "30x15"}).get("maddeler") or []
+    r.kontrol(
+        "makine:  iki kiriş düşünce iki madde, her biri kendi önerisiyle",
+        len(_mi) == 2
+        and _mi[0]["neden"].startswith("Yan yatak")
+        and (_mi[0]["oneri"] or "").startswith("En az NPU 120 ")
+        and _mi[1]["neden"].startswith("Dikine kiriş")
+        and (_mi[1]["oneri"] or "").startswith("En az NPU 50 "),
+        f"→ {_mi}",
+    )
+    _yok = _makine({"sase_yuksekligi": 6000})
+    r.kontrol(
+        "makine:  yeten profil yoksa öneri yok",
+        _yok["uygun"] is False
+        and [m["oneri"] for m in _yok.get("maddeler") or []] == [None]
+        and "olmalı" not in _yok["metin"],
+        f"→ {_yok}",
+    )
+    _en_az = mukavemet._Makine._en_az_yeten
+    r.kontrol(
+        "makine:  'en az' eşiği — ardından yetmeyen gelen ilk yeten önerilmez",
+        _en_az([1, 2, 3, 4], lambda p: p in (2, 4)) == 4
+        and _en_az([1, 2, 3], lambda p: p >= 2) == 2
+        and _en_az([1, 2, 3], lambda p: p != 3) is None,
+    )
+
     #  4. Ray:  flanş ( σF ) düşerse "konsol aralığını küçültün" DENMEZ —
     #     konsol aralığı l flanş bağıntısına hiç girmez.
     _r = mukavemet.hesapla({"paten_balata_boyu": 20, "kabin_konsol_arasi": 1500})
