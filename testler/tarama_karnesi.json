@@ -473,9 +473,6 @@
    }
   },
   "450 Arka MD {'aski_orani': 1}": {
-   "kabin_ustu": {
-    "yazi_yanlis_aralikta": 1
-   },
    "kapi_kesiti": {
     "uzak_olcu": 3,
     "yazi_bitisik": 1
@@ -1529,17 +1526,11 @@
    }
   },
   "800 Arka Teleskopik 3 Kanat Sağ": {
-   "kabin_ustu": {
-    "maske_olcu_siliyor": 1
-   },
    "kapi_kesiti": {
     "uzak_olcu": 3
    }
   },
   "800 Arka Teleskopik 3 Kanat Sol": {
-   "kabin_ustu": {
-    "maske_olcu_siliyor": 1
-   },
    "kapi_kesiti": {
     "uzak_olcu": 3
    }
