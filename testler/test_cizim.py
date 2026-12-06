@@ -936,13 +936,20 @@ class KabinUstuYerlesim(unittest.TestCase):
     def test_siginma_sirasi_kirisin_icinde_degil(self):
         #  6 Ara:  kiriş iki C profil, arası boş;  profiller tek tek engelken sığınma alanının
         #  yatay sırası iki profilin arasına düşüyordu ( yazılar hiçbirine değmiyor, çizgi
-        #  kirişin boyunca ) — örnek makine dairesiz / daireli, gerçek 4815-6
+        #  kirişin boyunca ) — örnek makine dairesiz / daireli, gerçek 4815-6;  sığınma alanı
+        #  kirişe dayanınca alanın önü / arkası da kirişin içindeydi ( 450 Sol MD, 800 Arka 2:1 MD )
         from testler import altin_cizim
         from motor.uygulama import uygulama_hesabi
         from uclar import cizim_uclari, uygulama_istegi
 
         d = altin_cizim.duzenler()
-        for ad in ("örnek makine dairesiz", "örnek makine daireli", "gerçek 4815-6"):
+        for ad in (
+            "örnek makine dairesiz",
+            "örnek makine daireli",
+            "gerçek 4815-6",
+            "450 Sol MD",
+            "800 Arka 2:1 MD",
+        ):
             with self.subTest(ad=ad):
                 asansorler, ortak = uygulama_istegi.asansor_girdileri(d[ad])
                 s = uygulama_hesabi.hesapla_coklu(asansorler, ortak)

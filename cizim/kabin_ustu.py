@@ -1189,13 +1189,18 @@ def _siginma_olculeri(g, Y, e):
         kutular_ = [_yazi_kutusu(el) for el in yeni if el["uzunluk"] >= 1e-6]
         for i_, k_ in enumerate(kutular_):
             n += sum(1 for b in diger + engel + kutular_[i_ + 1 :] if ortusur(k_, b))
+        #  Çizgisi kirişin boyunca:  her yazı binmesinden ağır, kopuk zincirden hafif
+        if zarf is not None and zarf[1] <= kot_y <= zarf[3]:
+            n += 1e3
         return n + 1e6 * kopuk
 
-    adaylar = [
-        (ky, kx)
-        for ky in (sg[3] + 90, sg[1] - 90, sg[1] + 60, sg[3] - 110)
-        for kx in (sg[2] + 90, sg[0] - 90, sg[2] - 110, sg[0] + 60)
-    ]
+    #  Kirişin hemen önü ve arkası da aday ( sondan:  önceki düzenlerin yeri değişmesin ) —
+    #  sığınma alanı kirişe dayanınca alanın arkası / önü kirişin içine düşüyor ( 450 Sol MD )
+    zarf = geometri.sinir(kirisler) if kirisler else None
+    kotlar = [sg[3] + 90, sg[1] - 90, sg[1] + 60, sg[3] - 110]
+    if zarf is not None:
+        kotlar += [zarf[1] - 90, zarf[3] + 90]
+    adaylar = [(ky, kx) for ky in kotlar for kx in (sg[2] + 90, sg[0] - 90, sg[2] - 110, sg[0] + 60)]
     kot_y, kot_x = min(adaylar, key=lambda a: (puan(*a), adaylar.index(a)))
     return olculer(kot_y, kot_x)
 
