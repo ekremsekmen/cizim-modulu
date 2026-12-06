@@ -1142,8 +1142,14 @@ def _siginma_olculeri(g, Y, e):
     #  Tavanın dışındaki karşı ağırlık da ( blok, çerçeve, paten ):  zincirin
     #  ucundan taşan yazı arkadaki ağırlığa biniyordu — 21 Eki bulanık tarama,
     #  dar kuyuda arka ağırlık ( "70" ağırlık patenine )
+    #  KİRİŞİN ZARFI ( 6 Ara ):  kiriş iki C profil ( 50'şer ), arası boş;  profiller tek tek
+    #  engelken iki profilin arasına düşen yazı hiçbirine değmiyordu — çapraz kasnak yazıları
+    #  kirişten kendi kasnaklarına gidince sıra kirişin içine çıktı ( "650 500 120" profillerin
+    #  arasında, çizgisi kirişin boyunca ).  Kirişin tamamı tek engel
+    kirisler = [el for el in e if el.get("ad") == "sase_kiris"]
     engel = (
-        [geometri.sinir([el]) for el in e if el.get("ad") == "sase_kiris"]
+        [geometri.sinir([el]) for el in kirisler]
+        + ([geometri.sinir(kirisler)] if kirisler else [])
         + list(Y["engeller"])
         + [
             geometri.sinir([el])
