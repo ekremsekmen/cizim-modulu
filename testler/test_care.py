@@ -176,14 +176,14 @@ class Care(unittest.TestCase):
         öneri kalır ( _sirala — seçimde seçenek sırasıyla ilki ).  Çağıranın kullanamadığı öneri
         ( avan seçicisi elle açılan kapıyı kullanmaz ) secilebilir'le ÖNCE süzülür:  sonra
         süzülseydi kutunun önerisi hiç kalmazdı.  Kullanıcının çare kutusu süzmez ( secilebilir yok )."""
-        sorun = "Kat kapısının kanat cebi karşı ağırlık rayına çarpıyor."
+        metin = "Kat kapısının kanat cebi karşı ağırlık rayına çarpıyor."
 
         def secim(yeni):
             return {"anahtar": "kat_kapisi_tipi", "yeni": yeni, "gider": ["kapi"], "yontem": "seçim"}
 
         veri = {"asansorler": [{}], "proje_geneli": {}, "sabitler": {}, "asansor": 0}
         with (
-            mock.patch.object(care_uclari, "girdi_durumu", return_value=({"kapi": sorun}, {}, {})),
+            mock.patch.object(care_uclari, "girdi_durumu", return_value=({"kapi": metin}, {}, {})),
             mock.patch.object(cizim_uclari, "izli_sorunlar", return_value=({}, {}, set())),
             mock.patch.object(cizim_uclari, "genis_sorunlar", return_value=[]),
             mock.patch.object(care_uclari, "_son_degisiklikle", return_value=[]),
@@ -199,7 +199,7 @@ class Care(unittest.TestCase):
                 veri, secilebilir=lambda anahtar, yeni: not str(yeni).startswith("Manuel")
             )
         for r, beklenen in ((hepsi, ["Manuel Sağ"]), (suzulen, ["Otomatik Merkezi 4 Kanat"])):
-            self.assertEqual([c["metin"] for c in r["careler"]], [sorun])
+            self.assertEqual([c["metin"] for c in r["careler"]], [metin])
             self.assertEqual([o["yeni"] for o in r["careler"][0]["oneriler"]], beklenen)
 
     def test_sorun_varken_acik_eksi(self):
