@@ -849,6 +849,32 @@ class AvanSecici(unittest.TestCase):
         r2 = avan_secici.sec({**m, "kuyu_genisligi": int(r["gereken"][0]["yeni"])})
         self.assertEqual(r2["durum"], "uygun", r2)
 
+    @yavas("1,5 dk")
+    def test_kucultme_derinlikte_yerlesimle(self):
+        """6 Ara ( gece B/172 ):  450 kg makine daireli, kuyu 2040 × 1560 ( paketinki 1950 × 1700 ).
+        Uyarlama paketin derinliğinden başlıyor;  orada seçilen ağırlık rayı düzeni sığ kuyuda dışarı
+        taşıyor, küçültme derinliği yerleşimsiz indirdiği için 1630'da kalıyordu.  Yalnız tavan
+        gerekiyordu ( geniş kuyuda korkuluk 1,10 m ):  derinlik istenmez, istenen tavanla uygun."""
+        m = {
+            "beyan_yuku": "450",
+            "beyan_hizi": 1.0,
+            "kuyu_genisligi": 2040,
+            "kuyu_derinligi": 1560,
+            "durak_kotlari": "±0,00; +4,30; +8,60; +12,90; +17,20; +21,50; +25,80",
+            "kuyu_dibi_kotu": "-2,45",
+            "kuyu_tavani_kotu": "+29,49",
+            "mk_yok": False,
+            "md_zemini_kotu": "+28,44",
+            "kat_kapisi_tipi": "Otomatik Merkezi",
+            "kapi_genisligi": 900,
+        }
+        r = avan_secici.sec(m)
+        self.assertEqual(r["durum"], "gereken", r)
+        self.assertEqual([g["anahtar"] for g in r["gereken"]], ["kuyu_tavani_kotu"], r["gereken"])
+        self.temiz(r)
+        r2 = avan_secici.sec({**m, "kuyu_tavani_kotu": r["gereken"][0]["yeni"]})
+        self.assertEqual(r2["durum"], "uygun", r2)
+
     def test_elle_ayarlanan_olcu(self):
         """Kullanıcı ( 14 Kas ):  "ölçüye tıklayınca değiştirebilmem lazım — ray – kapı, karşı
         ağırlık – duvar".  Elle ayar ( m["ayar"] ) istekte AYNEN durur, sonuç yine doğrulanır;
