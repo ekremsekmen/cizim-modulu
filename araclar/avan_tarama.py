@@ -73,10 +73,15 @@ import yollar
 
 yollar.kur()
 
+from cizim import kabin_ustu
 from cizim import katlar
+from cizim import sorun
+from cizim import sorunlu
+from cizim import standart
 from motor.avan import tablolar
 from uclar import avan_secici
 from uclar import cizim_uclari
+from uclar import uygulama_istegi
 from uclar import uygulama_uclari
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -365,9 +370,75 @@ def guvenceler(m, r):
                     x.startswith("Korkuluk") or (a == "md_zemini_kotu" and sebep[0].startswith("Korkuluk"))
                     for x, a in zip(sebep, anahtarlar)
                 )
-                g3 = "G3K" if korkuluktan or _yerlesimi_korkuluk_aldi(r, r2) else "G3"
+                #  KORKULUK EŞİĞİ ( 6 Ara — gece B/73, B/42, B/83 ):  sebep revizyon kutusu da olabilir
+                #  ( korkuluk asılı parçadan içeri alınamaz ) — eşiğin geçilmesi kaçınılmazsa ( _esik_asilir )
+                esikten = (
+                    bool(sebep)
+                    and all(
+                        x.startswith(KORKULUK_ETKISI)
+                        or (a == "md_zemini_kotu" and sebep[0].startswith(KORKULUK_ETKISI))
+                        for x, a in zip(sebep, anahtarlar)
+                    )
+                    and _esik_asilir(r, k)
+                )
+                g3 = "G3K" if korkuluktan or esikten or _yerlesimi_korkuluk_aldi(r, r2) else "G3"
                 out.append((g3, f"{k} +{BUYUTME}:  {r2['durum']} {istenen}  ( {'; '.join(sebep)[:160]} )"))
     return out
+
+
+#  Kabin üstü korkuluğunun yerinden ve yüksekliğinden doğan sorunlar ( _esik_asilir ):  korkuluk –
+#  tavan parçası ( 1,10 m korkuluk tavana yaklaşır ) ve revizyon kutusu – tavan parçası ( kutu
+#  korkulukların içinin hepsinde — karar 10;  korkuluk asılı parçadan içeri alınamayınca kutu onun
+#  altına uzanır — kabin_ustu._asili_parcalardan_iceri )
+KORKULUK_ETKISI = ("Korkuluk", "Revizyon kutusu")
+
+
+def _korkuluk_paylari(r):
+    """Seçicinin "uygun" düzeninde kabin üstünün her kenarında küpeşte – duvar aralığının bir sonraki
+    korkuluk eşiğine payı ( mm ):  korkuluk yoksa boşluğun 0,30 m'ye ( korkuluk gerekir — TS EN 81-20
+    m.5.4.7.1 ), 0,70 m korkulukta küpeşte – duvarın ( boş + içeri ) 0,50 m'ye ( korkuluk 1,10 m olur —
+    m.5.4.7.4 b );  1,10 m korkulukta ve komşu asansörün açık yanında sınır yok ( inf ).  Döner
+    { yan:  pay } ya da None ( çizim girdisi kurulamadı )."""
+    v = copy.deepcopy(r["istek"])
+    try:
+        asansorler, ortak = uygulama_istegi.asansor_girdileri(copy.deepcopy(v))
+        with sorunlu.kip():
+            g, _h = cizim_uclari.girdiler(v, asansorler, ortak, None, "TARAMA")[0]
+            if g is None:
+                return None
+            kenarlar = kabin_ustu.yerlesim(g)["kenarlar"]
+    except sorun.BILINEN:
+        return None
+    paylar = {}
+    for yan, k in kenarlar.items():
+        if k.get("acik"):
+            paylar[yan] = math.inf
+        elif not k["gerekli"]:
+            paylar[yan] = standart.KORKULUK_BOSLUK - k["bos"]
+        elif k["yukseklik"] == standart.KORKULUK_ALCAK:
+            paylar[yan] = standart.KORKULUK_YUKSEKLIK_SINIRI - (k["bos"] + k["iceri"])
+        else:
+            paylar[yan] = math.inf
+    return paylar
+
+
+def _esik_asilir(r, k):
+    """KORKULUK EŞİĞİ KAÇINILMAZ ( 6 Ara — gece B/73, B/42, B/83 ):  "uygun" düzen ( r ) k ekseninde
+    BUYUTME kadar büyüyünce fazla yer hangi yana verilse bir kenar korkuluk eşiğini geçer mi
+    ( _korkuluk_paylari ).  Genişlikte fazla yer iki yana dağılır ( kabinin yeri ):  iki yanın payı
+    toplamı BUYUTME'den azsa.  Derinlikte kabinin önü kapı çizgisine bağlıdır ( ön kenar kapı ),
+    fazla yer arkaya gider:  arka kenarın payı.  Gecenin 4 – 6 Ara G3 bulgularının altısında
+    ( B/73, B/42 ×2, B/83 ) dar düzende iki yan korkuluğun 0,50 m'ye payı toplam 50 – 75 mm,
+    arkanınki 40 – 90 mm'ydi.  B/73 ( 1.880 → 1.980 ):  dar düzende sol korkuluk regülatörün altından
+    143 mm içeri alınmış ( küpeşte – duvar 468 );  geniş kuyuda 0,70 m kalsın diye ancak 95 mm
+    alınabiliyor, revizyon kutusu regülatörün altına uzanıyor ( 215 mm < 500 );  içeri alınsa korkuluk
+    1,10 m olur, tavana 95 mm < 300 kalır ( kabin üç yerde de sınandı ) — fazla yer GERÇEKTEN zarar
+    veriyordu."""
+    paylar = _korkuluk_paylari(r)
+    if paylar is None:
+        return False
+    yanlar = ("Sol", "Sağ") if k == "kuyu_genisligi" else ("Arka",)
+    return sum(max(0.0, paylar.get(y, math.inf)) for y in yanlar) < BUYUTME
 
 
 def _yerlesim_adi(r):

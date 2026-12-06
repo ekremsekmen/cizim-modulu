@@ -1,6 +1,8 @@
 """GELİŞTİRME ARAÇLARI ( araclar/ ) — taramanın hüküm karşılaştırması bir
 değişikliği kaçırırsa tarama boşuna "geçti" der."""
 
+import copy
+import math
 import os
 import unittest
 
@@ -20,6 +22,7 @@ from cizim import girdi
 from cizim import kuyu_dibi
 from cizim import kuyu_kesiti
 from cizim import pafta
+from cizim import standart
 from testler import test_yerlesim_saglamligi
 from uclar import avan_secici
 from uclar import care_uclari
@@ -329,6 +332,61 @@ class DogrulukOlcumu(unittest.TestCase):
             with self.subTest(r2["denenen"][0]["nedenler"], yerlesim=r2["yerlesim"]):
                 with mock.patch.object(avan_secici, "sec", return_value=r2):
                     self.assertEqual([x[0] for x in avan_tarama.guvenceler(m, uygun)], [beklenen] * 2)
+
+    def test_korkuluk_esigi_kacinilmazsa_g3k(self):
+        """6 Ara gece ( B/73, B/42, B/83 ):  büyütmede yalnız revizyon kutusu – tavan sorunu çıkıyor
+        ( korkuluk asılı parçadan içeri alınamaz ).  Fazla yer hangi yana verilse bir kenar korkuluk
+        eşiğini geçiyorsa ( genişlikte iki yanın payı toplamı, derinlikte arkanınki BUYUTME'den az )
+        G3K ( rapor );  pay yetiyorsa ya da sebep başka bir şeyse G3.  "Korkuluk" sebebi eskisi gibi
+        paya bakılmadan G3K."""
+        m = {"kuyu_genisligi": 1880, "kuyu_derinligi": 2400}
+        uygun = {"durum": "uygun", "istek": {"asansorler": [{"agirlik_yeri": "Sağ"}]}}
+        revizyon = "Revizyon kutusu – tavan parçası:  regülatör, 215 mm < 500 mm"
+        korkuluk = "Korkuluk – tavan parçası:  kuyu tavanı, 105 mm < 300 mm"
+        sigmiyor = "Bu kabin ve karşı ağırlığı daha küçük kuyuya sığmıyor."
+
+        def gereken(*sebepler):
+            return {
+                "durum": "gereken",
+                "gereken": [
+                    {"anahtar": a, "eski": "0", "yeni": "1", "sebep": s}
+                    for a, s in zip(("kuyu_tavani_kotu", "kuyu_derinligi"), sebepler)
+                ],
+            }
+
+        for sebepler, paylar, beklenen in (
+            #  Gecenin altı bulgusunun aralığında:  iki yan 40 + 25 < 100, arka 60 < 100
+            ((revizyon,), {"Sol": 40.0, "Sağ": 25.0, "Arka": 60.0, "Ön": math.inf}, ["G3K", "G3K"]),
+            #  Genişlikte pay yetiyor ( 70 + 40 ), derinlikte yetmiyor
+            ((revizyon,), {"Sol": 70.0, "Sağ": 40.0, "Arka": 40.0}, ["G3", "G3K"]),
+            #  1,10 m korkuluk ya da komşunun açık yanı:  eşik yok
+            ((revizyon,), {"Sol": math.inf, "Sağ": 25.0, "Arka": math.inf}, ["G3", "G3"]),
+            #  Sebep korkuluk değil ya da yalnız o değil
+            ((sigmiyor,), {"Sol": 0.0, "Sağ": 0.0, "Arka": 0.0}, ["G3", "G3"]),
+            ((revizyon, sigmiyor), {"Sol": 0.0, "Sağ": 0.0, "Arka": 0.0}, ["G3", "G3"]),
+            #  Korkuluk sebebi ( 30 Kas kuralı ):  paya bakılmaz
+            ((korkuluk,), {"Sol": 300.0, "Sağ": 300.0, "Arka": 300.0}, ["G3K", "G3K"]),
+        ):
+            with self.subTest(sebepler=[s[:20] for s in sebepler], paylar=paylar):
+                with (
+                    mock.patch.object(avan_secici, "sec", return_value=gereken(*sebepler)),
+                    mock.patch.object(avan_tarama, "_korkuluk_paylari", return_value=paylar),
+                ):
+                    self.assertEqual([x[0] for x in avan_tarama.guvenceler(m, uygun)], beklenen)
+
+    def test_korkuluk_paylari_gercek_paketle(self):
+        """_korkuluk_paylari seçicinin isteğinden çizim girdisini kurar ( uygulama_istegi,
+        cizim_uclari, kabin_ustu ):  paketin kendi kuyusunda her kenarın payı ya sınırsız ya da en
+        çok 0,30 m'dir;  isteği değiştirmez."""
+        t = avan_secici.paketler()[(630, True)]
+        istek = avan_secici._istek(t, avan_tarama._paket_mimarisi(t))
+        once = copy.deepcopy(istek)
+        paylar = avan_tarama._korkuluk_paylari({"istek": istek})
+        self.assertIsNotNone(paylar)
+        self.assertTrue({"Sol", "Sağ", "Arka"} <= set(paylar), paylar)
+        for yan, pay in paylar.items():
+            self.assertTrue(pay == math.inf or pay <= standart.KORKULUK_BOSLUK, (yan, pay))
+        self.assertEqual(istek, once)
 
     def test_buyutme_guvencesi_degismez(self):
         """G3 / G4 ( 27 Kas — planın Adım 6'sı ):  dar eksende bozulursa ihlal ( tarama BAŞARISIZ );
