@@ -914,7 +914,7 @@
   "durum": "uygun"
  },
  "kapi|450-md|Otomatik Merkezi|900": {
-  "agirlik": "Sağ",
+  "agirlik": "Arka",
   "durum": "uygun"
  },
  "kapi|450-md|Teleskopik Sol|1000": {
@@ -1375,7 +1375,7 @@
   "gereken": [
    [
     "kuyu_derinligi",
-    2390.0
+    2370.0
    ]
   ],
   "yeniden": "uygun"
@@ -1386,7 +1386,7 @@
   "gereken": [
    [
     "kuyu_derinligi",
-    2390.0
+    2370.0
    ]
   ],
   "yeniden": "uygun"
@@ -1413,7 +1413,7 @@
   "gereken": [
    [
     "kuyu_derinligi",
-    2390.0
+    2370.0
    ]
   ],
   "yeniden": "uygun"
@@ -1424,7 +1424,7 @@
   "gereken": [
    [
     "kuyu_derinligi",
-    2390.0
+    2370.0
    ]
   ],
   "yeniden": "uygun"
@@ -1451,7 +1451,7 @@
   "gereken": [
    [
     "kuyu_derinligi",
-    2390.0
+    2370.0
    ]
   ],
   "yeniden": "uygun"
@@ -1462,7 +1462,7 @@
   "gereken": [
    [
     "kuyu_derinligi",
-    2390.0
+    2370.0
    ]
   ],
   "yeniden": "uygun"
@@ -1489,7 +1489,7 @@
   "gereken": [
    [
     "kuyu_derinligi",
-    2390.0
+    2370.0
    ]
   ],
   "yeniden": "uygun"
@@ -1500,7 +1500,7 @@
   "gereken": [
    [
     "kuyu_derinligi",
-    2390.0
+    2370.0
    ]
   ],
   "yeniden": "uygun"
@@ -1528,53 +1528,31 @@
   "yeniden": "uygun"
  },
  "kuyu|1250-md|g-200|d+300|k0": {
-  "agirlik": "Sağ",
-  "durum": "gereken",
-  "gereken": [
-   [
-    "kuyu_genisligi",
-    1910.0
-   ]
-  ],
-  "yeniden": "uygun"
+  "agirlik": "Arka",
+  "durum": "uygun"
  },
  "kuyu|1250-md|g-200|d+300|k1": {
-  "agirlik": "Sağ",
-  "durum": "gereken",
-  "gereken": [
-   [
-    "kuyu_genisligi",
-    1910.0
-   ]
-  ],
-  "yeniden": "uygun"
+  "agirlik": "Arka",
+  "durum": "uygun"
  },
  "kuyu|1250-md|g-200|d-100|k0": {
-  "agirlik": "Sağ",
+  "agirlik": "Arka",
   "durum": "gereken",
   "gereken": [
    [
-    "kuyu_genisligi",
-    1910.0
-   ],
-   [
     "kuyu_derinligi",
-    2390.0
+    2640.0
    ]
   ],
   "yeniden": "uygun"
  },
  "kuyu|1250-md|g-200|d-100|k1": {
-  "agirlik": "Sağ",
+  "agirlik": "Arka",
   "durum": "gereken",
   "gereken": [
    [
-    "kuyu_genisligi",
-    1910.0
-   ],
-   [
     "kuyu_derinligi",
-    2390.0
+    2640.0
    ]
   ],
   "yeniden": "uygun"
@@ -1601,7 +1579,7 @@
   "gereken": [
    [
     "kuyu_derinligi",
-    2390.0
+    2370.0
    ]
   ],
   "yeniden": "uygun"
@@ -1612,7 +1590,7 @@
   "gereken": [
    [
     "kuyu_derinligi",
-    2390.0
+    2370.0
    ]
   ],
   "yeniden": "uygun"
@@ -1639,7 +1617,7 @@
   "gereken": [
    [
     "kuyu_derinligi",
-    2390.0
+    2370.0
    ]
   ],
   "yeniden": "uygun"
@@ -1650,7 +1628,7 @@
   "gereken": [
    [
     "kuyu_derinligi",
-    2390.0
+    2370.0
    ]
   ],
   "yeniden": "uygun"
@@ -1677,7 +1655,7 @@
   "gereken": [
    [
     "kuyu_derinligi",
-    2390.0
+    2370.0
    ]
   ],
   "yeniden": "uygun"
@@ -1688,7 +1666,7 @@
   "gereken": [
    [
     "kuyu_derinligi",
-    2390.0
+    2370.0
    ]
   ],
   "yeniden": "uygun"
@@ -1715,7 +1693,7 @@
   "gereken": [
    [
     "kuyu_derinligi",
-    2390.0
+    2370.0
    ]
   ],
   "yeniden": "uygun"
@@ -1726,7 +1704,7 @@
   "gereken": [
    [
     "kuyu_derinligi",
-    2390.0
+    2370.0
    ]
   ],
   "yeniden": "uygun"
@@ -1754,53 +1732,31 @@
   "yeniden": "uygun"
  },
  "kuyu|1250|g-200|d+300|k0": {
-  "agirlik": "Sağ",
-  "durum": "gereken",
-  "gereken": [
-   [
-    "kuyu_genisligi",
-    1930.0
-   ]
-  ],
-  "yeniden": "uygun"
+  "agirlik": "Arka",
+  "durum": "uygun"
  },
  "kuyu|1250|g-200|d+300|k1": {
-  "agirlik": "Sağ",
-  "durum": "gereken",
-  "gereken": [
-   [
-    "kuyu_genisligi",
-    1930.0
-   ]
-  ],
-  "yeniden": "uygun"
+  "agirlik": "Arka",
+  "durum": "uygun"
  },
  "kuyu|1250|g-200|d-100|k0": {
-  "agirlik": "Sağ",
+  "agirlik": "Arka",
   "durum": "gereken",
   "gereken": [
    [
-    "kuyu_genisligi",
-    1930.0
-   ],
-   [
     "kuyu_derinligi",
-    2390.0
+    2630.0
    ]
   ],
   "yeniden": "uygun"
  },
  "kuyu|1250|g-200|d-100|k1": {
-  "agirlik": "Sağ",
+  "agirlik": "Arka",
   "durum": "gereken",
   "gereken": [
    [
-    "kuyu_genisligi",
-    1930.0
-   ],
-   [
     "kuyu_derinligi",
-    2390.0
+    2630.0
    ]
   ],
   "yeniden": "uygun"
@@ -2067,14 +2023,7 @@
  },
  "kuyu|1600-md|g-200|d-100|k0": {
   "agirlik": "Sağ",
-  "durum": "gereken",
-  "gereken": [
-   [
-    "kuyu_genisligi",
-    2160.0
-   ]
-  ],
-  "yeniden": "uygun"
+  "durum": "uygun"
  },
  "kuyu|1600|g+0|d+300|k0": {
   "agirlik": "Sağ",
@@ -2094,25 +2043,11 @@
  },
  "kuyu|1600|g-200|d+300|k0": {
   "agirlik": "Sağ",
-  "durum": "gereken",
-  "gereken": [
-   [
-    "kuyu_genisligi",
-    2160.0
-   ]
-  ],
-  "yeniden": "uygun"
+  "durum": "uygun"
  },
  "kuyu|1600|g-200|d-100|k0": {
   "agirlik": "Sağ",
-  "durum": "gereken",
-  "gereken": [
-   [
-    "kuyu_genisligi",
-    2160.0
-   ]
-  ],
-  "yeniden": "uygun"
+  "durum": "uygun"
  },
  "kuyu|2000-md|g+0|d+300|k0": {
   "agirlik": "Arka",
@@ -2124,7 +2059,7 @@
   "gereken": [
    [
     "kuyu_derinligi",
-    3080.0
+    3060.0
    ]
   ],
   "yeniden": "uygun"
@@ -2139,7 +2074,7 @@
   "gereken": [
    [
     "kuyu_derinligi",
-    3080.0
+    3060.0
    ]
   ],
   "yeniden": "uygun"
@@ -2154,7 +2089,7 @@
   "gereken": [
    [
     "kuyu_derinligi",
-    3080.0
+    3060.0
    ]
   ],
   "yeniden": "uygun"
@@ -2169,7 +2104,7 @@
   "gereken": [
    [
     "kuyu_derinligi",
-    3080.0
+    3060.0
    ]
   ],
   "yeniden": "uygun"
@@ -2184,7 +2119,7 @@
   "gereken": [
    [
     "kuyu_derinligi",
-    3080.0
+    3060.0
    ]
   ],
   "yeniden": "uygun"
@@ -2199,7 +2134,7 @@
   "gereken": [
    [
     "kuyu_derinligi",
-    3080.0
+    3060.0
    ]
   ],
   "yeniden": "uygun"
@@ -2214,7 +2149,7 @@
   "gereken": [
    [
     "kuyu_derinligi",
-    3080.0
+    3060.0
    ]
   ],
   "yeniden": "uygun"
@@ -2229,7 +2164,7 @@
   "gereken": [
    [
     "kuyu_derinligi",
-    3080.0
+    3060.0
    ]
   ],
   "yeniden": "uygun"
@@ -2240,14 +2175,7 @@
  },
  "kuyu|2500-md|g-200|d-100|k0": {
   "agirlik": "Sağ",
-  "durum": "gereken",
-  "gereken": [
-   [
-    "kuyu_derinligi",
-    3080.0
-   ]
-  ],
-  "yeniden": "uygun"
+  "durum": "uygun"
  },
  "kuyu|2500|g+0|d+300|k0": {
   "agirlik": "Sağ",
@@ -2259,7 +2187,7 @@
   "gereken": [
    [
     "kuyu_derinligi",
-    3080.0
+    3060.0
    ]
   ],
   "yeniden": "uygun"
@@ -2274,7 +2202,7 @@
   "gereken": [
    [
     "kuyu_derinligi",
-    3080.0
+    3060.0
    ]
   ],
   "yeniden": "uygun"
@@ -2285,14 +2213,7 @@
  },
  "kuyu|2500|g-200|d-100|k0": {
   "agirlik": "Sağ",
-  "durum": "gereken",
-  "gereken": [
-   [
-    "kuyu_derinligi",
-    3080.0
-   ]
-  ],
-  "yeniden": "uygun"
+  "durum": "uygun"
  },
  "kuyu|450-md|g+0|d+300|k0": {
   "agirlik": "Arka",
