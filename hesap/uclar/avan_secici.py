@@ -529,10 +529,16 @@ def _oneri_sec(v, kapi_kilidi=False, bina_once=False, yalniz_yerlesim=False, kil
     sorunu yalnız kabini küçülterek çözülür hâle getirir ( kabin değişmez → çıkmaz );  aynı
     aday bu sırayla bir kez daha denenir ( _sec.yerlesim )."""
 
+    def secilebilir(anahtar, yeni):
+        return _kullanilir(anahtar, yeni, anahtar in care_uclari.BINA, v, kapi_kilidi, yalniz_yerlesim, kilit)
+
     def oneriler_(zincir):
-        #  Çare araması seçicinin uyarlama aşamasının parçası:  kendi aşamaları ve sınamaları ekrana gitmez
+        #  Çare araması seçicinin uyarlama aşamasının parçası:  kendi aşamaları ve sınamaları ekrana gitmez.
+        #  Seçicinin kullanamadığı öneriler çare bulucuda, kutu başına teke inmeden süzülür ( secilebilir )
         with asamalar.sessiz():
-            careler = care_uclari.coz(v, 0, None, _CareButcesi(), zincir=zincir, cift=False)["careler"]
+            careler = care_uclari.coz(
+                v, 0, None, _CareButcesi(), zincir=zincir, cift=False, secilebilir=secilebilir
+            )["careler"]
         return _suz(careler, v, kapi_kilidi, yalniz_yerlesim, kilit)
 
     #  Yeni sorun açmayan öneri yoksa yeni sorun açanı ( zincir — care_uclari.coz ):  açtığı sorunu
@@ -551,22 +557,28 @@ def _suz(careler, v, kapi_kilidi, yalniz_yerlesim, kilit):
         o
         for c in careler
         for o in c["oneriler"]
-        if o["anahtar"] not in SABIT
-        #  Kullanıcının elle ayarladığı ölçü ( ayarlar ):  çare onu değiştirmez
-        and o["anahtar"] not in kilit
-        #  yalniz_yerlesim:  mimardan ölçü istenmez ( dar kuyuda önce kaçıklıklarla sığdırma )
-        and not (yalniz_yerlesim and o["bina"])
-        and not str(o["yeni"]).startswith("Manuel")
-        #  Trafik hesabının kapısı ( beyan ):  çare kapının ailesini değiştirmez ( 3 kanat olur )
-        and not (
-            kapi_kilidi
-            and o["anahtar"] == "kat_kapisi_tipi"
-            and kapi_ailesi(o["yeni"])
-            != kapi_ailesi(
-                v["asansorler"][0].get("kat_kapisi_tipi") or alanlar.ALAN["kat_kapisi_tipi"].varsayilan
-            )
-        )
+        if _kullanilir(o["anahtar"], o["yeni"], o["bina"], v, kapi_kilidi, yalniz_yerlesim, kilit)
     ]
+
+
+def _kullanilir(anahtar, yeni, bina, v, kapi_kilidi, yalniz_yerlesim, kilit):
+    """Çare bulucunun bir önerisini ( anahtar → yeni ) seçici kullanabilir mi ( _suz;  çare bulucu
+    da öneriler kutu başına teke inmeden önce sorar — care_uclari.coz secilebilir )."""
+    return (
+        anahtar not in SABIT
+        #  Kullanıcının elle ayarladığı ölçü ( ayarlar ):  çare onu değiştirmez
+        and anahtar not in kilit
+        #  yalniz_yerlesim:  mimardan ölçü istenmez ( dar kuyuda önce kaçıklıklarla sığdırma )
+        and not (yalniz_yerlesim and bina)
+        and not str(yeni).startswith("Manuel")
+        #  Trafik hesabının kapısı ( beyan ):  çare beyan edilen kapı tipini değiştirmez — ailesini,
+        #  kanat sayısını, açılış yönünü ( test_kapi_beyani;  avan taraması beyanı aynen ister ).
+        #  6 Ara'ya dek kural yalnız aileyi kilitliyordu ( "3 kanat olur" ), ama çare bulucunun kutu
+        #  başına tek önerisi elle açılan kapı çıkınca aile içindeki öneri seçiciye ulaşmıyordu;
+        #  ulaşınca ( secilebilir ) taramanın 23 kapı senaryosunda beyan kapı 3 / 4 kanada, açılışı
+        #  öbür yana dönüyordu
+        and not (kapi_kilidi and anahtar == "kat_kapisi_tipi")
+    )
 
 
 def _uyarla(v, d, sina, kapi_kilidi=False, bina_once=False, yalniz_yerlesim=False, adim=AZAMI_ADIM):
@@ -1627,11 +1639,20 @@ def _arka_adayi(taslak, m):
     """Paketin yandaki karşı ağırlığını arkaya alan aday ( ek girdiler ) ya da None:  paketin
     ağırlığı zaten arkada.  Programın arka yerleşim kuralları ( cizim/kopru ):  2:1 askıda
     kasnaklar kabin üstünde ( çapraz ), makine dairesizde makine duvardan duvara kirişe oturur
-    ( yük bina yapısına ).  Kabin ortalanır;  kalanı uyarlama bulur ( kapı kaçıklığı … )."""
+    ( yük bina yapısına ).  Kabin ortalanır;  kalanı uyarlama bulur ( kapı kaçıklığı … ).
+
+    PAKETİN RAY – DUVAR ÖLÇÜSÜ YAN DUVARINDIR ( 6 Ara — gece B/29, B/182 ):  1250 kg paketleri
+    ağırlık rayı – duvarı 165 girer;  yandaki ağırlıkta yan duvara uzaklıktır.  Arkada aynı kutu
+    arka duvara uzaklık olur:  ağırlık arka duvara çakılı kalıyor, kuyu derinleştikçe kabinden
+    uzaklaşıyordu — 2:1'de kabin halatının bağlantısı ( H, P'nin kabin eksenine göre aynası ) ön
+    duvarın dışına düştü ( kuyu 3.320:  y −255 ).  Arkada ağırlığın yeri programın arka kuralından
+    ( cizim/kopru — 2:1 arka_aski.agirlik_ray_duvari, 1:1 kabine göre ):  kutu boşaltılır."""
     a = taslak["asansor"]
     if a.get("agirlik_yeri", alanlar.ALAN["agirlik_yeri"].varsayilan) == "Arka":
         return None
     ek = {"agirlik_yeri": "Arka", "kabin_yana_kaciklik": 0}
+    if a.get("agirlik_ray_duvar") not in (None, ""):
+        ek["agirlik_ray_duvar"] = ""
     if _etkin_aski(taslak, m) == "2":
         ek["aski_duzeni"] = "Kabin üstü"
     if m.get("mk_yok") in (True, "true"):

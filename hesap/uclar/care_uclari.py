@@ -808,7 +808,7 @@ def _taramayla(veri, i, once, sorunlar, degerler, gizli, alan, butce, cozulen, o
     return kabul
 
 
-def coz(veri, i=0, onceki=None, butce=None, zincir=False, cift=True):
+def coz(veri, i=0, onceki=None, butce=None, zincir=False, cift=True, secilebilir=None):
     """Aktif asansörün her sorununun doğrulanmış çareleri:
     { careler:  [ { metin , oneriler:  [ … ] } ] , sinama , tamamlandi , neden , sure }.
     tamamlandi:  arama bütçeye ( neden "sinama" ) ya da güvenlik süresine
@@ -822,7 +822,13 @@ def coz(veri, i=0, onceki=None, butce=None, zincir=False, cift=True):
     kutusunda ( api_care ) yeni sorun açan öneri gösterilmez.
 
     cift:  tek seçimin gideremediği sorunda seçim çiftleri de denenir ( SECIM_CIFTLERI;  öneri
-    ikinci kutuyu "ek"te taşır ).  Avan seçicisi istemez:  öneriyi tek kutu olarak uygular."""
+    ikinci kutuyu "ek"te taşır ).  Avan seçicisi istemez:  öneriyi tek kutu olarak uygular.
+
+    secilebilir ( YALNIZ SEÇİCİ — 6 Ara, gece B/29 ):  ( anahtar , yeni ) → çağıranın kullanabileceği
+    öneri mi.  Öneriler kutu başına teke indirilmeden ( _sirala ) ÖNCE süzülür:  kapı cebinde
+    "Manuel Sağ" ile "Otomatik Merkezi 4 Kanat" ikisi de sorunu gideriyordu, sıralama seçenek
+    sırasıyla ilkini ( elle açılan ) tutuyordu;  seçici elle açılan kapıyı atınca ( avan_secici.
+    _suz ) kapı önerisi hiç kalmıyor, kuyu genişletiliyordu.  Kullanıcının çare kutusu süzmez."""
     t0 = time.monotonic()
     butce = butce or Butce()
     ilk = butce.kalan
@@ -846,6 +852,8 @@ def coz(veri, i=0, onceki=None, butce=None, zincir=False, cift=True):
     kabul += _taramayla(veri, i, once, sorunlar, degerler, gizli, alan, butce, cozulen, ortulu)
     #  Kasnak alt sınırı bütün yollarda ( son değişiklik, tarama da ) — KASNAKLAR
     kabul = [c for c in kabul if _tabanin_ustunde(c["anahtar"], c["yeni"], taban)]
+    if secilebilir is not None:
+        kabul = [c for c in kabul if secilebilir(c["anahtar"], c["yeni"])]
     careler = []
     for kim, metin in once[0].items():
         oneriler = _sirala([c for c in kabul if kim in c["gider"]], degerler)

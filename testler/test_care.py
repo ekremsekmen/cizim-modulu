@@ -171,6 +171,37 @@ class Care(unittest.TestCase):
                         self.assertFalse(s["kotu"])
                         self.assertNotIn(o["anahtar"], care_uclari.DISI)
 
+    def test_secilebilir_kutu_teke_inmeden_suzer(self):
+        """6 Ara ( gece B/29 ):  aynı kutunun iki seçimi aynı sorunu gideriyor;  kutu başına tek
+        öneri kalır ( _sirala — seçimde seçenek sırasıyla ilki ).  Çağıranın kullanamadığı öneri
+        ( avan seçicisi elle açılan kapıyı kullanmaz ) secilebilir'le ÖNCE süzülür:  sonra
+        süzülseydi kutunun önerisi hiç kalmazdı.  Kullanıcının çare kutusu süzmez ( secilebilir yok )."""
+        sorun = "Kat kapısının kanat cebi karşı ağırlık rayına çarpıyor."
+
+        def secim(yeni):
+            return {"anahtar": "kat_kapisi_tipi", "yeni": yeni, "gider": ["kapi"], "yontem": "seçim"}
+
+        veri = {"asansorler": [{}], "proje_geneli": {}, "sabitler": {}, "asansor": 0}
+        with (
+            mock.patch.object(care_uclari, "girdi_durumu", return_value=({"kapi": sorun}, {}, {})),
+            mock.patch.object(cizim_uclari, "izli_sorunlar", return_value=({}, {}, set())),
+            mock.patch.object(cizim_uclari, "genis_sorunlar", return_value=[]),
+            mock.patch.object(care_uclari, "_son_degisiklikle", return_value=[]),
+            mock.patch.object(care_uclari, "_turevle", return_value=[]),
+            mock.patch.object(
+                care_uclari, "_secimle", return_value=[secim("Manuel Sağ"), secim("Otomatik Merkezi 4 Kanat")]
+            ),
+            mock.patch.object(care_uclari, "_ciftle", return_value=[]),
+            mock.patch.object(care_uclari, "_taramayla", return_value=[]),
+        ):
+            hepsi = care_uclari.coz(veri)
+            suzulen = care_uclari.coz(
+                veri, secilebilir=lambda anahtar, yeni: not str(yeni).startswith("Manuel")
+            )
+        for r, beklenen in ((hepsi, ["Manuel Sağ"]), (suzulen, ["Otomatik Merkezi 4 Kanat"])):
+            self.assertEqual([c["metin"] for c in r["careler"]], [sorun])
+            self.assertEqual([o["yeni"] for o in r["careler"][0]["oneriler"]], beklenen)
+
     def test_sorun_varken_acik_eksi(self):
         for vaka in VAKALAR:
             veri, _r = self.coz(*vaka)

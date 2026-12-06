@@ -354,6 +354,46 @@ class AvanSecici(unittest.TestCase):
             ["Teleskopik", "Otomatik Merkezi", "Manuel"],
         )
 
+    def test_care_onerisinin_secicide_kullanilmasi(self):
+        """Seçicinin çare önerisi süzgeci ( _kullanilir — çare bulucu da kutu başına teke inmeden
+        önce sorar ):  elle açılan kapı hiç;  beyan edilen kapı tipi ( trafik hesabının ) aynen —
+        aile içinde kanat sayısı ve açılış yönü de değişmez ( 6 Ara );  beyan yoksa kapı seçilir."""
+        v = {"asansorler": [{"kat_kapisi_tipi": "Otomatik Merkezi"}], "proje_geneli": {}}
+
+        def kullanilir(anahtar, yeni, kapi_kilidi=False, kilit=frozenset(), yalniz_yerlesim=False):
+            bina = anahtar in care_uclari.BINA
+            return avan_secici._kullanilir(anahtar, yeni, bina, v, kapi_kilidi, yalniz_yerlesim, kilit)
+
+        self.assertTrue(kullanilir("kat_kapisi_tipi", "Otomatik Merkezi 4 Kanat"))
+        self.assertTrue(kullanilir("kat_kapisi_tipi", "Teleskopik 3 Kanat Sol"))
+        self.assertFalse(kullanilir("kat_kapisi_tipi", "Manuel Sağ"))
+        for yeni in ("Otomatik Merkezi 4 Kanat", "Teleskopik Sol", "Manuel Sol"):
+            with self.subTest(yeni):
+                self.assertFalse(kullanilir("kat_kapisi_tipi", yeni, kapi_kilidi=True))
+        #  Kapı kilidi öbür kutuları bağlamaz;  elle ayarlanan kutu ve yalnız yerleşimde bina ölçüsü bağlar
+        self.assertTrue(kullanilir("kabin_yana_kaciklik", 30, kapi_kilidi=True))
+        self.assertFalse(kullanilir("kabin_yana_kaciklik", 30, kilit=frozenset({"kabin_yana_kaciklik"})))
+        self.assertFalse(kullanilir("kuyu_genisligi", 2000, yalniz_yerlesim=True))
+        self.assertTrue(kullanilir("kuyu_genisligi", 2000))
+
+    def test_arka_adayi_paketin_yan_ray_duvarini_almaz(self):
+        """6 Ara ( gece B/29, B/182 ):  1250 kg paketlerinin ağırlık rayı – duvarı ( 165 ) yandaki
+        ağırlığın yan duvarınadır.  Arka aday onu almaz ( boş — programın arka kuralı:  cizim/kopru );
+        almıyordu:  ağırlık arka duvara çakılı kalıyor, derin kuyuda kabin halatının bağlantısı ön
+        duvarın dışına düşüyordu.  Ölçüsü verilmemiş pakette kutu eklenmez."""
+        for t in PAKETLER.values():
+            if "acik_bolumler" in t:
+                continue
+            with self.subTest(t["kimlik"]):
+                m = mimari(t)
+                ek = avan_secici._arka_adayi(t, m)
+                self.assertEqual(ek["agirlik_yeri"], "Arka")
+                verilmis = t["asansor"].get("agirlik_ray_duvar") not in (None, "")
+                self.assertEqual("agirlik_ray_duvar" in ek, verilmis, ek)
+                a = avan_secici._istek(t, m, ek)["asansorler"][0]
+                self.assertIn(a.get("agirlik_ray_duvar"), (None, ""))
+        self.assertEqual(PAKETLER[(1250, True)]["asansor"]["agirlik_ray_duvar"], "165")
+
     def test_sigmayan_kuyu(self):
         """Kabinden dar kuyu:  asansör dönmez."""
         t = PAKETLER[(630, True)]
