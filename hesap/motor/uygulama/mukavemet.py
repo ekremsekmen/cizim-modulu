@@ -947,8 +947,36 @@ class _Makine:
     def _kolon_burkulmasi(self):
         """Kaidenin dikine kirişleri ( kolonlar ) — yalnız makine dairesinde."""
         g, o, O = self.g, self.o, self.O
-        self.L1 = L1 = g["sase_yuksekligi"]
-        self.A = A = mukavemet_tablolari.npu(g["dikine_kiris"], "A") * 100  # cm² → mm²
+        self.L1 = g["sase_yuksekligi"]
+        #  EN YÜKLÜ KOLON:  yük iki mesnede FA · FB olarak dağılır;  X = L − 335
+        #  kabulünde yük hep B'ye yakındı ( FB büyük ) ve bağıntı FB'yi okuyordu.
+        #  Yükün yeri çizimden gelince A'ya yakın da olabilir:  büyüğü alınır.
+        self.F_kolon = max(self.FA, self.FB)
+        self.A, self.imin, self.eksen, self.lam_ham, self.lam, self.omega, self.sigma_b = self._burkulma(
+            g["dikine_kiris"]
+        )
+        self.burkulma_uygun = self.sigma_b is not None and 0 <= self.sigma_b <= O["sigma_em"]
+        #  σem de kaydedilir:  hükmün sınırıdır ve ofis sabitidir.
+        _kay(
+            o,
+            "makine",
+            k1=self.k1,
+            A=self.A,
+            imin=self.imin,
+            Wx=self.Wx,
+            omega=self.omega,
+            sigma_em=O["sigma_em"],
+            **self._kiris_kaydi(),
+            lam_ham=self.lam_ham,
+            lam=self.lam,
+            sigma_b=self.sigma_b,
+        )
+
+    def _burkulma(self, profil):
+        """Bir dikine kiriş profilinin burkulması:  ( A , imin , eksen , λ ham , λ , ω , σb ).
+        Seçili profil de ret maddesinin önerisi ( "en az NPU …" ) de bundan hesaplanır."""
+        npu = mukavemet_tablolari.npu
+        A = npu(profil, "A") * 100  # cm² → mm²
         #  NPU tablosunun atalet YARIÇAPI ( cm ):  λ = L1 / imin bağıntısında
         #  eylemsizlik momenti değil yarıçap kullanılır.
         #
@@ -964,38 +992,37 @@ class _Makine:
         #  "kaide_zayif_eksen_mesnetli" anahtarıyla AÇIKÇA beyan eder ve ω yine
         #  ix'ten hesaplanır.  Beyan yoksa emniyetli taraf olan min( ix ; iy )
         #  kullanılır.
-        _ix = mukavemet_tablolari.npu(g["dikine_kiris"], "ix") * 10  # cm → mm
-        _iy = mukavemet_tablolari.npu(g["dikine_kiris"], "iy") * 10  # cm → mm
-        _mesnetli = bool(O["kaide_zayif_eksen_mesnetli"])
-        self.imin = imin = _ix if _mesnetli else min(_ix, _iy)
-        self.eksen = (
+        _ix = npu(profil, "ix") * 10  # cm → mm
+        _iy = npu(profil, "iy") * 10  # cm → mm
+        _mesnetli = bool(self.O["kaide_zayif_eksen_mesnetli"])
+        imin = _ix if _mesnetli else min(_ix, _iy)
+        eksen = (
             "ix  ( zayıf eksen mesnetli )" if _mesnetli else ("ix" if _ix <= _iy else "iy  ( zayıf eksen )")
         )
-        self.lam_ham = lam_ham = L1 / imin
-        self.lam = lam = max(20, math.ceil(lam_ham - 1e-9))
+        lam_ham = self.L1 / imin
+        lam = max(20, math.ceil(lam_ham - 1e-9))
         #  Kaide kirişi ST 37'dir ( σem = 130 ) — ω'nın Rm = 370 eğrisi geçerli.
-        self.omega = omega = mukavemet_tablolari.omega_en8150(lam, mukavemet_tablolari.OMEGA_RM_ALT)
-        #  EN YÜKLÜ KOLON:  yük iki mesnede FA · FB olarak dağılır;  X = L − 335
-        #  kabulünde yük hep B'ye yakındı ( FB büyük ) ve bağıntı FB'yi okuyordu.
-        #  Yükün yeri çizimden gelince A'ya yakın da olabilir:  büyüğü alınır.
-        self.F_kolon = F_kolon = max(self.FA, self.FB)
-        self.sigma_b = sigma_b = F_kolon * omega / A if omega else None
-        self.burkulma_uygun = sigma_b is not None and 0 <= sigma_b <= O["sigma_em"]
-        #  σem de kaydedilir:  hükmün sınırıdır ve ofis sabitidir.
-        _kay(
-            o,
-            "makine",
-            k1=self.k1,
-            A=A,
-            imin=imin,
-            Wx=self.Wx,
-            omega=omega,
-            sigma_em=O["sigma_em"],
-            **self._kiris_kaydi(),
-            lam_ham=lam_ham,
-            lam=lam,
-            sigma_b=sigma_b,
-        )
+        omega = mukavemet_tablolari.omega_en8150(lam, mukavemet_tablolari.OMEGA_RM_ALT)
+        sigma_b = self.F_kolon * omega / A if omega else None
+        return A, imin, eksen, lam_ham, lam, omega, sigma_b
+
+    def _egilme(self, profil):
+        """Bir yan yatak profilinin eğilme gerilmesi σe = Mmax / Wx — yük ve açıklık aynı."""
+        return self.Mmax / (mukavemet_tablolari.npu(profil, "Wx") * 1000)  # cm³ → mm³
+
+    @staticmethod
+    def _en_az_yeten(adaylar, yeter):
+        """RET MADDESİNİN ÖNERİSİ:  "en az NPU …".  Seçim listesinde ( çizelge sırası ) kendisi
+        ve ARDINDAN GELENLERİN HEPSİ yeten ilk profil — "en az" sözü tam doğru olsun.  Küçük
+        profillerde sıra tekdüze değildir ( 50x25 listede 40'tan sonra gelir ama Wx'i 6,73 <
+        7,05 cm³ ):  yalnız ilk yeteni almak, ardından gelen yetmeyeni de "en az"ın içine
+        sokardı.  En büyüğü de yetmiyorsa öneri yok ( None ) — uydurulmaz."""
+        en_az = None
+        for p in reversed(adaylar):
+            if not yeter(p):
+                break
+            en_az = p
+        return en_az
 
     def bolum(self, b):
         b["adimlar"] = (
@@ -1013,7 +1040,7 @@ class _Makine:
             "uygun": bool(self.egilme_uygun and self.burkulma_uygun),
         }
         if not b["sonuc"]["uygun"]:
-            b["sonuc"]["maddeler"] = [madde(d) for d in self._dusenler()]
+            b["sonuc"]["maddeler"] = [madde(neden, oneri) for neden, oneri in self._dusenler()]
         b["aciklamalar"] = self._aciklamalar()
         return b
 
@@ -1136,21 +1163,32 @@ class _Makine:
         burkulmadan ( σb ) düşer ve büyütülecek profil farklıdır."""
         if self.egilme_uygun and self.burkulma_uygun:
             return "UYGUNDUR."
-        return "UYGUN DEĞİLDİR — " + "  ·  ".join(self._dusenler())
+        return "UYGUN DEĞİLDİR — " + "  ·  ".join(
+            neden + (f" — {oneri}" if oneri else "") for neden, oneri in self._dusenler()
+        )
 
     def _dusenler(self):
-        """Düşen kirişler — her biri adı, profili ve değeriyle ( hüküm metni de maddeler de bundan )."""
+        """Düşen kirişler — ( neden , öneri ) çiftleri;  hüküm metni de maddeler de bundan.
+
+        Neden kirişin adını, profilini ve değerini yazar.  Öneri YETEN PROFİLDİR, kendi
+        gerilmesiyle ( "en az NPU 180 olmalı ( σe = … N/mm² )" ):  ret yalnız "NPU 140
+        düşüyor" deyince mühendis yeteni deneye deneye arıyordu.  Öneri aynı yük, açıklık ve
+        şase yüksekliğiyle hesaplanır;  yeten yoksa yazılmaz."""
         g, O = self.g, self.O
+        sem = O["sigma_em"]
         dusen = []
         if not self.egilme_uygun:
-            dusen.append(
+            neden = (
                 f"yan yatak ( NPU {g['yan_yatak']} ) eğilmeden "
                 f"düşüyor:  σe = {tr(self.sigma_e)} > σem = "
-                f"{tr(O['sigma_em'])} N/mm²"
+                f"{tr(sem)} N/mm²"
             )
+            p = self._en_az_yeten(mukavemet_tablolari.NPU_OLCULERI, lambda p: 0 <= self._egilme(p) <= sem)
+            oneri = f"en az NPU {p} olmalı ( σe = {tr(self._egilme(p))} N/mm² )" if p is not None else None
+            dusen.append((neden, oneri))
         if not self.burkulma_uygun:
             if self.sigma_b is not None:
-                neden = f"burkulmadan düşüyor:  σb = {tr(self.sigma_b)} > σem = {tr(O['sigma_em'])} N/mm²"
+                neden = f"burkulmadan düşüyor:  σb = {tr(self.sigma_b)} > σem = {tr(sem)} N/mm²"
             else:
                 #  σb yoksa "aşıyor" DENMEZ:  ω çizelgesi λ aralığı dışında
                 #  kalmış, hesap hiç yapılamamıştır.
@@ -1160,7 +1198,22 @@ class _Makine:
                     f"{mukavemet_tablolari.OMEGA_LAMBDA_MIN} … "
                     f"{mukavemet_tablolari.OMEGA_LAMBDA_MAX} arasını kapsar"
                 )
-            dusen.append(f"dikine kiriş ( NPU {g['dikine_kiris']} ) " + neden)
+            #  Aday yalnız dikine kiriş olabilen profiller:  240 · 280 · 300'ün atalet yarıçapı
+            #  yok, girdi onları reddeder ( mukavemet_girdi ).
+            npu = mukavemet_tablolari.npu
+            adaylar = [
+                p for p in mukavemet_tablolari.NPU_OLCULERI if None not in (npu(p, "ix"), npu(p, "iy"))
+            ]
+
+            def yeter(p):
+                sigma_b = self._burkulma(p)[6]
+                return sigma_b is not None and 0 <= sigma_b <= sem
+
+            p = self._en_az_yeten(adaylar, yeter)
+            oneri = (
+                f"en az NPU {p} olmalı ( σb = {tr(self._burkulma(p)[6])} N/mm² )" if p is not None else None
+            )
+            dusen.append((f"dikine kiriş ( NPU {g['dikine_kiris']} ) " + neden, oneri))
         return dusen
 
     def _aciklamalar(self):
