@@ -3441,8 +3441,10 @@ class MakineVeSase(unittest.TestCase):
         her yana en az payı kadar sarar;  halatların ortası kaidenin ortasıdır
         ( Tavaslıoğlu:  "halat deliklerini ortalamalıdır" ) — enine eksende her
         zaman ( iki yan yatağa eşit yük ), uzun eksende oda yer verirse ( dişli
-        makinede motor kasnaktan uzağa uzanır ).  Ayak plakaları deliklere
-        basmaz;  dikine kirişlerin eksenleri arası hesabın L'sidir."""
+        makinede motor kasnaktan uzağa uzanır;  saptırma kasnaklı 1:1'de uzun
+        eksende ortalanmaz — 5 Ara, test_kopru.ArkaMakineDairesi;  buradaki
+        düzenler 2:1 ).  Ayak plakaları deliklere basmaz;  dikine kirişlerin
+        eksenleri arası hesabın L'sidir."""
         S = sabitler.sabitler()
         pay = S["md_cerceve_pay"]
         for ad, g, ortali in (
