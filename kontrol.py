@@ -12,7 +12,7 @@
     .venv/bin/python kontrol.py uctan_uca  ön yüz gerçek tarayıcıda:  örnek proje, canlı
                                            hesap, proje dosyası, ölçü, teslim ( ~1 dk )
     .venv/bin/python kontrol.py tarama     girdi taraması ( 558 düzen;  ~8 dk )
-    .venv/bin/python kontrol.py avan_tarama  avan seçicisi taraması ( 563 kuyu;  ağır — CI'da;
+    .venv/bin/python kontrol.py avan_tarama  avan seçicisi taraması ( 581 senaryo;  ağır — CI'da;
                                            KONTROL_PARCA="1/2" senaryoların o parçası )
     .venv/bin/python kontrol.py avan_dar   avan seçicisi dar kuyularda + güvenceler G2 – G4 ( rapor;
                                            ağır — CI'da )

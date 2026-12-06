@@ -11,7 +11,7 @@
 #      uctan_uca  ön yüz gerçek tarayıcıda ( arıza matrisinin beş türü yalnız elle
 #               başlatınca, PR'da ikisi ) — 21 Kas'a dek tam'ın içindeydi
 #      tarama   558 düzenin hükmü kayıtla ( testler/tarama_hukumleri.json ), yazı ve fiziksel tutarlılık
-#      avan_tarama  avan seçicisi 563 kuyuda, İKİ PARÇADA yan yana ( araclar/avan_tarama.py
+#      avan_tarama  avan seçicisi 581 senaryoda, İKİ PARÇADA yan yana ( araclar/avan_tarama.py
 #               --parca ):  dönen her asansör uygulamanın uçlarından temiz mi, hükümler kayıtla
 #               aynı mı ( testler/avan_tarama_hukumleri.json );  sonuç iş çıktısı olarak saklanır
 #      dogruluk  ( 27 Kas — seçici doğruluk planı ) yan yana iki iş:  avan_dar ( seçici dar kuyularda,
@@ -42,7 +42,12 @@ jobs:
   hizli:
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    #  Sınır takılan işe karşıdır, bütçe değil.  27 Kas – 6 Ara:  main'e push'larda bu iş 30 koşunun
+    #  20'sinde 30 dk'da kesildi, geçenler 17 – 25 dk sürdü.  #200 ve #201 birleşmelerinde kesilen
+    #  koşuların kaydında düşen test yok;  aynı görüntüde ( ubuntu-26.04 20261129 ) hesap testleri 449 ve
+    #  456 sn sürmüş ( #199'da geçen koşuda 234 ), çizim testleri ( geçende 811 sn ) 30 dk'ya yetişmemiş —
+    #  makine yavaş geliyor ( tam işinin 23 Kas notu gibi ) — 60
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
