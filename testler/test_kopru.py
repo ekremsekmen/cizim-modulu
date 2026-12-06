@@ -638,8 +638,8 @@ class ArkaMakineDairesi(unittest.TestCase):
       · makine kirişi:  motor kuyunun ortasına göre yönlenip saptırmalı 1:1'de kaide
         uzun eksende halatlara ortalanınca hesabın L'si derinlikle sıçrıyordu
         ( 1.852,5 → 2.115 → 1.482,5;  800-md 2.050 – 2.100'de UYGUN DEĞİL ) — motor
-        ağırlık tarafında ( kuyu_ustu._dogrudan ), kaide uzun eksende ortalanmaz
-        ( makine_dairesi._KaideAramasi )."""
+        ağırlık tarafında, kaidesiyle tabliyeye sığıyorsa ( kuyu_ustu._arka_motor_yonu ),
+        kaide uzun eksende ortalanmaz ( makine_dairesi._KaideAramasi )."""
 
     def _hesap(self, kimlik, **ek):
         ((g, hata),), s, _a = _kur(_taslak(kimlik, **ek))
@@ -695,6 +695,22 @@ class ArkaMakineDairesi(unittest.TestCase):
                     if onceki is not None:
                         self.assertLessEqual(gi["yan_yatak_boyu"], onceki + 1e-6)
                     onceki = gi["yan_yatak_boyu"]
+
+    def test_motor_kaidesiyle_tabliyeye_sigmazsa_ortaya_doner(self):
+        #  6 Ara avan taraması:  1275-md derin kabinde ( 2.100 ) kuyu 2.600'de ağırlık
+        #  tarafındaki motor tabliyeden 20 mm taşıyordu — kaide kurulamadı, seçici arkayı
+        #  bırakıp ağırlığı yana aldı.  2.620'de motor tabliyeye sığar ( 2.770 ) ama
+        #  kaidenin ayak plakası 15 mm taşar;  2.635'te tam sığar.  Sığmıyorsa eski kural:
+        #  kuyunun ortasına doğru ( main'deki gibi L 1.805 ).
+        ek = {"agirlik_yeri": "Arka", "kabin_yana_kaciklik": "0", "agirlik_derinligi": "110"}
+        for D, agirliga in ((2600, False), (2620, False), (2635, True), (2700, True)):
+            with self.subTest(D=D):
+                g, b, _gi, _aralik = self._hesap("1275-md", kuyu_derinligi=str(D), **ek)
+                Y = makine_dairesi.yerlesim(g)
+                self.assertEqual(Y["hata"], [])
+                self.assertEqual(Y["M"]["m_yon"] == Y["M"]["y_"], agirliga)
+                for kimlik in ("makine_konstruksiyonu", "tahrik_yetenegi"):
+                    self.assertTrue(b[kimlik]["uygun"], b[kimlik]["metin"])
 
     def test_yandaki_agirlikta_kaide_genislikle_uzamaz(self):
         #  630-md ( ağırlık sağda ):  kuyu 2.150'de kaide halatlara ortalanıp L 1.732,5

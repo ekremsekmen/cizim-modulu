@@ -261,6 +261,40 @@ def _oda(g, yeri_sart=True):
     return (md["x"], md["y"], md["x"] + md["genislik"], md["y"] + md["derinlik"])
 
 
+def tabliye_izi(g):
+    """Kuyunun üstündeki betonun ( TABLİYE ) plandaki izi:  kuyunun dış yüzleri
+    ( duvarlarıyla ) — makine_dairesi.tabliye."""
+    k = g["kuyu"]
+    return (-k["duvar_sol"], -k["duvar_on"], k["genislik"] + k["duvar_sag"], k["derinlik"] + k["duvar_arka"])
+
+
+def _kaide_yeri(g, S):
+    """Makinenin ( dişlide zarfının ) KAİDESİYLE sığacağı kutu, makine dairesinde:
+    oda;  kot farkı varsa ( tabliye yüksekliği ) tabliyenin izi de — kaide
+    tabliyenin üstündedir ( makine_dairesi._KaideAramasi ).  Kaide makineyi sarar,
+    ayak plakası kaidenin ucundan taşar ( makine.ayaklar:  dikine kiriş uçtan
+    E.h / 2 içeride ):  uzun eksende — arkadaki ağırlıkta derinlik ( y ) — o kadar
+    içeride.  Oda yoksa None."""
+    oda_ = _oda(g, yeri_sart=False)
+    if oda_ is None:
+        return None
+    md = g.get("makine_dairesi") or {}
+    t = md.get("tabliye_yuksekligi")
+    if sayi_mi(t) and t > 0:
+        iz = tabliye_izi(g)
+        oda_ = (max(oda_[0], iz[0]), max(oda_[1], iz[1]), min(oda_[2], iz[2]), min(oda_[3], iz[3]))
+    E = makine.npu(md.get("dikine_kiris"))
+    tas = max(0.0, (makine.ayak_plakasi(E, S) - E["h"]) / 2.0) if E else 0.0
+    return (oda_[0], oda_[1] + tas, oda_[2], oda_[3] - tas)
+
+
+def _sigar(z, engeller, oda_):
+    """Makinenin zarfı engellere binmiyor ve odaya ( kutu;  None:  sınırsız ) sığıyor."""
+    return not any(ortusur(z, p) for p in engeller) and (
+        oda_ is None or (oda_[0] <= z[0] and oda_[1] <= z[1] and z[2] <= oda_[2] and z[3] <= oda_[3])
+    )
+
+
 def _makine(mk, S, merkez, D1, kt, s, m_yon, engeller, oda_, sira, kutu, plana):
     """Makinenin parçaları ve gövdesi ( dişlide zarfı ):  ( parçalar, gövde |
     None ( dişlisiz:  çağıranınki ), s, m_yon ).
@@ -282,10 +316,7 @@ def _makine(mk, S, merkez, D1, kt, s, m_yon, engeller, oda_, sira, kutu, plana):
             m_yon,
         )
     for s_, m_ in sira(s, m_yon):
-        z = kutu(makine.disli_zarfi(merkez, s_, m_))
-        if not any(ortusur(z, p) for p in engeller) and (
-            oda_ is None or (oda_[0] <= z[0] and oda_[1] <= z[1] and z[2] <= oda_[2] and z[3] <= oda_[3])
-        ):
+        if _sigar(kutu(makine.disli_zarfi(merkez, s_, m_)), engeller, oda_):
             s, m_yon = s_, m_
             break
     return (
@@ -729,6 +760,35 @@ def _yandaki_baglantilar(S, y0, teget2, s, ex, uzak, y_):
     )
 
 
+def _plan_kutusu(d):
+    """Makinenin kendi ekseninden ( motor u, kasnak ekseni v boyunca ) halat
+    düzleminin ( Duzlem ) planına."""
+    return lambda zk: d.kutu(zk[0], zk[2], zk[1], zk[3])
+
+
+def _arka_motor_yonu(g, mk, S, merkez, s, y_, engeller, kutu):
+    """MOTORUN YÖNÜ, AĞIRLIK ARKADA ( 1:1, makine dairesi ):  ağırlık tarafına,
+    saptırma kasnağının üstüne ( LiftDesigner 800 KG ve 1022 paftaları gibi —
+    5 Ara ) — makine kaidesiyle tabliyeye ve odaya sığıyorsa ( _kaide_yeri );
+    sığmıyorsa eski kural:  kuyunun ortasına doğru.
+
+    Kuyunun ortasına göre yönlenince sığ kuyuda motor öne uzanıyor, kaide
+    saptırmadan motorun ucuna uzayıp derinlikle sıçrıyordu ( 800-md:  hesabın
+    L'si 1.852,5 → 2.115 → 1.482,5;  kuyu 2.050 – 2.100'de makine konstrüksiyonu
+    UYGUN DEĞİL ).  Sığma şartı olmadan derin kabinde motor tabliyeden taşıyordu
+    ( 6 Ara avan taraması:  1275-md kuyu 2.600'de 20 mm — kaide kurulamadı,
+    seçici arkayı bırakıp ağırlığı yana aldı ).  Döner:  ( m_yon, makinenin
+    sığacağı kutu )."""
+    oda_ = _oda(g, yeri_sart=False)
+    eski = 1.0 if merkez[0] < g["kuyu"]["derinlik"] / 2.0 else -1.0
+    yer = _kaide_yeri(g, S) if mk["tip"] == "Dişli" else None
+    if yer is not None and any(
+        _sigar(kutu(makine.disli_zarfi(merkez, s_, y_)), engeller, yer) for s_ in (s, -s)
+    ):
+        return y_, yer
+    return eski, oda_
+
+
 def _dogrudan(g, S, mk, ag):
     """1:1 ASKI ( makine dairesinde ):  halatlar kabin şasesinin üst kirişinin
     ortasındaki bağlantıdan tahrik kasnağına çıkar, öbür teğetten — halat aralığı
@@ -769,16 +829,13 @@ def _dogrudan(g, S, mk, ag):
     g0 = d.v0 + s * (kt + S["makine_kasnak_boslugu"])
     govde = d.kutu(kmu - S["makine_en"] / 2.0, kmu + S["makine_en"] / 2.0, g0, g0 + s * S["makine_boy"])
     rx, rgy, reg_kasnak, reg_govde, reg_ayak, reg_cizim = _regulator(g, S, taban, kabin, G)
-    #  Motor yönü:  yandaki ağırlıkta kuyunun ortasına doğru;  ARKADAKİ ağırlıkta
-    #  ağırlık tarafına, saptırma kasnağının üstüne ( LiftDesigner 800 KG ve 1022
-    #  paftaları gibi — 5 Ara ).  Kuyunun ortasına göre yönlenince sığ kuyuda motor
-    #  öne uzanıyor, kaide saptırmadan motorun ucuna uzayıp derinlikle sıçrıyordu
-    #  ( 800-md:  hesabın L'si 1.852,5 → 2.115 → 1.482,5;  kuyu 2.050 – 2.100'de
-    #  makine konstrüksiyonu UYGUN DEĞİL ).  Sığmazsa _sira_once_govde döndürür.
+    #  Motor yönü:  yandaki ağırlıkta kuyunun ortasına doğru;  arkadakinde
+    #  _arka_motor_yonu.  Sığmazsa _sira_once_govde döndürür.
+    kutu = _plan_kutusu(d)
     if d.yon == "y":
-        m_yon = y_
+        m_yon, oda_ = _arka_motor_yonu(g, mk, S, (kmu, d.v0, 0.0), s, y_, (reg_govde,), kutu)
     else:
-        m_yon = 1.0 if kmu < G / 2.0 else -1.0
+        m_yon, oda_ = (1.0 if kmu < G / 2.0 else -1.0), _oda(g, yeri_sart=False)
     makine_parcalari, zarf, s, m_yon = _makine(
         mk,
         S,
@@ -788,9 +845,9 @@ def _dogrudan(g, S, mk, ag):
         s,
         m_yon,
         (reg_govde,),
-        _oda(g, yeri_sart=False),
+        oda_,
         _sira_once_govde,
-        lambda zk: d.kutu(zk[0], zk[2], zk[1], zk[3]),
+        kutu,
         d.parcalar,
     )
     govde = zarf or govde

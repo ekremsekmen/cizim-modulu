@@ -81,12 +81,7 @@ def tabliye(g):
     dos = next((k[a] for a in ("tavan_dosemesi", "doseme") if sayi_mi(k.get(a))), k["duvar_on"])
     t = md.get("tabliye_yuksekligi")
     return {
-        "izi": (
-            -k["duvar_sol"],
-            -k["duvar_on"],
-            k["genislik"] + k["duvar_sag"],
-            k["derinlik"] + k["duvar_arka"],
-        ),
+        "izi": kuyu_ustu.tabliye_izi(g),
         "doseme": izli.sayi(dos),
         "yukseklik": izli.sayi(t) if sayi_mi(t) and t > 0 else 0.0,
     }
