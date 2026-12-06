@@ -145,3 +145,41 @@ class Cizimler(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AlanOlculeri(unittest.TestCase):
+    """6 Ara ( yerel gece A/387 ):  450 kg MD, bakım alanı çalışma alanının hemen üstünde —
+    çalışma alanının ölçüsü bakım alanının içine yazılıyor, bakım alanının ölçüsü ona biniyordu."""
+
+    VERI = {
+        "asansorler": [
+            {
+                "beyan_yuku": 450,
+                "kabin_genisligi": 1000,
+                "kabin_derinligi": 1250,
+                "kapi_genisligi": 800,
+                "kuyu_genisligi": 1950,
+                "kuyu_derinligi": 1700,
+                "agirlik_yeri": "Sol",
+                "aski_duzeni": "Kabin altı",
+                "kat_kapisi_tipi": "Teleskopik Sağ",
+                "kolon_kesit": 7.48,
+            }
+        ],
+        "proje_geneli": {"mk_yok": False, "mk_uzunluk": 3800, "mk_genislik": 2600, "md_pano_duvar": "Ön"},
+        "sabitler": {},
+        "asansor": 0,
+    }
+
+    def test_alan_olculeri_ust_uste_binmez(self):
+        import copy
+
+        from araclar import tarama
+        from uclar import cizim_uclari, uygulama_istegi
+
+        v = copy.deepcopy(self.VERI)
+        asansorler, ortak = uygulama_istegi.asansor_girdileri(v)
+        g, _ = cizim_uclari.girdiler(v, asansorler, ortak, None, "TARAMA")[0]
+        e = cizimler.CIZIMLER["makine_dairesi"][1](g)
+        sorun = [s for s in tarama._cizim_sorunlari("makine_dairesi", e, 20) if "yazı çakışması" in s]
+        self.assertEqual(sorun, [])

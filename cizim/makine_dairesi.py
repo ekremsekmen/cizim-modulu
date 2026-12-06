@@ -1344,6 +1344,11 @@ class _Engeller:
             return False
         return not any(b and geometri.kenar_kesisir(s, b) for s in cizgiler for b in self.maskeler)
 
+    def yaziya_biner(self, el):
+        """Yazısının maskesi başka bir yazının maskesine biniyor mu."""
+        m = geometri.maske_kutusu(el)
+        return bool(m) and any(ortusur(m, b) for b in self.maskeler if b)
+
     def ekle(self, el):
         if el["tip"] == "olcu":
             self.cizgiler += geometri.olcu_cizgileri(el)
@@ -1368,14 +1373,27 @@ def _alanlar(e, Y):
         disarida = True
         for yon, merkez, oda_merkezi in (("yatay", cy, oy), ("dusey", cx, ox)):
             yanlar = (-1, 1) if merkez > oda_merkezi else (1, -1)
+            #  Dışarıdaki ölçü öbür alanın içine düşmez:  o alanın ölçüsü ve adı oraya gelir ( 6 Ara
+            #  yerel gece A/387:  bakım alanı çalışma alanının hemen üstünde — çalışma alanının "600"ü
+            #  bakım alanının içine yazılıyor, bakım alanının "500"ü ona biniyordu )
+            obur = [Y[a] for a in ("calisma", "bakim") if a != ad and Y.get(a)]
             olcu = next(
-                (o for o in (_alan_olcusu(alan, yon, t, _ALAN_KURALLARI[ad]) for t in yanlar) if E.bos(o)),
+                (
+                    o
+                    for o in (_alan_olcusu(alan, yon, t, _ALAN_KURALLARI[ad]) for t in yanlar)
+                    if E.bos(o) and not any(ortusur(geometri.maske_kutusu(o), b) for b in obur)
+                ),
                 None,
             )
             if olcu is None:
                 #  Boş yer yok:  eski yer ( içeride ), o hat doluysa hattı boş bir yan
+                #  Yazısı başka bir yazıya binmeyen önce ( 6 Ara yerel gece A/387:  bakım alanının
+                #  "500"ü içeride, çalışma alanının "600"ünün 36 mm altında — yazılar üst üste )
                 adaylar = [_alan_olcusu(alan, yon, t, _ALAN_KURALLARI[ad]) for t in (0,) + yanlar]
-                olcu = next((o for o in adaylar if not E.hat_dolu(o)), adaylar[0])
+                olcu = next(
+                    (o for o in adaylar if not E.hat_dolu(o) and not E.yaziya_biner(o)),
+                    next((o for o in adaylar if not E.hat_dolu(o)), adaylar[0]),
+                )
                 disarida = disarida and olcu["kot"] != adaylar[0]["kot"]
             e.append(olcu)
             E.ekle(olcu)
