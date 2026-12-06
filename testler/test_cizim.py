@@ -933,6 +933,39 @@ class KabinUstuYerlesim(unittest.TestCase):
                         ),
                     )
 
+    def test_siginma_sirasi_kirisin_icinde_degil(self):
+        #  6 Ara:  kiriş iki C profil, arası boş;  profiller tek tek engelken sığınma alanının
+        #  yatay sırası iki profilin arasına düşüyordu ( yazılar hiçbirine değmiyor, çizgi
+        #  kirişin boyunca ) — örnek makine dairesiz / daireli, gerçek 4815-6
+        from testler import altin_cizim
+        from motor.uygulama import uygulama_hesabi
+        from uclar import cizim_uclari, uygulama_istegi
+
+        d = altin_cizim.duzenler()
+        for ad in ("örnek makine dairesiz", "örnek makine daireli", "gerçek 4815-6"):
+            with self.subTest(ad=ad):
+                asansorler, ortak = uygulama_istegi.asansor_girdileri(d[ad])
+                s = uygulama_hesabi.hesapla_coklu(asansorler, ortak)
+                ((g, hata),) = cizim_uclari.girdiler(
+                    d[ad], asansorler, ortak, s if s.get("aktif") else None, "T"
+                )
+                self.assertIsNotNone(g, hata)
+                e = kabin_ustu.ciz(g)
+                kiris = [el for el in e if el.get("ad") == "sase_kiris"]
+                if not kiris:
+                    continue
+                _, y0, _, y1 = geometri.sinir(kiris)
+                sira = [
+                    o
+                    for o in e
+                    if o["tip"] == "olcu"
+                    and o["yon"] == "yatay"
+                    and "Sığınma alanının" in (o.get("kural") or "")
+                ]
+                self.assertTrue(sira)
+                for o in sira:
+                    self.assertFalse(y0 <= o["kot"] <= y1, (o["kot"], y0, y1))
+
     def test_on_duvar_dolu_kapi_gorunmez(self):
         e = kabin_ustu.ciz(_ornek())
         self.assertFalse(
