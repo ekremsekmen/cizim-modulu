@@ -23,6 +23,7 @@ Eskiden ön duvar hep dolu çiziliyor, kapı bölgesi boş
 kalıyordu ( kullanıcı 5 Eki:  "kapının görünmemesi saçma" ).
 """
 
+import copy
 import math
 from dataclasses import dataclass
 
@@ -874,8 +875,53 @@ def ciz(g, cizim_sabitleri=None):
 
     e += _ana_olculer(g, tavan)
     e += _iceri_olculeri(Y)
-    if sg:
-        siginma_sirasi = _siginma_olculeri(g, Y, e)
+    if not sg:
+        return _bitir(Y, e, None)
+    #  KOPUK YAZI ( 6 Ara — girdi taraması karnesi, 450 Arka MD 1:1 ):  sıranın yeri puanla
+    #  seçilir, ama sonraki adımlar ( korkuluğun içeri ölçüsünün yeri, korkuluk yazısı, parçadan
+    #  kaçma ) puanın görmediği yazıları itebilir — kirişten çıkan sıra alanın üst kenarına
+    #  geçince düşey sıranın "120"si korkuluk yazılarıyla sıkışıp çizgisinden 10 mm koptu.
+    #  Son çizimde kopuk yazı kalırsa sıradaki adaylar baştan denenir ( SIGINMA_DENEME ):  önce
+    #  kopuğu, sonra yanlış aralıktaki yazısı az olan ( kopuksuz ikinci aday "165"i "700"ün
+    #  hizasına koyuyordu );  kopuk yoksa ilk aday ( eskisi gibi, ek iş yok )
+    sira = _siginma_olculeri(g, Y, e)
+    yedek = copy.deepcopy(e) if len(sira) > 1 else None
+    en_iyi = None
+    for i, siginma_sirasi in enumerate(sira[:SIGINMA_DENEME]):
+        sonuc = _bitir(Y, e if i == 0 else copy.deepcopy(yedek), siginma_sirasi)
+        n = _kopuk_yazi(sonuc)
+        if i == 0 and n == 0:
+            return sonuc
+        kusur = (n, len(geometri.yanlis_aralikta(sonuc)))
+        if en_iyi is None or kusur < en_iyi[0]:
+            en_iyi = (kusur, sonuc)
+        if kusur == (0, 0):
+            break
+    return en_iyi[1]
+
+
+#  Son çizimde kopuk yazı kalınca denenen sığınma sırası adayı sayısı ( ÇİZİM KABULÜ )
+SIGINMA_DENEME = 4
+#  Ölçü yazısının çizgisine dik uzaklığı yazı boyunun bu katını aşarsa kopuk ( araclar/karne KOPUK )
+KOPUK_KATI = 1.5
+
+
+def _kopuk_yazi(e):
+    """Çizgisinden kopuk ölçü yazısı sayısı ( kılavuzlu yazı çizgisine bağlıdır )."""
+    return sum(
+        1
+        for o in e
+        if o["tip"] == "olcu"
+        and o.get("yazi")
+        and not o.get("kilavuz")
+        and abs(o["yazi"]["y" if o["yon"] == "yatay" else "x"] - o["kot"]) > KOPUK_KATI * o["yazi"]["h"]
+    )
+
+
+def _bitir(Y, e, siginma_sirasi):
+    """Ölçülerin ve yazıların son yerleşimi ( e yerinde değişir;  sonuç döner )."""
+    sg = Y["siginma"]
+    if siginma_sirasi is not None:
         _alan_adini_cizgiden_kacir(e, sg, siginma_sirasi)
         e += siginma_sirasi
     _iceri_yerleri(Y, [el for el in e if not (el["tip"] == "olcu" and el["uzunluk"] < 1e-6)])
@@ -1108,7 +1154,8 @@ def _kaydirilmis(o, d, ote):
 
 
 def _siginma_olculeri(g, Y, e):
-    """Sığınma alanının yeri — tavan kenarlarından.
+    """Sığınma alanının yeri — tavan kenarlarından:  adayların sıraları, en iyisi önce ( ciz
+    ilkini kullanır;  son çizimde kopuk yazı kalırsa sıradakileri dener — 6 Ara ).
 
     İki sıranın yeri DENENEREK seçilir:  her aday için yazılar gerçekten
     yerleştirilir ( yazilari_yerlestir ), yazıların öbür yazılara, kapı
@@ -1201,8 +1248,11 @@ def _siginma_olculeri(g, Y, e):
     if zarf is not None:
         kotlar += [zarf[1] - 90, zarf[3] + 90]
     adaylar = [(ky, kx) for ky in kotlar for kx in (sg[2] + 90, sg[0] - 90, sg[2] - 110, sg[0] + 60)]
-    kot_y, kot_x = min(adaylar, key=lambda a: (puan(*a), adaylar.index(a)))
-    return olculer(kot_y, kot_x)
+    puanlar = {a: puan(*a) for a in adaylar}
+    sira = sorted((a for a in adaylar if puanlar[a] < 1e9), key=lambda a: (puanlar[a], adaylar.index(a)))
+    #  Hiçbiri sığmıyorsa eskisi gibi ilk en iyi ( 1e9'lu )
+    sira = sira or [min(adaylar, key=lambda a: (puanlar[a], adaylar.index(a)))]
+    return [olculer(*a) for a in sira]
 
 
 def _alan_adini_cizgiden_kacir(e, sg, sira):
