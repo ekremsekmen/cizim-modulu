@@ -2134,7 +2134,31 @@ def _kabin_ici_yazi_adaylari(P, e):
     adaylar = []
     for el in e:
         ad = el.get("ad")
-        if ad == "kabin_kasnak_yazi":
+        if ad == "kabin_kasnak_yazi" and P.capraz is not None and "P" in P.capraz:
+            #  ÇAPRAZ KASNAKLAR ( 6 Ara ):  adaylar askı çizgisindeydi ( yan yana kasnaklara göre );
+            #  çapraz düzende kasnak köşegendedir, ölçüye çarpan alttaki "ø 240" kendi kasnağından
+            #  839 mm uzağa, kabin ray ekseninin üstüne taşınıyordu ( kirişin yazısı gibi ).  Adaylar
+            #  kendi kasnağının çevresinde:  öbür yanı, düzlem boyunca iki ucu
+            c = P.capraz
+            merkez = min(c["kasnaklar"], key=lambda k: math.hypot(k[0] - el["x"], k[1] - el["y"]))
+            w = eleman.yazi_eni(el["metin"], el["yukseklik"]) / 2.0
+            uc = (P.aski.get("kasnak_capi") or 0) / 2.0 + w + 40
+            (ux, uy), (nx, ny) = c["u"], c["n"]
+            adaylar.append(
+                (
+                    el,
+                    [(el["x"], el["y"])]
+                    #  Önce kabinin içine doğru ( kasnağın kabin merkezi tarafındaki ucu ):  dışa
+                    #  doğru olanlar kabin ölçülerinin sırasına düşüyor
+                    + sorted(
+                        [(merkez[0] + s * ux * uc, merkez[1] + s * uy * uc) for s in (1, -1)]
+                        + [(merkez[0] - nx * 110, merkez[1] - ny * 110)],
+                        key=lambda q: math.hypot(q[0] - P.kx, q[1] - P.ky),
+                    )
+                    + [(merkez[0] + s * nx * 220, merkez[1] + s * ny * 220) for s in (1, -1)],
+                )
+            )
+        elif ad == "kabin_kasnak_yazi":
             m = el["x"]
             w = eleman.yazi_eni(el["metin"], el["yukseklik"]) / 2.0
             dc_ = (P.aski.get("kasnak_capi") or 0) / 2.0
