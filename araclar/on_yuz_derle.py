@@ -56,7 +56,8 @@ def main():
     npm = shutil.which("npm")
     if not npm:
         print("  Ön yüz derlenmemiş ve Node.js bulunamadı.")
-        print("  https://nodejs.org adresinden Node.js 22 ( LTS ) kurup başlatıcıyı yeniden açın.")
+        #  Sürüm .nvmrc, on-yuz/package.json ( engines ) ve CI ile aynı:  24
+        print("  https://nodejs.org adresinden Node.js 24 ( LTS ) kurup başlatıcıyı yeniden açın.")
         print("  Program yine açılıyor;  sayfa derleme talimatını gösterecek.\n")
         return 1
     if kurulum_gerekli():
