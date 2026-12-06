@@ -831,5 +831,111 @@
    "asansor": 0
   },
   "tanim": "ana|1000 Arka MRL {'aski_duzeni': 'Kabin üstü'}  [('kapi_mekanizma_payi', 67.12), ('uzun_pervaz', 120), ('motor_gucu', 4.74), ('kabin_ray_arasi', 1210), ('tampon_tipi', 'Poliüretan  ( lineer olmayan )')] — 3 Ara ( tohum 2026120311 ):  kabin üstünde korkuluğun içeri alınma ölçüsü ( 37,5 ) sığınma sırasının hattında ( zincir kapanmıyor 2157,5 / 2120 )"
+ },
+ {
+  "kimlik": "A/74@2026120523",
+  "tur": "cizim",
+  "veri": {
+   "asansorler": [
+    {
+     "beyan_yuku": 1600,
+     "kabin_genisligi": 1690,
+     "kabin_derinligi": 2400,
+     "kapi_genisligi": 1100,
+     "kuyu_genisligi": 2350,
+     "kuyu_derinligi": 2850,
+     "agirlik_yeri": "Sağ",
+     "kat_kapisi_tipi": "Teleskopik Sağ",
+     "agirlik_tampon_baba": 390,
+     "tahrik_kasnak_capi": 300,
+     "kuyu_duvar_sag": 200
+    }
+   ],
+   "proje_geneli": {
+    "mk_yok": true
+   },
+   "sabitler": {},
+   "asansor": 0
+  },
+  "tanim": "kapi|1600 Sağ Teleskopik Sağ  [('agirlik_tampon_baba', 390), ('tahrik_kasnak_capi', 300), ('kuyu_duvar_sag', 200), ('kabin_genisligi', 1690)] — 6 Ara ( tohum 2026120523 ):  MRL 2:1'de ø300 tahrik kasnağının teğeti duvara 2 mm, inen halatı betondaydı ( kuyu_ustu R1 beton, 542 mm² )",
+  "degisen": [
+   [
+    "agirlik_tampon_baba",
+    390
+   ],
+   [
+    "tahrik_kasnak_capi",
+    300
+   ],
+   [
+    "kuyu_duvar_sag",
+    200
+   ],
+   [
+    "kabin_genisligi",
+    1690
+   ]
+  ]
+ },
+ {
+  "kimlik": "A/387@2026120601",
+  "tur": "cizim",
+  "veri": {
+   "asansorler": [
+    {
+     "beyan_yuku": 450,
+     "kabin_genisligi": 1000,
+     "kabin_derinligi": 1250,
+     "kapi_genisligi": 800,
+     "kuyu_genisligi": 1950,
+     "kuyu_derinligi": 1700,
+     "agirlik_yeri": "Sol",
+     "aski_duzeni": "Kabin altı",
+     "kat_kapisi_tipi": "Teleskopik Sağ",
+     "kolon_kesit": 7.48
+    }
+   ],
+   "proje_geneli": {
+    "mk_yok": false,
+    "mk_uzunluk": 3800,
+    "mk_genislik": 2600,
+    "md_pano_duvar": "Ön"
+   },
+   "sabitler": {},
+   "asansor": 0
+  },
+  "tanim": "ana|450 Sol MD {'aski_duzeni': 'Kabin altı'}  [('kolon_kesit', 7.48), ('md_pano_duvar', 'Ön')] — 6 Ara ( tohum 2026120601 ):  makine dairesinde bakım alanı çalışma alanının hemen üstünde;  çalışma alanının ölçüsü bakım alanının içine yazılıyor, bakım alanınınki son çarede ona biniyordu",
+  "degisen": [
+   [
+    "kolon_kesit",
+    7.48
+   ],
+   [
+    "md_pano_duvar",
+    "Ön"
+   ]
+  ]
+ },
+ {
+  "kimlik": "B/172@2026120412",
+  "tur": "avan",
+  "veri": [
+   450,
+   false,
+   {
+    "beyan_yuku": "450",
+    "beyan_hizi": 1.0,
+    "kuyu_genisligi": 2040,
+    "kuyu_derinligi": 1560,
+    "durak_kotlari": "±0,00; +4,30; +8,60; +12,90; +17,20; +21,50; +25,80",
+    "kuyu_dibi_kotu": "-2,45",
+    "kuyu_tavani_kotu": "+29,49",
+    "mk_yok": false,
+    "md_zemini_kotu": "+28,44",
+    "kat_kapisi_tipi": "Otomatik Merkezi",
+    "kapi_genisligi": 900
+   }
+  ],
+  "tanim": "450-md 2040 × 1560 — 6 Ara ( tohum 2026120412 ):  küçültme derinliği yerleşimsiz indiriyordu, yalnız tavan gerekirken 1630 derinlik de isteniyordu"
  }
 ]
