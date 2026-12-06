@@ -96,6 +96,18 @@ describe("kipler arasında kayıpsız geçiş", () => {
     expect(kotlaGecis(d, "3400; 3000; 3000; 3000; 3000; 3000; 2600", false).durak_kotlari).toBe(
       "±0,00; +3,40; +6,40; +9,40; +12,40; +15,40; +18,40; +21,00",
     );
+    //  6 Ara:  satır satır yazılmış liste sessizce eşit katlara dönüyordu;  okunamayan parça atılıp
+    //  kalanlar kaymış kullanılıyordu ( sunucu reddeder:  katlar.araliklar )
+    const satir = "3400\n3000\n3000\n3000\n3000\n3000\n2600\n";
+    expect(kotlaGecis(d, satir, false).durak_kotlari).toBe(
+      "±0,00; +3,40; +6,40; +9,40; +12,40; +15,40; +18,40; +21,00",
+    );
+    expect(kotlaGecis(d, "3400; 3000; abc; 3000; 3000; 3000; 3000; 2600", false).durak_kotlari).toBe(
+      "±0,00; +3,00; +6,00; +9,00; +12,00; +15,00; +18,00; +21,00",
+    );
+    expect(kotlaGecis(d, "3.400; 3000; 3000; 3000; 3000; 3000; 2600", false).durak_kotlari).toBe(
+      "±0,00; +3,00; +6,00; +9,00; +12,00; +15,00; +18,00; +21,00",
+    );
     const e = (k: string) => ({ ...varsayilan, durak_adedi: 12, seyir_mesafesi: 35.25 })[k];
     const kotlar = kotlariOku(kotlaGecis(e, undefined, false).durak_kotlari);
     expect(kotlar[kotlar.length - 1]).toBe(35250);

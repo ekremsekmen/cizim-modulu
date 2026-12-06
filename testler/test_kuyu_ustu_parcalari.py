@@ -201,3 +201,46 @@ class UcLevhasi(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TahrikKasnagininHalati(unittest.TestCase):
+    """6 Ara ( gece A/74 ):  1600 kg MRL, ağırlık sağda, ø300 tahrik kasnağı — kasnağın ağırlık
+    tarafındaki teğeti duvara 2 mm kalıyordu.  Kutu ( hatve çapı ) "kuyunun içinde" sayılıyor,
+    oradan inen halat ( yarım çapı ) betona giriyordu.  Kasnak inen halatlarıyla denetlenir."""
+
+    VERI = {
+        "asansorler": [
+            {
+                "beyan_yuku": 1600,
+                "kabin_genisligi": 1690,
+                "kabin_derinligi": 2400,
+                "kapi_genisligi": 1100,
+                "kuyu_genisligi": 2350,
+                "kuyu_derinligi": 2850,
+                "agirlik_yeri": "Sağ",
+                "kat_kapisi_tipi": "Teleskopik Sağ",
+                "agirlik_tampon_baba": 390,
+                "tahrik_kasnak_capi": 300,
+                "kuyu_duvar_sag": 200,
+            }
+        ],
+        "proje_geneli": {"mk_yok": True},
+        "sabitler": {},
+        "asansor": 0,
+    }
+
+    def test_halat_duvara_girmez(self):
+        import json
+
+        from uclar import cizim_uclari
+
+        y = json.loads(cizim_uclari.api_cizimler(copy.deepcopy(self.VERI)).body)
+        self.assertFalse(y["aktif"])
+        self.assertTrue(any("Tahrik kasnağı kuyunun dışına taşıyor" in h for h in y["hata"]), y["hata"])
+
+    def test_halat_yarim_capi_kasnak_duzleminde(self):
+        self.assertEqual(kuyu_ustu._halatli_kasnak((100.0, 0.0, 400.0, 50.0), 10), (95.0, 0.0, 405.0, 50.0))
+        self.assertEqual(kuyu_ustu._halatli_kasnak((0.0, 100.0, 50.0, 400.0), 10), (0.0, 95.0, 50.0, 405.0))
+        self.assertEqual(
+            kuyu_ustu._halatli_kasnak((0.0, 100.0, 50.0, 400.0), None), (0.0, 100.0, 50.0, 400.0)
+        )

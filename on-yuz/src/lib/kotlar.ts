@@ -139,6 +139,22 @@ export function kaydir(h: Ham, kayma: number): Degisiklik | null {
   return y;
 }
 
+/**  Kat yükseklikleri metni → aralıklar ( mm );  sunucunun okuması ( katlar.araliklar ):  noktalı
+     virgül ya da satır sonu ayırır, sondaki ayraç sayılmaz;  okunamayan ya da belirsiz ( "3.400" —
+     binlik mi ondalık mı ) parça varsa null.  6 Ara'ya dek yalnız ";" ayırıyor, okunamayan parçayı
+     atıp kalanları kullanıyordu:  satır satır yazılmış liste sessizce eşit katlara dönüyordu.  */
+export function katAraliklari(metin: string | undefined): number[] | null {
+  const p = (metin ?? "").trim().split(/[;\n]/).map((x) => x.trim());
+  while (p.length && p[p.length - 1] === "") p.pop();
+  if (!p.length) return null;
+  const ara = p.map((x) => (/^[+-]?[1-9]\d{0,2}[.,]\d{3}$/.test(x) ? NaN : Number(x.replace(",", "."))));
+  return hepsiPozitif(ara) ? ara : null;
+}
+
+function hepsiPozitif(ara: number[]): boolean {
+  return ara.every((x) => Number.isFinite(x) && x > 0);
+}
+
 /**  Ölçüyle → Kotla:  bugünkü ölçülerden kotlar, en alt durak ±0,00 ( mimarın ±0,00'ına
      "kaydır"la geçilir ).  d:  alanın etkin sayısı ( yazılmışsa o, yoksa sunucunun
      kullandığı, o da yoksa şemanın varsayılanı );  katlar:  kat yükseklikleri metni
@@ -151,13 +167,10 @@ export function kotlaGecis(
 ): Degisiklik {
   const n = Math.round(d("durak_adedi") ?? 2);
   const H = Math.round((d("seyir_mesafesi") ?? 0) * 1000);
-  const ara = (katlar ?? "")
-    .split(";")
-    .map((x) => Number(x.trim().replace(",", ".")))
-    .filter((x) => Number.isFinite(x) && x > 0);
+  const ara = katAraliklari(katlar);
   const kotlar = [0];
   for (let i = 1; i < n; i++)
-    kotlar.push(ara.length === n - 1 ? kotlar[i - 1] + Math.round(ara[i - 1]) : Math.round((i * H) / (n - 1)));
+    kotlar.push(ara?.length === n - 1 ? kotlar[i - 1] + Math.round(ara[i - 1]) : Math.round((i * H) / (n - 1)));
   const tavan = kotlar[kotlar.length - 1] + Math.round(d("son_kat_yuksekligi") ?? 0);
   const y: Degisiklik = {
     [DURAK_KOTLARI]: kotlariYaz(kotlar),

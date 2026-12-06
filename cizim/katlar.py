@@ -487,6 +487,10 @@ def araliklar(ham, durak, seyir):
         return seyir * 1000.0 / (durak - 1), []
     if isinstance(ham, str):
         parcalar = re.split(r"[;\n]", ham.strip())
+        #  Sondaki ayraç bir aralık değildir ( "3400; 3000;" — 6 Ara:  "3 girildi" diyordu;  ön yüz
+        #  kotlar.katAraliklari ve durak adları da öyle okur ).  Aradaki boş parça hatadır.
+        while len(parcalar) > 1 and not parcalar[-1].strip():
+            parcalar.pop()
     elif isinstance(ham, (list, tuple)):
         parcalar = ham
     else:

@@ -72,6 +72,14 @@ class Katlar(unittest.TestCase):
             self.assertTrue({"+3,40", "+6,40", "+9,60"} <= metinler)
             self.assertFalse(dxf.belge(e, olcek=50).audit().errors)
 
+    def test_sondaki_ayrac_aralik_sayilmaz(self):
+        #  6 Ara:  "3400; 3000; 3200;" 4 aralık sayılıyor, "4 girildi" deniyordu ( ön yüz okuyordu )
+        for ham in ("3400; 3000; 3200;", "3400;3000;3200 ; ", "3400\n3000\n3200\n"):
+            with self.subTest(ham=ham):
+                g, hata, _ = _g(_veri(durak_adedi=4, seyir_mesafesi=9.6, kat_yukseklikleri=ham))
+                self.assertEqual(hata, [])
+                self.assertEqual(dusey.durak_kotlari(g), ([0, 3400, 6400, 9600], []))
+
     def test_bos_alan_eski_esit_dagilimi_korur(self):
         for ham in (None, "", "  "):
             g, hata, _ = _g(_veri(kat_yukseklikleri=ham))
