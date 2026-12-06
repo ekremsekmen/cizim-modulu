@@ -473,6 +473,9 @@
    }
   },
   "450 Arka MD {'aski_orani': 1}": {
+   "kabin_ustu": {
+    "yazi_yanlis_aralikta": 1
+   },
    "kapi_kesiti": {
     "uzak_olcu": 3,
     "yazi_bitisik": 1
