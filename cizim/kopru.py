@@ -436,11 +436,78 @@ def _arka_agirlik_kabine_gore(g, S):
     145,6 → 133,3° );  kabine göre konunca açı kuyu derinliğinden bağımsızdır
     ( 146,7° ).  Ofisin makine daireli projelerinde de ağırlık duvara dayanmaz.
     Ağırlık hiçbir zaman eski kuraldan ( _agirlik_ray_duvari ) duvara yakın
-    olmaz:  sığ kuyuda aralık zaten küçükse eski yer kalır.  2:1'de benzeri
+    olmaz:  sığ kuyuda aralık zaten küçükse eski yer kalır.  Açı 150°'nin
+    altındaysa ağırlık makine dairesi kurulunca kabine yaklaşır
+    ( _arka_agirligi_aciya_gore_yaklastir ).  2:1'de benzeri
     arka_aski.agirlik_ray_duvari."""
     K = girdi.kabin_ve_agirlik_kutulari(g, S)
     fazla = (K["agirlik"][1] - K["kabin"][3]) - girdi.KABIN_AGIRLIK_ARALIGI
     return round(g["agirlik"]["ray_duvar"] + max(0.0, fazla), 1)
+
+
+#  UYGULAMA KURALI ( 15 Kas, kullanıcı ):  tek sarımda sarım açısı en az 150°.  Hesabın
+#  ALFA_EN_AZ'ı ( motor/uygulama/mukavemet_girdi ) — çizim hesabın altındaki katmandır,
+#  oradan okuyamaz;  ikisinin eşitliğini test_kopru denetler.
+SARIM_ACISI_EN_AZ = 150.0
+#  Arkadaki ağırlığın kabine yaklaşma adımı ( mm )
+ARKA_AGIRLIK_ADIMI = 5.0
+
+
+def _arka_agirligi_aciya_gore_yaklastir(g, A, h, S):
+    """MAKİNE DAİRELİ 1:1, AĞIRLIK ARKADA, rayı – duvar BOŞSA ( 5 Ara, kullanıcı ):
+    kabine göre konan ağırlıkla ( _arka_agirlik_kabine_gore ) sarım açısı
+    SARIM_ACISI_EN_AZ'ın altındaysa ağırlık ARKA_AGIRLIK_ADIMI'lık ızgarada kabine
+    yaklaşır ( 125, 120 … ) ve açının tuttuğu İLK yerde durur — gerektiği kadar.
+    En yakın yer kabinle girdi.KABIN_AGIRLIK_ACIKLIGI ( TS EN 81-20 m.5.2.5.5.1 h );
+    açı orada da tutmuyorsa ağırlık yine oraya gelir, açı büyüdüyse:  tahrik
+    yeteneği açıya bağlıdır ( 800 kg ø 480:  50 mm'de 149,3° ile uygun ).
+
+    Sebep:  800-md arkada kabine 130 mm'de α 146,7°, tahrik yeteneği ise 147,95°
+    ister — kuyu 2.000'den derinse tahrik UYGUN DEĞİL;  55 mm'de 150,1° uygun.
+    Açı makine dairesinin yerleşiminden ( saptırma kasnağı ) çıkar:  oda kurulduktan
+    sonra çağrılır.  Açı aralık küçüldükçe büyür ( saptırma kasnağı ağırlık
+    halatının üstünde, kotu sabit — 1:1'de döşemede bağlantı yok ):  ilk yer
+    ızgarada ikiye bölünerek aranır ( 16 yerleşim yerine en çok 6 )."""
+    ag = g["agirlik"]
+    if h["mk_yok"] or h["oran"] != 1 or ag["yeri"] != "Arka" or not bos_mu(A.get("agirlik_ray_duvar")):
+        return
+    aci0 = sarim_acisi(g)
+    if aci0 is None or aci0 >= SARIM_ACISI_EN_AZ:
+        return
+    K = girdi.kabin_ve_agirlik_kutulari(g, S)
+    aralik = K["agirlik"][1] - K["kabin"][3]
+    eski = ag["ray_duvar"]
+    #  Izgara ( kabinle aralık ):  bugünkü aralığın altındaki ilk adımdan en yakın yere
+    izgara, hedef = [], math.floor(float(aralik) / ARKA_AGIRLIK_ADIMI) * ARKA_AGIRLIK_ADIMI
+    if hedef >= aralik - 1e-6:
+        hedef -= ARKA_AGIRLIK_ADIMI
+    while hedef >= girdi.KABIN_AGIRLIK_ACIKLIGI - 1e-6:
+        izgara.append(hedef)
+        hedef -= ARKA_AGIRLIK_ADIMI
+    if not izgara:
+        return
+
+    def _aci(hedef_):
+        ag["ray_duvar"] = _kural(round(eski + aralik - hedef_, 1), "agirlik_ray_duvar")
+        return sarim_acisi(g)
+
+    def _tutar(aci):
+        return aci is not None and aci >= SARIM_ACISI_EN_AZ
+
+    aci = _aci(izgara[-1])
+    if not _tutar(aci):
+        #  Hiçbir yerde tutmuyor:  en yakın yer — açı büyüdüyse
+        if aci is None or aci <= aci0 + 0.05:
+            ag["ray_duvar"] = eski
+        return
+    alt, ust = 0, len(izgara) - 1  # izgara[ ust ] tutar
+    while alt < ust:
+        orta = (alt + ust) // 2
+        if _tutar(_aci(izgara[orta])):
+            ust = orta
+        else:
+            alt = orta + 1
+    ag["ray_duvar"] = _kural(round(eski + aralik - izgara[ust], 1), "agirlik_ray_duvar")
 
 
 def _dusey_kasnak_arasi(kx, kb_g, Dk, D1, G, ray_duvar, yer, S):
@@ -554,6 +621,7 @@ def cizim_girdisi(A, sonuc=None, proje_adi="", sira=1):
         _makine_dairesi_girdisi(o, g, h)
     if o.hata:
         return None, o.hata
+    _arka_agirligi_aciya_gore_yaklastir(g, A, h, S)
     if k["dusey_ara"]:
         _kasnak_arasi_sec(g, k["eski_kural"])
     _yan_agirligi_kabine_yaklastir(g, A, h, S)

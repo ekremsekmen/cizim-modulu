@@ -19,12 +19,15 @@ from uclar import uygulama_uclari
 from cizim import girdi
 from tasarim import alanlar
 from cizim import kopru
+from cizim import makine_dairesi
 from cizim import sabitler
+from motor.uygulama import mukavemet_girdi
 from motor.uygulama import uygulama_girdisi
 from motor.uygulama import uygulama_hesabi
 from hesap_girdi import ASANSOR, ASANSOR_MD, ORTAK, ORTAK_MD, SABITLER
 from cizim import parca_kotlari
 from testler import test_yerlesim_saglamligi
+from testler.test_taslaklar import TASLAKLAR
 from uclar import uygulama_istegi
 
 
@@ -580,8 +583,10 @@ class YeniDuzenler(unittest.TestCase):
     def test_makine_dairesinde_1_1_arka_agirlik_kabine_gore_konur(self):
         """15 Kas:  ağırlık rayı – duvar boşsa arkadaki ağırlık duvara değil kabine
         göre konur ( girdi.KABIN_AGIRLIK_ARALIGI ) — sarım açısı kuyu derinliğinden
-        bağımsız kalır.  Girilen ölçüye dokunulmaz;  sığ kuyuda ( aralık zaten
-        küçük ) ağırlık eski kuraldan duvara yakın olmaz."""
+        bağımsız kalır.  5 Ara:  açı orada 150°'nin altındaysa ağırlık 5 mm'lik
+        ızgarada kabine yaklaşır, açının tuttuğu ilk yerde durur ( örnek ø 240:
+        130'da 149,9°, 125'te 150,2° ).  Girilen ölçüye dokunulmaz;  sığ kuyuda
+        ( aralık zaten küçük ) ağırlık eski kuraldan duvara yakın olmaz."""
 
         def olc(**ek):
             g, hata, _ = self._kur(True, aski_orani=1, agirlik_yeri="Arka", kabin_yana_kaciklik=0, **ek)
@@ -589,10 +594,16 @@ class YeniDuzenler(unittest.TestCase):
             K = girdi.kabin_ve_agirlik_kutulari(g, sabitler.sabitler(g.get("_cizim_sabitleri")))
             return K["agirlik"][1] - K["kabin"][3], g["agirlik"]["ray_duvar"], kopru.sarim_acisi(g)
 
+        adim = kopru.ARKA_AGIRLIK_ADIMI
         a1, rd1, alfa1 = olc(kuyu_derinligi=2250)
         a2, rd2, alfa2 = olc(kuyu_derinligi=2450)
-        self.assertAlmostEqual(a1, girdi.KABIN_AGIRLIK_ARALIGI, places=1)
-        self.assertAlmostEqual(a2, girdi.KABIN_AGIRLIK_ARALIGI, places=1)
+        #  Gerektiği kadar:  açı tutar;  bir adım geride ( girilen ölçüyle ) tutmaz
+        self.assertLess(a1, girdi.KABIN_AGIRLIK_ARALIGI)
+        self.assertAlmostEqual(a1, round(a1 / adim) * adim, places=1)
+        self.assertGreaterEqual(alfa1, kopru.SARIM_ACISI_EN_AZ)
+        _a, _rd, alfa_geri = olc(kuyu_derinligi=2250, agirlik_ray_duvar=rd1 - adim)
+        self.assertLess(alfa_geri, kopru.SARIM_ACISI_EN_AZ)
+        self.assertAlmostEqual(a2, a1, places=1)
         self.assertAlmostEqual(rd2 - rd1, 200.0, places=1)  # kuyu derinleşir, ağırlık kabinle kalır
         self.assertAlmostEqual(alfa1, alfa2, places=1)
         #  Girilen ölçü aynen ( ağırlık duvarda, kabinden uzak )
@@ -605,6 +616,112 @@ class YeniDuzenler(unittest.TestCase):
         #  Yan ağırlıkta aralık kasnaktan küçükse saptırma kasnağıyla çözülmez
         g, hata, s = self._kur(True, aski_orani=1, tahrik_kasnak_capi=1400)
         self.assertTrue(any("saptırma" in h for h in hata), hata)
+
+
+def _taslak(kimlik, **ek):
+    """Taslak proje ( on-yuz/src/lib/taslaklar.json ), alanları değişerek."""
+    t = next(t for t in TASLAKLAR if t["kimlik"] == kimlik)
+    return {
+        "asansorler": [{**t["asansor"], **ek}],
+        "proje_geneli": dict(t["proje_geneli"]),
+        "sabitler": {},
+        "asansor": 0,
+    }
+
+
+class ArkaMakineDairesi(unittest.TestCase):
+    """MAKİNE DAİRELİ 1:1, AĞIRLIK ARKADA ( 5 Ara, kullanıcı ) — büyüyen kuyu küçükte
+    kurulan düzeni bozmaz ( "fazla yer zarar vermez" ).  Taslakların kendisiyle:
+      · tahrik:  kabine 130 mm'deki ağırlıkla 800-md'de α 146,7°, tahrik yeteneği
+        147,95° ister — ağırlık açının 150°'yi tuttuğu ilk yere yaklaşır
+        ( kopru._arka_agirligi_aciya_gore_yaklastir );
+      · makine kirişi:  motor kuyunun ortasına göre yönlenip saptırmalı 1:1'de kaide
+        uzun eksende halatlara ortalanınca hesabın L'si derinlikle sıçrıyordu
+        ( 1.852,5 → 2.115 → 1.482,5;  800-md 2.050 – 2.100'de UYGUN DEĞİL ) — motor
+        ağırlık tarafında, kaidesiyle tabliyeye sığıyorsa ( kuyu_ustu._arka_motor_yonu ),
+        kaide uzun eksende ortalanmaz ( makine_dairesi._KaideAramasi )."""
+
+    def _hesap(self, kimlik, **ek):
+        ((g, hata),), s, _a = _kur(_taslak(kimlik, **ek))
+        self.assertEqual(hata, [], (kimlik, ek))
+        A = s["asansorler"][0]
+        K = girdi.kabin_ve_agirlik_kutulari(g, sabitler.sabitler(g.get("_cizim_sabitleri")))
+        return (
+            g,
+            {b["kimlik"]: b["sonuc"] for b in A["bolumler"]},
+            A["girdi"],
+            K["agirlik"][1] - K["kabin"][3],
+        )
+
+    def test_aci_alt_siniri_hesabinki(self):
+        self.assertEqual(kopru.SARIM_ACISI_EN_AZ, mukavemet_girdi.ALFA_EN_AZ)
+
+    def test_agirlik_tahrik_icin_kabine_yaklasir(self):
+        for D in (2000, 2050, 2250, 2450):
+            with self.subTest(D=D):
+                g, b, _gi, aralik = self._hesap("800-md", agirlik_yeri="Arka", kuyu_derinligi=str(D))
+                self.assertAlmostEqual(aralik, 55.0, places=1)
+                self.assertGreaterEqual(kopru.sarim_acisi(g), kopru.SARIM_ACISI_EN_AZ)
+                self.assertTrue(b["tahrik_yetenegi"]["uygun"], b["tahrik_yetenegi"]["metin"])
+
+    def test_aci_tutmuyorsa_kabinle_50_mm(self):
+        #  Ofisin 1022 kasnağı ( ø 480 ):  150° hiçbir yerde tutmaz;  ağırlık en yakın
+        #  yere ( m.5.2.5.5.1 h ) gelir, 149,3° ile tahrik uygun ( 130'da değildi )
+        g, b, _gi, aralik = self._hesap(
+            "800-md", agirlik_yeri="Arka", kuyu_derinligi="2250", tahrik_kasnak_capi="480"
+        )
+        self.assertAlmostEqual(aralik, girdi.KABIN_AGIRLIK_ACIKLIGI, places=1)
+        self.assertLess(kopru.sarim_acisi(g), kopru.SARIM_ACISI_EN_AZ)
+        self.assertTrue(b["tahrik_yetenegi"]["uygun"], b["tahrik_yetenegi"]["metin"])
+
+    def test_girilen_agirlik_yerine_dokunulmaz(self):
+        g, b, _gi, aralik = self._hesap(
+            "800-md", agirlik_yeri="Arka", kuyu_derinligi="2250", agirlik_ray_duvar="352,5"
+        )
+        self.assertEqual(g["agirlik"]["ray_duvar"], 352.5)
+        self.assertAlmostEqual(aralik, girdi.KABIN_AGIRLIK_ARALIGI, places=1)
+        self.assertFalse(b["tahrik_yetenegi"]["uygun"])
+
+    def test_makine_kirisi_derinlikle_bozulmaz(self):
+        for kimlik in ("630-md", "800-md"):
+            onceki = None
+            for D in (1950, 2000, 2050, 2100, 2150, 2250, 2450):
+                with self.subTest(kimlik=kimlik, D=D):
+                    g, b, gi, _aralik = self._hesap(kimlik, agirlik_yeri="Arka", kuyu_derinligi=str(D))
+                    self.assertTrue(b["makine_konstruksiyonu"]["uygun"], b["makine_konstruksiyonu"]["metin"])
+                    #  Motor ağırlık tarafında ( saptırma kasnağının üstünde )
+                    M = makine_dairesi.yerlesim(g)["M"]
+                    self.assertEqual(M["m_yon"], M["y_"])
+                    if onceki is not None:
+                        self.assertLessEqual(gi["yan_yatak_boyu"], onceki + 1e-6)
+                    onceki = gi["yan_yatak_boyu"]
+
+    def test_motor_kaidesiyle_tabliyeye_sigmazsa_ortaya_doner(self):
+        #  6 Ara avan taraması:  1275-md derin kabinde ( 2.100 ) kuyu 2.600'de ağırlık
+        #  tarafındaki motor tabliyeden 20 mm taşıyordu — kaide kurulamadı, seçici arkayı
+        #  bırakıp ağırlığı yana aldı.  2.620'de motor tabliyeye sığar ( 2.770 ) ama
+        #  kaidenin ayak plakası 15 mm taşar;  2.635'te tam sığar.  Sığmıyorsa eski kural:
+        #  kuyunun ortasına doğru ( main'deki gibi L 1.805 ).
+        ek = {"agirlik_yeri": "Arka", "kabin_yana_kaciklik": "0", "agirlik_derinligi": "110"}
+        for D, agirliga in ((2600, False), (2620, False), (2635, True), (2700, True)):
+            with self.subTest(D=D):
+                g, b, _gi, _aralik = self._hesap("1275-md", kuyu_derinligi=str(D), **ek)
+                Y = makine_dairesi.yerlesim(g)
+                self.assertEqual(Y["hata"], [])
+                self.assertEqual(Y["M"]["m_yon"] == Y["M"]["y_"], agirliga)
+                for kimlik in ("makine_konstruksiyonu", "tahrik_yetenegi"):
+                    self.assertTrue(b[kimlik]["uygun"], b[kimlik]["metin"])
+
+    def test_yandaki_agirlikta_kaide_genislikle_uzamaz(self):
+        #  630-md ( ağırlık sağda ):  kuyu 2.150'de kaide halatlara ortalanıp L 1.732,5
+        #  → 1.920 uzuyordu ( UYGUN DEĞİL );  2:1'de kural aynen ( test_cizim )
+        boylar = []
+        for G in (2100, 2150, 2250, 2450):
+            with self.subTest(G=G):
+                _g, b, gi, _aralik = self._hesap("630-md", kuyu_genisligi=str(G))
+                self.assertTrue(b["makine_konstruksiyonu"]["uygun"], b["makine_konstruksiyonu"]["metin"])
+                boylar.append(round(gi["yan_yatak_boyu"], 1))
+        self.assertEqual(len(set(boylar)), 1, boylar)
 
 
 class Uclar(unittest.TestCase):
