@@ -657,7 +657,7 @@ def _kucult(v, d, gereken, sina, taslak, kapi_kilidi=False, anahtarlar=(*KUCULEN
 
     İki aşama, ikisi de saate bakmaz ( sonuç makinenin hızına göre değişmez ):
       1  ikili arama, yalnız sınama ( hızlı );
-      2  genişlikte ve kotlarda, bulunanın altında en çok KUCULTME_YERLESIM deneme daha — her
+      2  genişlikte, derinlikte ve kotlarda, bulunanın altında en çok KUCULTME_YERLESIM deneme daha — her
          birinde bir yerleşim adımı ( çare bulucu:  kapı kaçıklığı dar kuyuda kapıyı yerinde tutar;
          regülatörün yanı korkuluğun yanındaki parçayı değiştirir, kuyu tavanı alçalır ).
     Kot metreyle yazılır:  adımlar mm'de, mimarınkinden ( eski ) önerilene ( yeni ) doğru."""
@@ -718,7 +718,11 @@ def _kucult(v, d, gereken, sina, taslak, kapi_kilidi=False, anahtarlar=(*KUCULEN
                 dusuk = k
             else:
                 yuksek, (v, d) = k, sonuc
-        if g["anahtar"] == "kuyu_genisligi" or kot:
+        #  DERİNLİK DE ( 6 Ara — gece B/172 ):  kuyu paketinkinden sığ olunca uyarlama paketin
+        #  derinliğinden başlar ( _paket_olcusunde );  orada seçilen ağırlık rayı düzeni sığ kuyuda
+        #  dışarı taşıyor, yerleşimsiz küçültme 1630'da kalıyordu — 450 kg MD 2040 × 1560'ta yalnız
+        #  tavan gerekiyordu ( ağırlık ray arası tek yerleşim adımıyla 1560 da temiz )
+        if g["anahtar"] in KUCULEN or kot:
             #  k = 0 ( mimarın ölçüsü ) ikiye bölmede denenmez:  _sec.yerlesim onu yerleşimle denedi
             dusuk = 0
             #  KOTTA DENEMELER ÜST ÜSTE BİNMEZ:  her biri aynı düzenden ( yerleşimsiz bulunan ) tek
