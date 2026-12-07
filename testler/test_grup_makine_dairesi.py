@@ -14,7 +14,7 @@ cikti/devir/ORTAK_KUYU_PLANI.md § 9 ).
 
 import unittest
 
-from cizim import cizimler, geometri, grup
+from cizim import cizimler, geometri, grup, makine_dairesi
 from tasarim.alanlar import ALAN
 from testler.test_grup import cakisan_yazilar, girdiler, ikili
 from testler.test_yerlesim_saglamligi import standart_istek
@@ -143,10 +143,6 @@ class Cizimler(unittest.TestCase):
         self.assertEqual(sum(x.get("ad") == "ayirma_kirisi" for x in e), 1)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class AlanOlculeri(unittest.TestCase):
     """6 Ara ( yerel gece A/387 ):  450 kg MD, bakım alanı çalışma alanının hemen üstünde —
     çalışma alanının ölçüsü bakım alanının içine yazılıyor, bakım alanının ölçüsü ona biniyordu."""
@@ -183,3 +179,49 @@ class AlanOlculeri(unittest.TestCase):
         e = cizimler.CIZIMLER["makine_dairesi"][1](g)
         sorun = [s for s in tarama._cizim_sorunlari("makine_dairesi", e, 20) if "yazı çakışması" in s]
         self.assertEqual(sorun, [])
+
+
+class AlanOlcusuTabliyeKenarinda(unittest.TestCase):
+    """7 Ara ( gece A/1161, A/2755 ):  çalışma alanı odanın arka köşesinde, panonun önünde;  tabliyenin
+    kenarı alanın 150 mm önünde — alanın dışında boş yer yokken yedek yer "700"ü tabliyenin kenarına
+    yazıyordu ( "yazı parça kenarında" ).  Yazı kenara binmez, ölçü alanın enini gösterir."""
+
+    VERI = {
+        "asansorler": [
+            {
+                "beyan_yuku": 1275,
+                "kabin_genisligi": 2000,
+                "kabin_derinligi": 1400,
+                "kapi_genisligi": 1100,
+                "kuyu_genisligi": 2950,
+                "kuyu_derinligi": 1850,
+                "agirlik_yeri": "Sol",
+                "aski_duzeni": "Kabin üstü",
+                "kat_kapisi_tipi": "Teleskopik Sağ",
+                "son_kat_yuksekligi": 5000,
+            }
+        ],
+        "proje_geneli": {"mk_yok": False, "mk_uzunluk": 2900, "mk_genislik": 3200},
+        "sabitler": {},
+        "asansor": 0,
+    }
+
+    def test_yazi_tabliye_kenarina_binmez(self):
+        import copy
+
+        from araclar import tarama
+        from uclar import cizim_uclari, uygulama_istegi
+
+        v = copy.deepcopy(self.VERI)
+        asansorler, ortak = uygulama_istegi.asansor_girdileri(v)
+        g, _ = cizim_uclari.girdiler(v, asansorler, ortak, None, "TARAMA")[0]
+        e = cizimler.CIZIMLER["makine_dairesi"][1](g)
+        self.assertEqual(tarama._cizim_sorunlari("makine_dairesi", e, 20), [])
+        calisma = makine_dairesi.yerlesim(g)["calisma"]
+        olcu = next(x for x in e if x["tip"] == "olcu" and x.get("metin") == f"{calisma[2] - calisma[0]:g}")
+        self.assertEqual((olcu["a"][0], olcu["b"][0]), (calisma[0], calisma[2]))
+        self.assertLess(olcu["kot"], calisma[1])
+
+
+if __name__ == "__main__":
+    unittest.main()

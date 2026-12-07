@@ -1290,17 +1290,17 @@ _ALAN_KURALLARI = {
 }
 
 
-def _alan_olcusu(alan, yon, taraf, kural):
+def _alan_olcusu(alan, yon, taraf, kural, ara=ALAN_OLCU_ARASI):
     """Alanın bir ölçüsü:  yon "yatay" ( eni ) ya da "dusey" ( boyu );  taraf −1
-    ( alt / sol ) ya da +1 ( üst / sağ ) — alanın dışında, yazı çizginin dışında;
-    taraf 0:  eski yer ( alanın içinde, kenardan 60;  dışarıda yer yoksa )."""
+    ( alt / sol ) ya da +1 ( üst / sağ ) — alanın dışında, kenarından ara ötede, yazı
+    çizginin dışında;  taraf 0:  eski yer ( alanın içinde, kenardan 60;  dışarıda yer yoksa )."""
     x0, y0, x1, y1 = alan
     h = uslup.NORMAL
     if yon == "yatay":
-        kot = y0 + 60 if taraf == 0 else (y0 - ALAN_OLCU_ARASI if taraf < 0 else y1 + ALAN_OLCU_ARASI)
+        kot = y0 + 60 if taraf == 0 else (y0 - ara if taraf < 0 else y1 + ara)
         yazi = {"x": (x0 + x1) / 2.0, "y": kot + (50.0 if taraf >= 0 else -50.0), "h": h}
         return eleman.olcu("yatay", (x0, 0), (x1, 0), kot, f"{x1 - x0:g}", kural=kural, yazi=yazi)
-    kot = x0 + 60 if taraf == 0 else (x0 - ALAN_OLCU_ARASI if taraf < 0 else x1 + ALAN_OLCU_ARASI)
+    kot = x0 + 60 if taraf == 0 else (x0 - ara if taraf < 0 else x1 + ara)
     yazi = {"x": kot + (50.0 if taraf >= 0 else -50.0), "y": (y0 + y1) / 2.0, "aci": 90, "h": h}
     return eleman.olcu("dusey", (0, y0), (0, y1), kot, f"{y1 - y0:g}", kural=kural, yazi=yazi)
 
@@ -1367,6 +1367,12 @@ class _Engeller:
             return False
         return not any(b and geometri.kenar_kesisir(s, b) for s in cizgiler for b in self.maskeler)
 
+    def yazisi_kusurlu(self, el):
+        """Yazısının maskesi odanın dışında ya da bir parça kenarının üstünde mi ( araclar/tarama:
+        "yazı parça kenarında" )."""
+        m = geometri.maske_kutusu(el)
+        return not self.icinde(m) or any(geometri.kenar_kesisir(s, m) for s in self.kenarlar.adaylar(m))
+
     def yaziya_biner(self, el):
         """Yazısının maskesi başka bir yazının maskesine biniyor mu."""
         m = geometri.maske_kutusu(el)
@@ -1400,23 +1406,29 @@ def _alanlar(e, Y):
             #  yerel gece A/387:  bakım alanı çalışma alanının hemen üstünde — çalışma alanının "600"ü
             #  bakım alanının içine yazılıyor, bakım alanının "500"ü ona biniyordu )
             obur = [Y[a] for a in ("calisma", "bakim") if a != ad and Y.get(a)]
-            olcu = next(
-                (
-                    o
-                    for o in (_alan_olcusu(alan, yon, t, _ALAN_KURALLARI[ad]) for t in yanlar)
-                    if E.bos(o) and not any(ortusur(geometri.maske_kutusu(o), b) for b in obur)
-                ),
-                None,
-            )
+
+            def bos(o, obur=obur):
+                return E.bos(o) and not any(ortusur(geometri.maske_kutusu(o), b) for b in obur)
+
+            kural = _ALAN_KURALLARI[ad]
+            olcu = next((o for o in (_alan_olcusu(alan, yon, t, kural) for t in yanlar) if bos(o)), None)
             if olcu is None:
                 #  Boş yer yok:  eski yer ( içeride ), o hat doluysa hattı boş bir yan
                 #  Yazısı başka bir yazıya binmeyen önce ( 6 Ara yerel gece A/387:  bakım alanının
                 #  "500"ü içeride, çalışma alanının "600"ünün 36 mm altında — yazılar üst üste )
-                adaylar = [_alan_olcusu(alan, yon, t, _ALAN_KURALLARI[ad]) for t in (0,) + yanlar]
+                adaylar = [_alan_olcusu(alan, yon, t, kural) for t in (0,) + yanlar]
                 olcu = next(
                     (o for o in adaylar if not E.hat_dolu(o) and not E.yaziya_biner(o)),
                     next((o for o in adaylar if not E.hat_dolu(o)), adaylar[0]),
                 )
+                #  YEDEĞİN YAZISI PARÇA KENARINDA ( 7 Ara gece A/1161, A/2755 ):  çalışma alanı odanın
+                #  arka köşesinde, panonun önünde;  tabliyenin kenarı alanın 150 – 160 mm önünde — yedek
+                #  yer "700"ü tabliyenin kenarına yazıyordu.  Dışarıda daha uzakta boş yer varsa orası
+                if E.yazisi_kusurlu(olcu):
+                    uzak = (
+                        _alan_olcusu(alan, yon, t, kural, n * ALAN_OLCU_ARASI) for n in (2, 3) for t in yanlar
+                    )
+                    olcu = next((o for o in uzak if bos(o)), olcu)
                 disarida = disarida and olcu["kot"] != adaylar[0]["kot"]
             e.append(olcu)
             E.ekle(olcu)

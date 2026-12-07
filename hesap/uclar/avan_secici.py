@@ -1399,13 +1399,16 @@ def _sec(m, taban=None):
                 if not bina_once and not buyutuldu and ek.get("agirlik_yeri") != "Arka":
                     buyutuldu.append(True)
                     buyuk = _paket_olcusunde(taslak, m, ek, sina)
-                    if buyuk:
-                        #  Önce mimarın kuyusunda, yalnız yerleşimle ( kaçıklıklar ):  sığıyorsa ölçü istenmez
-                        v1, d1, s1, _g = _uyarla(v, d, sina, kilit, yalniz_yerlesim=True)
-                        if d1["temiz"]:
-                            v, d, secilen = v1, d1, {**secilen, **s1}
-                        else:
-                            v, d, secilen, once = buyuk
+                    #  Önce mimarın kuyusunda, yalnız yerleşimle ( kaçıklıklar ):  sığıyorsa ölçü istenmez.
+                    #  KUYU PAKETİNKİNDEN KÜÇÜK DEĞİLSE DE ( 7 Ara gece B/127 ):  bu adım yalnız dar kuyuda
+                    #  vardı;  2000 kg MRL 2420'de ağırlığı inceltip ray – kapı arasını büyüterek sığıyor,
+                    #  100 mm geniş ( paketinkinden geniş ) kuyuda uyarlama yeni sorun açmayan kuyu
+                    #  genişliğini ( 2788 ) yeni sorun açan ağırlık inceltmeden önce seçiyordu
+                    v1, d1, s1, _g = _uyarla(v, d, sina, kilit, yalniz_yerlesim=True)
+                    if d1["temiz"]:
+                        v, d, secilen = v1, d1, {**secilen, **s1}
+                    elif buyuk:
+                        v, d, secilen, once = buyuk
                 v2, d2, s, gereken = _uyarla(v, d, sina, kilit, bina_once)
                 #  Uyarlama aynı ölçüyü bir daha büyüttüyse tek satır:  mimarın değeri → son değer
                 for g in gereken:
