@@ -102,6 +102,8 @@ class OrnekProjeler(unittest.TestCase):
         g["kabin_ustu"]["siginma_tipi"] = "Çömelme"
         #  Makine dairesizde kirişlerin oturduğu yer ( "Makine yükünün yolu" — 14 Eki )
         g["makine"]["kiris"] = "ray"
+        #  Makine dairesizde gövdenin kasnağa göre yanı ( 7 Ara )
+        g["makine"]["govde_yonu"] = "Otomatik"
         if md:
             g["makine"].update(tip="Dişli", yeri="Makine dairesi", yan_yatak=140)
         else:

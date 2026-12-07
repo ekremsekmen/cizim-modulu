@@ -541,11 +541,6 @@ def _yandaki_agirlik(g, S, mk, ag, acil_pano):
     rx, rgy, reg_kasnak, reg_govde, reg_ayak, reg_cizim = _regulator(g, S, taban, kabin, G)
     pano, calisma = _acil_pano(g, S) if acil_pano else (None, None)
 
-    #  ── GÖVDENİN YANI ( s ) ──────────────────────────────────────────
-    #  Kendiliğinden ağırlık eksenine bakan yanda;  makine dairesizde "Otomatik"
-    #  bu yan kuyu üstündeki bir parçaya binerse ya da kuyudan / şaseden taşarsa
-    #  öbür yanı dener ( 7 Ara — TK EOX:  halat düzlemi ağırlık ekseninde, ağırlık
-    #  bağlantısı gövdenin altına düşüyordu ).  Seçilen yan zorlanır.
     s = _govde_yani(
         mk, S, s_ag, y0, kt, kmx, (agirlik_baglanti, kabin_baglanti, reg_govde), sase, G, D, _oda(g)
     )
@@ -573,18 +568,8 @@ def _yandaki_agirlik(g, S, mk, ag, acil_pano):
         govde, kasnak, agirlik_baglanti, kabin_baglanti, reg_govde, oda_, G, D, g["aski"].get("halat_capi")
     )
     duvar = mk.get("kiris") == "duvar" and oda_ is None
-    #  Öbür yana alınan gövde raylara oturan şasenin üstünde kalmalı ( ağırlık
-    #  eksenine bakan yanda şase ağırlık raylarınca uzandığından kalır )
-    if s != s_ag and oda_ is None and not duvar and (govde[1] < sase[1] or govde[3] > sase[3]):
-        hata.append(
-            sorun.Sorun(
-                "Kuyu üstünde makine gövdesi makine şasesinin dışına taşıyor — makinenin yanını "
-                "( kasnağa göre ) değiştirin ya da makine yükünü bina yapısına verin.",
-                _PARCA["makine"],
-                "kuyu_ustu",
-                fark=min(govde[1] - sase[1], sase[3] - govde[3]),
-            )
-        )
+    if s != s_ag and oda_ is None and not duvar:
+        hata += _sasede_govde(govde, sase)
     if duvar:
         kutular = (kasnak, govde, agirlik_baglanti, kabin_baglanti, reg_govde)
         sase = _yandaki_kiris_sasesi(g, mk, kutular, reg_kasnak, hata)
@@ -661,7 +646,8 @@ def _govde_yani(mk, S, s_ag, y0, kt, kmx, engeller, sase, G, D, oda_):
     "Otomatik" ( ve makine dairesi — dişli makinenin yanını _makine arar ):
     ağırlık eksenine bakan yan;  makine dairesizde o yan kuyu üstündeki bir
     parçaya biniyor, kuyudan ya da makine şasesinden ( raylara oturan şasede )
-    taşıyorsa ve öbür yan temizse öbür yan."""
+    taşıyorsa ve öbür yan temizse öbür yan ( 7 Ara — TK EOX:  halat düzlemi
+    ağırlık ekseninde, ağırlık bağlantısı gövdenin altına düşüyordu )."""
     if mk.get("yeri") != "Kuyu üstü" or mk.get("tip") != "Dişlisiz":
         return s_ag
     secim = mk.get("govde_yonu") or GOVDE_YANLARI[0]
@@ -681,6 +667,22 @@ def _govde_yani(mk, S, s_ag, y0, kt, kmx, engeller, sase, G, D, oda_):
     if temiz(s_ag) or not temiz(-s_ag):
         return s_ag
     return -s_ag
+
+
+def _sasede_govde(govde, sase):
+    """Öbür yana alınan gövde raylara oturan şasenin üstünde kalmalı ( ağırlık
+    eksenine bakan yanda şase ağırlık raylarınca uzandığından kalır )."""
+    if govde[1] >= sase[1] and govde[3] <= sase[3]:
+        return []
+    return [
+        sorun.Sorun(
+            "Kuyu üstünde makine gövdesi makine şasesinin dışına taşıyor — makinenin yanını "
+            "( kasnağa göre ) değiştirin ya da makine yükünü bina yapısına verin.",
+            _PARCA["makine"],
+            "kuyu_ustu",
+            fark=min(govde[1] - sase[1], sase[3] - govde[3]),
+        )
+    ]
 
 
 def _yandaki_sase(S, taban, sol, G):
