@@ -531,18 +531,25 @@ def _yandaki_agirlik(g, S, mk, ag, acil_pano):
     kx0, kx1 = sorted((yakin, ag_dusus_x))
     kt = S["tahrik_kasnak_kalinlik"] / 2.0
     kasnak = (kx0, y0 - kt, kx1, y0 + kt)
-    s = 1.0 if ag_y >= y0 else -1.0
+    s_ag = 1.0 if ag_y >= y0 else -1.0  # halat düzleminden ağırlık eksenine doğru
     kmx = (kx0 + kx1) / 2.0
-    g0 = y0 + s * (kt + S["makine_kasnak_boslugu"])
-    g1 = g0 + s * S["makine_boy"]
-    govde = (kmx - S["makine_en"] / 2.0, min(g0, g1), kmx + S["makine_en"] / 2.0, max(g0, g1))
 
     kab_r, sase = _yandaki_sase(S, taban, sol, G)
-    agirlik_baglanti, kabin_baglanti = _yandaki_baglantilar(S, y0, teget2, s, ex, uzak, y_)
+    agirlik_baglanti, kabin_baglanti = _yandaki_baglantilar(S, y0, teget2, s_ag, ex, uzak, y_)
 
     #  ── REGÜLATÖR:  gergi kasnağının tam üstü ─────────────────────────
     rx, rgy, reg_kasnak, reg_govde, reg_ayak, reg_cizim = _regulator(g, S, taban, kabin, G)
     pano, calisma = _acil_pano(g, S) if acil_pano else (None, None)
+
+    #  ── GÖVDENİN YANI ( s ) ──────────────────────────────────────────
+    #  Kendiliğinden ağırlık eksenine bakan yanda;  makine dairesizde "Otomatik"
+    #  bu yan kuyu üstündeki bir parçaya binerse ya da kuyudan / şaseden taşarsa
+    #  öbür yanı dener ( 7 Ara — TK EOX:  halat düzlemi ağırlık ekseninde, ağırlık
+    #  bağlantısı gövdenin altına düşüyordu ).  Seçilen yan zorlanır.
+    s = _govde_yani(
+        mk, S, s_ag, y0, kt, kmx, (agirlik_baglanti, kabin_baglanti, reg_govde), sase, G, D, _oda(g)
+    )
+    govde = _dislisiz_govde(S, s, y0, kt, kmx)
 
     #  ── MAKİNENİN PARÇALARI ( makine.py ):  önce ağırlık tarafı ve kuyunun ortası
     m_yon = 1.0 if kmx < G / 2.0 else -1.0
@@ -566,6 +573,18 @@ def _yandaki_agirlik(g, S, mk, ag, acil_pano):
         govde, kasnak, agirlik_baglanti, kabin_baglanti, reg_govde, oda_, G, D, g["aski"].get("halat_capi")
     )
     duvar = mk.get("kiris") == "duvar" and oda_ is None
+    #  Öbür yana alınan gövde raylara oturan şasenin üstünde kalmalı ( ağırlık
+    #  eksenine bakan yanda şase ağırlık raylarınca uzandığından kalır )
+    if s != s_ag and oda_ is None and not duvar and (govde[1] < sase[1] or govde[3] > sase[3]):
+        hata.append(
+            sorun.Sorun(
+                "Kuyu üstünde makine gövdesi makine şasesinin dışına taşıyor — makinenin yanını "
+                "( kasnağa göre ) değiştirin ya da makine yükünü bina yapısına verin.",
+                _PARCA["makine"],
+                "kuyu_ustu",
+                fark=min(govde[1] - sase[1], sase[3] - govde[3]),
+            )
+        )
     if duvar:
         kutular = (kasnak, govde, agirlik_baglanti, kabin_baglanti, reg_govde)
         sase = _yandaki_kiris_sasesi(g, mk, kutular, reg_kasnak, hata)
@@ -622,6 +641,46 @@ def _yandaki_agirlik(g, S, mk, ag, acil_pano):
         "hata": hata,
         "S": S,
     }
+
+
+GOVDE_YANLARI = ("Otomatik", "Kasnağın önünde", "Kasnağın arkasında")
+
+
+def _dislisiz_govde(S, s, y0, kt, kmx):
+    """Dişlisiz makinenin gövdesi:  kasnağın s yanında ( +1 arkaya, −1 öne )."""
+    g0 = y0 + s * (kt + S["makine_kasnak_boslugu"])
+    g1 = g0 + s * S["makine_boy"]
+    return (kmx - S["makine_en"] / 2.0, min(g0, g1), kmx + S["makine_en"] / 2.0, max(g0, g1))
+
+
+def _govde_yani(mk, S, s_ag, y0, kt, kmx, engeller, sase, G, D, oda_):
+    """MAKİNE GÖVDESİNİN KASNAĞA GÖRE YANI ( +1 arka, −1 ön — y boyunca ).
+
+    Yalnız makine dairesizde ( kuyu üstü ) seçilir ( makine.govde_yonu ):
+    "Kasnağın önünde" ( kapıya doğru ) ya da "Kasnağın arkasında" zorlanır.
+    "Otomatik" ( ve makine dairesi — dişli makinenin yanını _makine arar ):
+    ağırlık eksenine bakan yan;  makine dairesizde o yan kuyu üstündeki bir
+    parçaya biniyor, kuyudan ya da makine şasesinden ( raylara oturan şasede )
+    taşıyorsa ve öbür yan temizse öbür yan."""
+    if mk.get("yeri") != "Kuyu üstü" or mk.get("tip") != "Dişlisiz":
+        return s_ag
+    secim = mk.get("govde_yonu") or GOVDE_YANLARI[0]
+    if secim == GOVDE_YANLARI[1]:
+        return -1.0
+    if secim == GOVDE_YANLARI[2]:
+        return 1.0
+
+    def temiz(s_):
+        z = _dislisiz_govde(S, s_, y0, kt, kmx)
+        if z[0] < 0 or z[1] < 0 or z[2] > G or z[3] > D:
+            return False
+        if mk.get("kiris") != "duvar" and (z[1] < sase[1] or z[3] > sase[3]):
+            return False
+        return _sigar(z, [e for e in engeller if e], oda_)
+
+    if temiz(s_ag) or not temiz(-s_ag):
+        return s_ag
+    return -s_ag
 
 
 def _yandaki_sase(S, taban, sol, G):

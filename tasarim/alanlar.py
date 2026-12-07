@@ -2420,6 +2420,26 @@ _GRUPLAR = (
                     "Makine dairesizde acil kurtarma panosu en üst kattaki kat kapısının bu yanında durur."
                 ),
             ),
+            #  7 Ara ( kullanıcı onayı ):  TK EOX gibi halat düzlemi ağırlık ekseninden
+            #  geçen makine dairesizlerde ağırlık halat bağlantısı gövdenin altına
+            #  düşüyordu — gövde hep ağırlık eksenine bakan yandaydı.
+            A(
+                "makine_govde_yonu",
+                "Makinenin yeri  ( makine dairesiz — tahrik kasnağına göre )",
+                "—",
+                "secim",
+                ("Otomatik", "Kasnağın önünde", "Kasnağın arkasında"),
+                "Otomatik",
+                kaynak=GIRDI,
+                sozlesme=CIZ,
+                gelismis=True,
+                yerlesim="mrl",
+                bilgi=(
+                    "Yandaki karşı ağırlıkta makine gövdesi tahrik kasnağının hangi yanında:  önünde ( kapıya"
+                    " doğru ) ya da arkasında.  Otomatik:  ağırlık eksenine bakan yan;  orası halat "
+                    "bağlantısına, regülatöre biniyor ya da kuyudan / şaseden taşıyorsa öbür yan."
+                ),
+            ),
         ),
     ),
     # ═══ MAKINE DAIRESI ════════════════════════════════════════════════════

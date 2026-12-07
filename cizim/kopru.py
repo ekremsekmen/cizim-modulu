@@ -271,7 +271,7 @@ def _agirlik_ray_duvari(Gx, ar):
 #  genişleyince ağırlık duvarla birlikte uzaklaşıyor, sarım açısı düşüyordu ( 1:1
 #  630-md +400:  156,3 → 146,7°;  2:1 1250-md +400:  180 → 166,3° — tahrik UYGUN
 #  DEĞİL ).  60'ta ölçülen:  1:1 156,0° ( dar kuyudaki gibi ), 2:1 180° ( 100'de
-#  178,6 ).  Alt sınır ayrıca denetlenir ( girdi._ara_kiris:  en az 20 ).
+#  178,6 ).  Alt sınır ayrıca denetlenir ( girdi._ara_kiris:  ofis sabiti agirlik_ara_kiris_boslugu ).
 YAN_AGIRLIK_ARA_KIRIS_AZAMI = 60.0
 
 
@@ -1033,6 +1033,8 @@ def _girdi_sozlugu(o, sonuc, proje_adi, sira, ozel, h, d, k):
             #  Arkadaki ağırlıkta makine hep duvardan duvara kirişlerdedir.
             "kiris": "duvar" if A.get("makine_raya_biniyor") == "Bina yapısına" else "ray",
             "saptirma_kasnak_capi": sayi("makine_saptirma_capi"),
+            #  Makine dairesizde gövdenin tahrik kasnağına göre yanı ( kuyu_ustu._govde_yani )
+            "govde_yonu": secim("makine_govde_yonu"),
         },
         "kuyu_ustu": {"acil_pano_yan": secim("acil_pano_yani")},
         "veri": _veri(A, sonuc),

@@ -792,15 +792,18 @@ def _ara_kiris(g, S, K):
     else:
         ray_arkasi = kx + kr_["arasi"] / 2.0 + kr_["h"]
         bosluk = ag_kutu[0] - (ray_arkasi + S["ara_kiris_en"])
-    if bosluk < ASGARI_ACIKLIK:
+    #  En az açıklık ofis sabiti ( 7 Ara:  eskiden sabit 20 — TK EOX 1000 kg'ın
+    #  LiftDesigner planı 16,5 ile kuruluyor, standart bir sayı vermiyor ).
+    asgari = S["agirlik_ara_kiris_boslugu"]
+    if bosluk < asgari:
         return [
             sorun.Sorun(
                 f"Karşı ağırlık ile kabin rayının ara kirişi arasında {sayi_metni(bosluk)} mm kalıyor "
-                f"( en az {sayi_metni(ASGARI_ACIKLIK)} ) — ağırlık rayı – duvar ölçüsünü ya da "
+                f"( en az {sayi_metni(asgari)} ) — ağırlık rayı – duvar ölçüsünü ya da "
                 "kabinin yana kaçıklığını gözden geçirin.",
                 ("ara_kiris",) + P_AGIRLIK,
                 "kuyu_plani",
-                fark=bosluk - ASGARI_ACIKLIK,
+                fark=bosluk - asgari,
             )
         ]
     return []

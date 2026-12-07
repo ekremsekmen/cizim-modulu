@@ -42,6 +42,9 @@ SABIT = {
     #  konsoluna bağlı dikine bir ara kirişe tutturulur;  kirişin plandaki
     #  eni  ( referans proje paftası:  50 mm ).
     "ara_kiris_en": 50,
+    #  Karşı ağırlık ile o ara kirişin arası en az ( ofis kabulü — standart sayı
+    #  vermez;  TK Elevator EOX 1000 kg'ın LiftDesigner planında 16,5 mm ).
+    "agirlik_ara_kiris_boslugu": 20,
     #  ── PATEN  ( kaymalı gövde;  makaralıda da aynı iz kullanılır ) ──
     "paten_en": 50,  # ray yüzüne dik
     "paten_boy": 100,  # ray ekseni boyunca
@@ -323,6 +326,7 @@ ETIKET = {
     "konsol_civata_araligi": "Konsol cıvata delikleri arası",
     "konsol_civata_capi": "Konsol cıvata deliği çapı",
     "ara_kiris_en": "Ray ara kirişinin eni",
+    "agirlik_ara_kiris_boslugu": "Karşı ağırlık ile ara kiriş arası en az",
     "paten_en": "Patenin ray yüzüne dik eni",
     "paten_boy": "Patenin ray boyunca boyu",
     "kabin_pano_yan": "Kabin yan panosu kalınlığı",
@@ -469,6 +473,7 @@ BOLUMLER = (
             "konsol_civata_araligi",
             "konsol_civata_capi",
             "ara_kiris_en",
+            "agirlik_ara_kiris_boslugu",
             "konsol_ilk",
             "konsol_yukseklik",
             "ray_boyu",
@@ -643,6 +648,7 @@ SIFIR_OLABILIR = frozenset(
         "kabin_baglanti_x",
         "md_cerceve_pay",
         "halat_delik_payi",
+        "agirlik_ara_kiris_boslugu",
     )
 )
 
