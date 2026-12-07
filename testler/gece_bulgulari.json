@@ -937,5 +937,103 @@
    }
   ],
   "tanim": "450-md 2040 × 1560 — 6 Ara ( tohum 2026120412 ):  küçültme derinliği yerleşimsiz indiriyordu, yalnız tavan gerekirken 1630 derinlik de isteniyordu"
+ },
+ {
+  "kimlik": "A/1161@2026120711",
+  "tur": "cizim",
+  "veri": {
+   "asansorler": [
+    {
+     "beyan_yuku": 1275,
+     "kabin_genisligi": 2000,
+     "kabin_derinligi": 1400,
+     "kapi_genisligi": 1100,
+     "kuyu_genisligi": 2950,
+     "kuyu_derinligi": 1850,
+     "agirlik_yeri": "Sol",
+     "aski_duzeni": "Kabin üstü",
+     "kat_kapisi_tipi": "Teleskopik Sağ",
+     "son_kat_yuksekligi": 5000
+    }
+   ],
+   "proje_geneli": {
+    "mk_yok": false,
+    "mk_uzunluk": 2900,
+    "mk_genislik": 3200
+   },
+   "sabitler": {},
+   "asansor": 0
+  },
+  "tanim": "ana|1275 Sol MD {'aski_duzeni': 'Kabin üstü'}  [('mk_uzunluk', 2900)] — 7 Ara ( tohum 2026120711 ):  makine dairesinde çalışma alanı odanın arka köşesinde, tabliyenin kenarı alanın 150 mm önünde;  alanın dışında boş yer yokken yedek yer \"700\"ü tabliyenin kenarına yazıyordu",
+  "degisen": [
+   [
+    "mk_uzunluk",
+    2900
+   ]
+  ]
+ },
+ {
+  "kimlik": "A/2755@2026120711",
+  "tur": "cizim",
+  "veri": {
+   "asansorler": [
+    {
+     "beyan_yuku": 1600,
+     "kabin_genisligi": 1400,
+     "kabin_derinligi": 2400,
+     "kapi_genisligi": 1100,
+     "kuyu_genisligi": 2350,
+     "kuyu_derinligi": 3340,
+     "agirlik_yeri": "Arka",
+     "aski_orani": 1,
+     "kat_kapisi_tipi": "Teleskopik Sol",
+     "makine_saptirma_capi": 530,
+     "kabin_ic_yuksekligi": 2250
+    }
+   ],
+   "proje_geneli": {
+    "mk_yok": false,
+    "mk_uzunluk": 4400,
+    "mk_genislik": 2600
+   },
+   "sabitler": {},
+   "asansor": 0
+  },
+  "tanim": "ana|1600 Arka MD {'aski_orani': 1}  [('makine_saptirma_capi', 530), ('kabin_ic_yuksekligi', 2250), ('kuyu_derinligi', 3340)] — 7 Ara ( tohum 2026120711 ):  makine dairesinde çalışma alanı odanın arka köşesinde, tabliyenin kenarı alanın 160 mm önünde;  yedek yer \"700\"ü tabliyenin kenarına yazıyordu",
+  "degisen": [
+   [
+    "makine_saptirma_capi",
+    530
+   ],
+   [
+    "kabin_ic_yuksekligi",
+    2250
+   ],
+   [
+    "kuyu_derinligi",
+    3340
+   ]
+  ]
+ },
+ {
+  "kimlik": "B/127@2026120711",
+  "tur": "avan",
+  "veri": [
+   2000,
+   true,
+   {
+    "beyan_yuku": "2000",
+    "beyan_hizi": 1.0,
+    "kuyu_genisligi": 2420,
+    "kuyu_derinligi": 3810,
+    "durak_kotlari": "±0,00; +3,00; +6,00; +9,00; +12,00; +15,00; +18,00; +21,00; +24,00; +27,00; +30,00; +33,00; +36,00; +39,00; +42,00; +45,00; +48,00; +51,00",
+    "kuyu_dibi_kotu": "-2,54",
+    "kuyu_tavani_kotu": "+55,61",
+    "mk_yok": true,
+    "kat_kapisi_tipi": "Otomatik Merkezi",
+    "kapi_genisligi": 1100
+   }
+  ],
+  "tanim": "2000|g-30|d+660|n18|h3000|v1|dip2540|ust4610 — 7 Ara ( tohum 2026120711 ):  +100 genişlikte ( paketinkinden geniş kuyu ) önce yalnız yerleşimle deneme adımı yoktu;  2420'de uygun düzen 2520'de 2788 istiyordu"
  }
 ]
