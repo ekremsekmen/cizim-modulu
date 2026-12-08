@@ -2183,14 +2183,7 @@
  },
  "kuyu|2500|g+0|d-100|k0": {
   "agirlik": "Sağ",
-  "durum": "gereken",
-  "gereken": [
-   [
-    "kuyu_derinligi",
-    3060.0
-   ]
-  ],
-  "yeniden": "uygun"
+  "durum": "uygun"
  },
  "kuyu|2500|g+300|d+300|k0": {
   "agirlik": "Sağ",
@@ -2198,14 +2191,7 @@
  },
  "kuyu|2500|g+300|d-100|k0": {
   "agirlik": "Sağ",
-  "durum": "gereken",
-  "gereken": [
-   [
-    "kuyu_derinligi",
-    3060.0
-   ]
-  ],
-  "yeniden": "uygun"
+  "durum": "uygun"
  },
  "kuyu|2500|g-200|d+300|k0": {
   "agirlik": "Sağ",
