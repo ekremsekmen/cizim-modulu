@@ -583,7 +583,9 @@ _GRUPLAR = (
             #  KUYU TAVANI DÖŞEMENİN ALTIDIR ( karar 2 ):  standardın kuyu tavanı ( EN 81-20
             #  3.17 ) ve bugünkü son kat oraya ölçülür.  Mimari plandaki kot döşemenin
             #  ÜSTÜDÜR;  altı yerine üstü yazılırsa kuyu üst boşluğu döşeme kalınlığı kadar
-            #  büyük çıkar — güvensiz yönde.
+            #  büyük çıkar — güvensiz yönde.  Kiriş vb. için döşemenin altından ayrıca ofis
+            #  sabiti tavan_payi kadar ( çizimde tavan_kirisi ) düşülür:  açıklama kirişin
+            #  altını istemez ( 8 Ara'ya dek isterdi — ona uyan girişte pay iki kez düşülürdü ).
             A(
                 "kuyu_tavani_kotu",
                 "Kuyu tavanı kotu  ( döşemenin altı )",
@@ -597,9 +599,10 @@ _GRUPLAR = (
                 opsiyonel=True,
                 kip=KOT,
                 bilgi=(
-                    "Kuyu tavanının kotu: tavan döşemesinin ALTI, kabinin üstündeki en alçak nokta "
-                    "( kiriş varsa kirişin altı ). Mimari planda yazan döşemenin üstüdür: altı = üstü − "
-                    "döşeme kalınlığı. Son kat yüksekliği bu kot ile en üst durağın kotunun farkıdır. "
+                    "Kuyu tavanının kotu: tavan döşemesinin ALTI. Kiriş vb. için program ayrıca "
+                    '"Kuyu tavanı payı" kadar ( Sabitler, varsayılan 150 mm ) yer ayırır. '
+                    "Mimari planda yazan döşemenin üstüdür: altı = üstü − döşeme kalınlığı. "
+                    "Son kat yüksekliği bu kot ile en üst durağın kotunun farkıdır. "
                     "Yalnız kotla girişte sorulur."
                 ),
             ),
