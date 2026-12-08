@@ -49,8 +49,10 @@ eksende ikisi de sıfırdı );  G2 RAPOR ( küçültmenin bilinen 10 mm'lik iki 
 
     G2  bir adım eksiği kurulmaz:  "gereken"de istenen her ölçü bir adım ( 10 mm, kot 0,01 m )
         mimarınkine doğru geri alınınca seçici "uygun" demez;
-    G3  fazla yer zarar vermez:  "uygun"da kuyu 100 mm geniş / derin olunca yine "uygun";  istisnası
-        korkuluk ( G3K, rapor:  kabin – duvar arası 0,50 m'yi aşınca korkuluk 1,10 m, kuyu üstü uzar );
+    G3  fazla yer zarar vermez:  "uygun"da kuyu 100 mm geniş / derin olunca yine "uygun";  istisnaları
+        korkuluk ( G3K, rapor:  kabin – duvar arası 0,50 m'yi aşınca korkuluk 1,10 m, kuyu üstü uzar ) ve
+        kapı tipi düğmesi ( G3D, rapor:  varsayılan arama kapı tipini denemez, büyük kuyuyu ekranın
+        düğmesi "uygun" yapıyor );
     G4  sığmaz yalnız gerçek imkânsızlıkta:  G3'ün büyütmesi "sığmaz" çıkmaz.
 
     .venv/bin/python -m araclar.avan_tarama --eksen dar
@@ -354,7 +356,8 @@ def guvenceler(m, r):
                 out.append(("G2", f"{g['anahtar']} {g['yeni']} istendi, {x} ile uygun ( ağırlık {a} )"))
     if r["durum"] == "uygun":
         for k in ("kuyu_genisligi", "kuyu_derinligi"):
-            r2 = avan_secici.sec({**m, k: int(_mm(m[k])) + BUYUTME})
+            buyuk = {**m, k: int(_mm(m[k])) + BUYUTME}
+            r2 = avan_secici.sec(buyuk)
             if r2["durum"] == "sigmaz":
                 out.append(("G4", f"{k} +{BUYUTME}:  sığmaz — {(r2.get('nedenler') or [''])[0][:120]}"))
             elif r2["durum"] != "uygun":
@@ -382,8 +385,25 @@ def guvenceler(m, r):
                     and _esik_asilir(r, k)
                 )
                 g3 = "G3K" if korkuluktan or esikten or _yerlesimi_korkuluk_aldi(r, r2) else "G3"
-                out.append((g3, f"{k} +{BUYUTME}:  {r2['durum']} {istenen}  ( {'; '.join(sebep)[:160]} )"))
+                metin = f"{k} +{BUYUTME}:  {r2['durum']} {istenen}  ( {'; '.join(sebep)[:160]} )"
+                if g3 == "G3" and r2["durum"] == "gereken":
+                    g3, metin = _kapi_dugmesiyle(buyuk, metin)
+                out.append((g3, metin))
     return out
+
+
+def _kapi_dugmesiyle(buyuk, metin):
+    """KAPI TİPİ DÜĞMESİ ( 8 Ara — gece B/89;  kullanıcı:  "G3D + hızlı test" ):  varsayılan arama
+    kapı tipini denemez ( süre × 5 — cikti/devir/SECICI_ALGORITMA_PLANI.md 4e );  ekranın düğmesi
+    kartın kapısının ailesindeki öbür tipleri dener ( avan_secici.KAPI_ARAMASI ).  B/89 ( 2500 kg
+    MD ):  mimarın kuyusunda çare kapıyı başka aileye geçirip sığdırıyordu;  100 mm geniş kuyuda
+    kanat cebi sığınca o yol açılmadı, seçici derinlik istedi — düğmeyle Teleskopik Sağ, olduğu gibi
+    "uygun" ( plan 4f ).  Büyük kuyuyu düğme "uygun" yapıyorsa fazla yer zarar vermiyor:  rapor
+    ( G3D ), bozulma değil.  Daha az istemesi yetmez:  güvence "uygun kalır"dır."""
+    r3 = avan_secici.sec({**buyuk, avan_secici.KAPI_ARAMASI: True})
+    if r3["durum"] != "uygun":
+        return "G3", metin
+    return "G3D", f"{metin}  — düğmeyle uygun:  {r3.get('kapi_tipi_secimi')}"
 
 
 #  Kabin üstü korkuluğunun yerinden ve yüksekliğinden doğan sorunlar ( _esik_asilir ):  korkuluk –

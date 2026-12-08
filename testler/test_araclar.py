@@ -374,6 +374,54 @@ class DogrulukOlcumu(unittest.TestCase):
                 ):
                     self.assertEqual([x[0] for x in avan_tarama.guvenceler(m, uygun)], beklenen)
 
+    def test_kapi_dugmesi_uygun_yapiyorsa_g3d(self):
+        """8 Ara gece B/89 ( kullanıcı:  "G3D + hızlı test" ):  büyük kuyu ölçü isteyince ekranın kapı
+        tipi düğmesi de denenir ( avan_secici.KAPI_ARAMASI ), büyütülmüş kuyuyla.  "uygun" yapıyorsa
+        G3D ( rapor;  metin bulunan tipi söyler );  bulamayan ya da yalnız daha az isteyen düğmede G3
+        kalır.  Korkuluk ( G3K ) ve sığmaz ( G4 ) düğmeye gitmez."""
+        m = {"kuyu_genisligi": 2500, "kuyu_derinligi": 3020}
+        uygun = {"durum": "uygun", "istek": {"asansorler": [{"agirlik_yeri": "Sağ"}]}}
+        paylar = {"Sol": 300.0, "Sağ": 300.0, "Arka": 300.0}
+
+        def gereken(yeni, sebep="Bu kabin ve karşı ağırlığı daha küçük kuyuya sığmıyor."):
+            return {
+                "durum": "gereken",
+                "gereken": [{"anahtar": "kuyu_derinligi", "eski": "3020", "yeni": yeni, "sebep": sebep}],
+            }
+
+        korkuluk = gereken(3060.0, "Korkuluk – tavan parçası:  kuyu tavanı, 105 mm < 300 mm")
+        bulundu = {**uygun, "kapi_aramasi": "bulundu", "kapi_tipi_secimi": "Teleskopik Sağ"}
+        azalan = {**gereken(3040.0), "kapi_aramasi": "bulundu", "kapi_tipi_secimi": "Teleskopik Sol"}
+        for varsayilan, dugme, beklenen in (
+            (gereken(3060.0), bulundu, "G3D"),
+            (gereken(3060.0), {**gereken(3060.0), "kapi_aramasi": "yok"}, "G3"),
+            #  Düğme daha az istiyor ama "uygun" değil:  güvence "uygun kalır"
+            (gereken(3060.0), azalan, "G3"),
+            (korkuluk, bulundu, "G3K"),
+            ({"durum": "sigmaz", "nedenler": ["x"]}, bulundu, "G4"),
+        ):
+            with self.subTest(beklenen=beklenen, dugme=dugme.get("kapi_aramasi")):
+                cagri = []
+
+                def sec(x, varsayilan=varsayilan, dugme=dugme, cagri=cagri):
+                    cagri.append(x)
+                    return dugme if x.get(avan_secici.KAPI_ARAMASI) else varsayilan
+
+                with (
+                    mock.patch.object(avan_secici, "sec", side_effect=sec),
+                    mock.patch.object(avan_tarama, "_korkuluk_paylari", return_value=paylar),
+                ):
+                    g = avan_tarama.guvenceler(m, uygun)
+                self.assertEqual([x[0] for x in g], [beklenen] * 2)
+                dugmeye = [
+                    (x["kuyu_genisligi"], x["kuyu_derinligi"])
+                    for x in cagri
+                    if x.get(avan_secici.KAPI_ARAMASI)
+                ]
+                self.assertEqual(dugmeye, [(2600, 3020), (2500, 3120)] if beklenen in ("G3D", "G3") else [])
+                if beklenen == "G3D":
+                    self.assertIn("düğmeyle uygun:  Teleskopik Sağ", g[0][1])
+
     def test_korkuluk_paylari_gercek_paketle(self):
         """_korkuluk_paylari seçicinin isteğinden çizim girdisini kurar ( uygulama_istegi,
         cizim_uclari, kabin_ustu ):  paketin kendi kuyusunda her kenarın payı ya sınırsız ya da en
