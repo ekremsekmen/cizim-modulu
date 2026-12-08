@@ -192,6 +192,7 @@ ASAMALAR = {
     "olcu": ("Kuyu ölçüsü değiştirilerek yerleşim aranıyor", "Kuyu ölçüsü değiştirilerek yerleşim arandı"),
     "kucultme": ("Mimardan istenecek en küçük ölçü aranıyor", "Mimardan istenecek en küçük ölçü bulundu"),
     "dogrulama": ("İstenen ölçü yeniden doğrulanıyor", "İstenen ölçü yeniden doğrulandı"),
+    "kapi_tipi": ("Öbür kat kapısı tipleri deneniyor", "Öbür kat kapısı tipleri denendi"),
     "aski": ("Hazır asansörün askısı deneniyor", "Hazır asansörün askısı denendi"),
     "oda": ("Makine dairesine yerleşim deneniyor", "Makine dairesine yerleşim denendi"),
     "kapi": ("Makine dairesi kapısı yerleştiriliyor", "Makine dairesi kapısı yerleştirildi"),
@@ -661,7 +662,7 @@ def _paket_olcusunde(taslak, m, ek, sina):
     return v, d, secilen, gereken
 
 
-def _kucult(v, d, gereken, sina, taslak, kapi_kilidi=False, anahtarlar=(*KUCULEN, *KUCULEN_KOT)):
+def _kucult(v, d, gereken, sina, taslak, kapi_kilidi=False, anahtarlar=(*KUCULEN, *KUCULEN_KOT), sinir=None):
     """Mimardan istenecek kuyu ölçülerini ( KUCULEN ) ve kotları ( KUCULEN_KOT ) temiz kalan en
     küçük değere indirir.  Döner ( istek , durum , gereken ).  Genişlik denenirken kabin de ağırlığın
     yanına yeniden kaydırılır ( _kaydirma — uyarlamanın başındaki kaydırma mimarın ilk genişliği
@@ -672,7 +673,8 @@ def _kucult(v, d, gereken, sina, taslak, kapi_kilidi=False, anahtarlar=(*KUCULEN
       2  genişlikte, derinlikte ve kotlarda, bulunanın altında en çok KUCULTME_YERLESIM deneme daha — her
          birinde bir yerleşim adımı ( çare bulucu:  kapı kaçıklığı dar kuyuda kapıyı yerinde tutar;
          regülatörün yanı korkuluğun yanındaki parçayı değiştirir, kuyu tavanı alçalır ).
-    Kot metreyle yazılır:  adımlar mm'de, mimarınkinden ( eski ) önerilene ( yeni ) doğru."""
+    Kot metreyle yazılır:  adımlar mm'de, mimarınkinden ( eski ) önerilene ( yeni ) doğru.
+    sinir ( mm — _sinirla_kucult ):  artışı bundan küçük istek;  olmuyorsa gereken None."""
     yanda = v["asansorler"][0].get("agirlik_yeri", taslak["asansor"].get("agirlik_yeri")) == taslak[
         "asansor"
     ].get("agirlik_yeri")
@@ -723,6 +725,11 @@ def _kucult(v, d, gereken, sina, taslak, kapi_kilidi=False, anahtarlar=(*KUCULEN
             continue
         #  alt + k · adım:  k = n bulunan ölçü ( temiz ), k = 0 mimarınki.  En küçük temiz k aranır
         dusuk, yuksek = -1, n
+        if sinir is not None and (k_s := int((sinir - 1) // KUCULTME_ADIMI)) < n:
+            sonuc = dene(g["anahtar"], _adimdaki(alt, yon, k_s, kot), True) if k_s >= 1 else None
+            if sonuc is None:
+                return v, d, None
+            yuksek, (v, d) = k_s, sonuc
         while yuksek - dusuk > 1:
             k = 0 if dusuk < 0 and yuksek == n else (dusuk + yuksek) // 2
             sonuc = dene(g["anahtar"], _adimdaki(alt, yon, k, kot), False)
@@ -769,16 +776,26 @@ def _kucult(v, d, gereken, sina, taslak, kapi_kilidi=False, anahtarlar=(*KUCULEN
                 yuksek, (v, d) = yuksek - 1, sonuc
         if yuksek < n:
             g["yeni"] = _adimdaki(alt, yon, yuksek, kot)
+    return v, d, [g for g in gereken if not _istenmez(g, anahtarlar)]
 
-    def istenmez(g):
-        """Mimarın kendi ölçüsü yetiyor ( kot:  önerilen mimarınkine indi )."""
-        if g["anahtar"] not in anahtarlar:
-            return False
-        if g["anahtar"] in KUCULEN_KOT:
-            return _sayi(g["yeni"]) == _sayi(g["eski"])
-        return _sayi(g["yeni"]) <= _sayi(g["eski"])
 
-    return v, d, [g for g in gereken if not istenmez(g)]
+def _istenmez(g, anahtarlar):
+    """Küçültülen ölçüde ( _kucult ) mimarın kendi ölçüsü yetiyor ( kot:  önerilen mimarınkine indi )."""
+    if g["anahtar"] not in anahtarlar:
+        return False
+    if g["anahtar"] in KUCULEN_KOT:
+        return _sayi(g["yeni"]) == _sayi(g["eski"])
+    return _sayi(g["yeni"]) <= _sayi(g["eski"])
+
+
+def _sinirla_kucult(v, d, gereken, sina, taslak, kilit, sinir):
+    """_kucult — geçilmesi gereken istekle ( sinir:  _bedel ya da None;  _obur_kapilarla ).  Sınır
+    tek ölçülüyse ve istek de tek ölçüyse önce artışı sınırın hemen altındaki ölçü bir kez yerleşimle
+    denenir;  temiz değilse küçültme yapılmaz ( bu yapılandırma sınırı geçemez — istek küçültülmeden
+    döner, karşılaştırmada kaybeder )."""
+    tek = sinir[1] if sinir is not None and sinir[0] == 1 and len(gereken) == 1 else None
+    sonuc = _kucult(v, d, gereken, sina, taslak, kilit, sinir=tek)
+    return (v, d, gereken) if sonuc[2] is None else sonuc
 
 
 def _adimdaki(alt, yon, k, kot):
@@ -901,6 +918,8 @@ def _korumali_sec(m, iptal):
     r = _ONBELLEK.al(anahtar)
     if r is not None:
         return r
+    if m.get(KAPI_ARAMASI):
+        return _korumali_kapi_aramasi(m, anahtar, iptal)
     kapisiz, kapi = _kapisi_ayri(m)
     if kapi:
         r = _korumali_sec(kapisiz, iptal)
@@ -924,6 +943,29 @@ def _korumali_sec(m, iptal):
     finally:
         _KORUMA.reset(token)
     _ONBELLEK.koy(anahtar, r)
+    return r
+
+
+def _korumali_kapi_aramasi(m, anahtar, iptal):
+    """Düğmenin araması ( KAPI_ARAMASI ) sunucuda:  bugünkü seçim önbellekten ( ekran onu az önce
+    gösterdi — çoğunlukla anında ), aynı ailedeki kapılar KENDİ güvenlik süresiyle ( süre dolarsa
+    bugünkü sonuç, kapi_aramasi "yarim" — saklanmaz ).  Makine dairesi kapısı sonra taşınır."""
+    r0 = _korumali_sec(_bayraksiz(m), iptal)
+    if r0["durum"] != "gereken":
+        return r0
+    kapisiz, kapi = _kapisi_ayri(_bayraksiz(m))
+    t0 = time.monotonic()
+    token = _KORUMA.set((float("inf") if SAATSIZ else t0 + GUVENLIK_SURESI, iptal))
+    try:
+        with care_uclari.sinama_onbellegi():
+            r = _obur_kapilarla(kapisiz, copy.deepcopy(r0), t0)
+    except Kesildi as e:
+        return {**r0, "kapi_aramasi": "yarim", "kesildi": e.neden}
+    finally:
+        _KORUMA.reset(token)
+    r = _kapiyi_tasi(r, kapi) if kapi else r
+    if r.get("kapi_aramasi") != "yarim":
+        _ONBELLEK.koy(anahtar, r)
     return r
 
 
@@ -1169,6 +1211,9 @@ def _sec_kapisiz(m):
     secenek'tir ( kosul:  kartın değeri kalırsa ).  Bina taraması ( çare bulucu ) 2:1'e kuyu
     önerince 630 / 450 kg MD'de "kartta 1:1" yerine "kuyu +380" deniyordu."""
     t0 = time.monotonic()
+    if m.get(KAPI_ARAMASI):
+        #  Düğmenin araması:  bugünkü seçim, ölçü istiyorsa aynı ailedeki öbür kapı tipleri
+        return _obur_kapilarla(_bayraksiz(m), _sec_kapisiz(_bayraksiz(m)), t0)
     r = _sec(m)
     if r["durum"] == "gereken":
         r = _tek_seferde(m, r, t0)
@@ -1217,6 +1262,87 @@ def _sec_kapisiz(m):
         kosul = [[k, beyan[k]] for k in bulunan]
         sonuc["secenek"] = [{"yerlesim": r.get("yerlesim"), "gereken": r["gereken"], "kosul": kosul}]
     return sonuc
+
+
+#  AYNI AİLEDE KAPI TİPİ ARAMASI ( 8 Ara — seçici algoritma planı;  kullanıcı:  "düğmeyle isteğe
+#  bağlı", "yalnız aynı aile" ):  m'de bu anahtar doğruysa seçim mimardan ölçü isterse kartın kapı
+#  ailesindeki öbür tipler ( kanat sayısı, açılış yönü ) de denenir.  Varsayılan seçimde YOK:  ölçümde
+#  23 senaryoda 6 iyileşme, 0 kötüleşme ama ölçü isteyen seçimde süre × 5 ( ortanca ), en uzun 245 sn
+#  ( cikti/devir/SECICI_ALGORITMA_PLANI.md ).  Trafik hesabı yalnız aileyi kullanır:  aile değişmez.
+KAPI_ARAMASI = "kapi_aramasi"
+
+
+def _bayraksiz(m):
+    return {k: v for k, v in m.items() if k != KAPI_ARAMASI}
+
+
+def _kapi_ozellik(k):
+    """( aile , kanat sayısı , açılış yönü ) — kapı sırası için."""
+    kanat = 4 if "4 Kanat" in k else 3 if "3 Kanat" in k else 2
+    yon = "Sağ" if "Sağ" in k else "Sol" if "Sol" in k else "-"
+    return kapi_ailesi(k), kanat, yon
+
+
+def aile_kapilari(kapi):
+    """kapi'nın ailesindeki kat kapısı tipleri, kapi'ya en yakın önce:  kendisi, yalnız açılış
+    yönü farklı, kanat sayısı farklı ( elle açılanda boş — aranmaz )."""
+    aile, k0, y0 = _kapi_ozellik(kapi or "")
+    if aile in (None, "Manuel"):
+        return []
+    kapilar = [k for k in alanlar.ALAN["kat_kapisi_tipi"].secenekler if kapi_ailesi(k) == aile]
+
+    def anahtar(k):
+        _a, kn, y = _kapi_ozellik(k)
+        return (k != kapi, kn != k0, y != y0, kapilar.index(k))
+
+    return sorted(kapilar, key=anahtar)
+
+
+def _obur_kapilarla(m, r, t0):
+    """ÖLÇÜ İSTENİYORSA AYNI AİLEDEKİ ÖBÜR KAPI TİPLERİ ( KAPI_ARAMASI ):  r ( bugünkü seçimin
+    sonucu — doğrulanmış ) "gereken"se kartın kapısının ( m'nin beyanı, yoksa paketinki ) ailesindeki
+    öbür tipler kilitli denenir ( sinir:  r'nin isteği — tek ölçülüyse küçültme önce sınırın altını
+    dener ).  Mimarın kuyusuna OLDUĞU GİBİ sığan ilk tip seçilir;  yoksa daha az isteyenler küçükten
+    büyüğe O KAPIYLA doğrulanır ( _tek_seferde — kart o kapıyı alınca seçici aynı sonucu bulur ).
+    Eşitse ya da hiçbiri geçemiyorsa r kalır:  sonuç bugünkünden kötü olamaz.
+
+    Sonuçta kapi_aramasi:  "bulundu" ( kapi_tipi_secimi:  karta yazılacak tip ) · "yok" · "yarim"
+    ( güvenlik süresi bu aşamada doldu — r döner ).  r "gereken" değilse aranmaz ( r aynen )."""
+    if r["durum"] != "gereken":
+        return r
+    taslak = paketler()[(int(_sayi(m["beyan_yuku"])), m.get("mk_yok") in (True, "true"))]
+    kart = m.get("kat_kapisi_tipi") or taslak["asansor"].get("kat_kapisi_tipi")
+    simdiki = ((r.get("istek") or {}).get("asansorler") or [{}])[0].get("kat_kapisi_tipi") or kart
+    sinir = _bedel(r["gereken"])
+    sinama, adaylar = r["sinama"], []
+
+    def bitti(x, durum, **ek):
+        return {**x, "sinama": sinama, "sure": round(time.monotonic() - t0, 2), "kapi_aramasi": durum, **ek}
+
+    try:
+        #  Her kapının araması alt iş:  ekranda denenen tip görünür ( içindeki aşamalar değil )
+        for k in aile_kapilari(kart):
+            if k == simdiki:
+                continue
+            with asamalar.alt_is("kapi_tipi", k):
+                r2 = _sec({**m, "kat_kapisi_tipi": k}, sinir=sinir)
+            sinama += r2["sinama"]
+            if r2["durum"] == "uygun":
+                r2.pop("_nedenler", None)
+                return bitti(r2, "bulundu", kapi_tipi_secimi=k)
+            if r2["durum"] == "gereken" and _bedel(r2["gereken"]) < sinir:
+                adaylar.append((_bedel(r2["gereken"]), len(adaylar), k, r2))
+        for _b, _i, k, r2 in sorted(adaylar, key=lambda x: x[:2]):
+            with asamalar.alt_is("dogrulama", k):
+                aday = _tek_seferde({**m, "kat_kapisi_tipi": k}, {**r2, "sinama": sinama}, t0)
+            sinama = aday["sinama"]
+            if aday["durum"] == "gereken" and _bedel(aday["gereken"]) < sinir:
+                return bitti(aday, "bulundu", kapi_tipi_secimi=k)
+    except Kesildi as e:
+        if e.neden != "sure":
+            raise
+        return bitti(r, "yarim")
+    return bitti(r, "yok")
 
 
 #  İstenen ölçüyle yeniden seçim en çok bu kadar kez ( _tek_seferde ).  30 Kas ( gece B/84:  2500 kg,
@@ -1343,9 +1469,10 @@ def aranacak_mi(m):
     return not kapi or _ONBELLEK.al(_anahtar(kapisiz)) is None
 
 
-def _sec(m, taban=None):
+def _sec(m, taban=None, sinir=None):
     """sec'in bir denemesi:  m'nin beyanı ( varsa ) değiştirilmeden.  taban:  yerleşimler
-    karşılaştırılırken isteğin ölçüldüğü mimari ( _tek_seferde — mimarın ilk ölçüleri );  yoksa m."""
+    karşılaştırılırken isteğin ölçüldüğü mimari ( _tek_seferde — mimarın ilk ölçüleri );  yoksa m.
+    sinir:  geçilmesi gereken istek ( _bedel — _obur_kapilarla;  _sinirla_kucult )."""
     t0 = time.monotonic()
     sina = _Sinayici()
 
@@ -1420,7 +1547,7 @@ def _sec(m, taban=None):
                     secilen = {**secilen, **s}
                     if gereken and kucult:
                         asamalar.asama("kucultme")
-                        v2, d2, gereken = _kucult(v2, d2, gereken, sina, taslak, kilit)
+                        v2, d2, gereken = _sinirla_kucult(v2, d2, gereken, sina, taslak, kilit, sinir)
                         secilen = {
                             k: x if v2["asansorler"][0].get(k) is None else v2["asansorler"][0][k]
                             for k, x in secilen.items()

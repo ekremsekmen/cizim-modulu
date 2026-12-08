@@ -65,8 +65,17 @@ def _kapi_beyani(a, taslak):
         if avan_secici.kapi_ailesi(tip) != aile:
             yon = "Sağ" if tip.endswith("Sağ") else "Sol"
             tip = aile if aile == "Otomatik Merkezi" else f"{aile} {yon}"
+        #  Aynı ailede kapı araması ( avan_secici.KAPI_ARAMASI — ekranın düğmesi ) bir tip bulduysa
+        #  kartın elle ayarında durur:  aile trafikle aynı kaldıkça o tip ( aile değişince yok sayılır )
+        secilen = kart_ayarlari(a).get(KAPI_AYARI)
+        if secilen in avan_secici.aile_kapilari(tip):
+            tip = secilen
         b["kat_kapisi_tipi"] = tip
     return b
+
+
+#  Kartın elle ayarında ( cizim_ayarlari ) aynı ailede aranıp bulunan kat kapısı tipi ( 8 Ara )
+KAPI_AYARI = "kat_kapisi_tipi"
 
 
 #  KABİN ( 24 Kas — kullanıcı:  "Evet, kullanılsın" ):  çizimin kabini KARTINKİDİR — standarda
@@ -240,15 +249,24 @@ def kot_bilgisi(g):
 def ayar_adlari(a):
     """Kartın elle ayarları ( seçicinin kabul ettikleri — avan_secici.ayarlar ), ekrandaki adlarıyla:
     [ { anahtar , etiket , deger , birim } ]."""
-    return [
+    liste = [
         {"anahtar": k, "etiket": alanlar.ALAN[k].etiket, "deger": v, "birim": alanlar.ALAN[k].birim or ""}
         for k, v in avan_secici.ayarlar({"ayar": kart_ayarlari(a)}).items()
     ]
+    #  Aynı ailede aranıp bulunan kapı tipi ( _kapi_beyani ) de soldaki listede — kaldırılabilir
+    kapi = kart_ayarlari(a).get(KAPI_AYARI)
+    if kapi:
+        liste.append(
+            {"anahtar": KAPI_AYARI, "etiket": alanlar.ALAN[KAPI_AYARI].etiket, "deger": kapi, "birim": ""}
+        )
+    return liste
 
 
-def secim(g, i):
+def secim(g, i, kapi_aramasi=False):
     """Okunmuş avan girdisinin ( avan_uclari.avan_girdisi ) i. asansörü için seçicinin
-    sonucu ( avan_secici.sec ) ya da { durum:  "hata" , hata } — asansör yoksa."""
+    sonucu ( avan_secici.sec ) ya da { durum:  "hata" , hata } — asansör yoksa.  kapi_aramasi:
+    ölçü isteniyorsa kartın kapı ailesindeki öbür tipler de denenir ( ekranın düğmesi —
+    avan_secici.KAPI_ARAMASI )."""
     asansorler = g["asansorler"]
     if not 0 <= i < len(asansorler) or asansorler[i] is None:
         return {
@@ -259,6 +277,8 @@ def secim(g, i):
     #  çıkmasa da ( standarda uymayan kabin ) gönderilir — ekranda ad yerine "kuyu_duvar_kalinligi" yazıyordu
     ayar_listesi = ayar_adlari(asansorler[i])
     m = mimari(asansorler[i], g["ortak"], g.get("sabitler"))
+    if kapi_aramasi:
+        m[avan_secici.KAPI_ARAMASI] = True
     r = avan_secici.sec(m)
     r["ayarlar"] = ayar_listesi
     #  Standarda uymayan kabin ( seçici aramadı ):  kartın alanları, kartın sırasıyla ( boy a, genişlik b )

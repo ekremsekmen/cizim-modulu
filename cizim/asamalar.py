@@ -169,9 +169,9 @@ def planla(kodlar):
 
 
 @contextlib.contextmanager
-def alt_is(kod):
+def alt_is(kod, ayrinti=""):
     """Alt işin aşaması:  içindeki işin aşamaları listeye girmez ( sınamaları sayılır )."""
-    asama(kod)
+    asama(kod, ayrinti)
     i = _ILERLEME.get()
     if i is None:
         yield

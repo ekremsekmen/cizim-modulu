@@ -74,7 +74,7 @@ const Tuval = lazy(() => import("@/uygulama/Tuval").then((m) => ({ default: m.Tu
 import type { OlcuSecimi } from "@/uygulama/Tuval";
 import { OlcuKutusu } from "@/uygulama/OlcuKutusu";
 import { useAvanDegisimi } from "@/avan/AvanDegisimOnayi";
-import { GORUNME_ESIGI, IsAsamalari, useAsamaliIs, useGecenSure, type IsDurumu } from "@/components/IsAsamalari";
+import { GORUNME_ESIGI, IsAsamalari, birakildiMi, useAsamaliIs, useGecenSure, type IsDurumu } from "@/components/IsAsamalari";
 
 const ADIMLAR = AVAN_ADIMLARI;
 
@@ -1908,6 +1908,19 @@ function CizimlerAdimi({
     kutu?.select();
     kutu?.scrollIntoView({ block: "nearest" });
   }, [hedef, olcu]);
+  //  AYNI AİLEDE KAPI ARAMASI ( 8 Ara — kullanıcı:  "düğmeyle isteğe bağlı", "yalnız aynı aile" ):
+  //  mimardan ölçü isteniyorsa kartın kapı ailesindeki öbür tipler ( kanat sayısı, açılış yönü ) de
+  //  denenir — dakikalar sürebildiği için yalnız istenince.  Daha az ölçü isteyen tip bulunursa kartın
+  //  elle ayarına yazılır ( kat_kapisi_tipi — sunucu:  avan_cizimi._kapi_beyani ):  çizim ve paket onunla,
+  //  soldaki listeden kaldırılabilir.  Girdi ya da sekme değişince arama bırakılır.  ( kancalar erken
+  //  dönüşten önce;  düğme ve yazıları kapiAra / kapiEk — aşağıda )
+  const kapiAramasi = useAsamaliIs((v: { g: unknown; i: number }, s, ilerle) => api.avanCizimleri(v.g, v.i, s, ilerle, true));
+  const kapiGecen = useGecenSure(kapiAramasi.durum);
+  const [kapiSonucu, setKapiSonucu] = useState<{ g: unknown; i: number; hal: "bulundu" | "yok" | "yarim" | "hata"; tip?: string } | null>(
+    null,
+  );
+  const kapiVazgec = kapiAramasi.vazgec;
+  useEffect(() => () => kapiVazgec(), [g, i, kapiVazgec]);
   if (!kopru)
     return (
       <div className="flex flex-1 items-center justify-center">
@@ -1931,6 +1944,59 @@ function CizimlerAdimi({
   const guncel = g === girdi && cizim.isSuccess && !cizim.isFetching && !cizim.isPlaceholderData;
   const ayarlar = avanAyarlari(h);
   const ayarYaz = (d: Record<string, string>) => ay("cizim_ayarlari", avanAyarlariYaz(d));
+  const kapiAra = () => {
+    const v = { g, i };
+    setKapiSonucu(null);
+    kapiAramasi.mutate(v, {
+      onSuccess: (y) => {
+        const tip = y.kapi_tipi_secimi;
+        if (y.kapi_aramasi === "bulundu" && tip) {
+          setP((q) =>
+            kartaYaz(q, v.i, "cizim_ayarlari", avanAyarlariYaz({ ...avanAyarlari(q.avanAsansorleri[v.i] ?? {}), kat_kapisi_tipi: tip })),
+          );
+          setKapiSonucu({ ...v, hal: "bulundu", tip });
+        } else setKapiSonucu({ ...v, hal: y.kapi_aramasi === "yarim" || y.durum === "tamamlanmadi" ? "yarim" : "yok" });
+      },
+      onError: (e) => {
+        if (!birakildiMi(e)) setKapiSonucu({ ...v, hal: "hata" });
+      },
+    });
+  };
+  const kapiSuruyor = !!kapiAramasi.durum && kapiAramasi.variables?.g === g && kapiAramasi.variables?.i === i;
+  const kapiHal = kapiSonucu && kapiSonucu.g === g && kapiSonucu.i === i ? kapiSonucu.hal : null;
+  const kapiEk = (
+    <div data-kapi-aramasi className="mt-4 border-t border-cizgi pt-3">
+      {kapiSuruyor ? (
+        <IsAsamalari
+          durum={kapiAramasi.durum!}
+          gecen={kapiGecen}
+          kucuk
+          baslik="Aynı ailedeki kapı tipleri deneniyor…"
+          sayac={(n) => `${n} yerleşim sınandı`}
+          vazgec={kapiAramasi.vazgec}
+        />
+      ) : (
+        <>
+          <p className="text-[12.5px] text-metin-2">
+            Kartın kapı ailesindeki öbür tipler ( kanat sayısı, açılış yönü ) daha az ölçü isteyebilir.  Trafik hesabı değişmez;  arama
+            birkaç dakika sürebilir.
+          </p>
+          {kapiHal && kapiHal !== "bulundu" && (
+            <p role="status" className="mt-1.5 text-[12.5px] font-medium text-metin">
+              {kapiHal === "yok"
+                ? "Aynı ailede daha az ölçü isteyen kapı tipi yok."
+                : kapiHal === "yarim"
+                  ? "Arama güvenlik süresinde bitmedi — yeniden deneyin."
+                  : "Arama yapılamadı ( sunucuya ulaşılamadı )."}
+            </p>
+          )}
+          <Dugme boy="kucuk" className="mt-2" onClick={kapiAra} disabled={kapiAramasi.isPending}>
+            Aynı ailede öbür kapı tipleriyle dene
+          </Dugme>
+        </>
+      )}
+    </div>
+  );
   //  MAKİNE DAİRESİ KAPISI SÜRÜKLENİR ( 17 Kas — uygulamadaki gibi, dört duvar arasında ):  duvarı
   //  ve köşeden uzaklığı kartın elle ayarına yazılır ( avan_secici.AYAR_GENEL )
   const kapiTasi = (duvar: string, konum: number) => {
@@ -2075,6 +2141,18 @@ function CizimlerAdimi({
                 {mimari.anahtar === "durak_kotlari" ? "Trafik hesabı → Katlar tablosundan değiştirin." : "Soldaki kutudan değiştirin."}
               </p>
             )}
+            {kapiSonucu?.hal === "bulundu" && kapiSonucu.i === i && (
+              <p role="status" data-kapi-bulundu className="flex items-start gap-2 border-b border-cizgi bg-yuzey px-4 py-1.5 text-[12px] text-metin-2">
+                <Info className="mt-px size-3.5 shrink-0" />
+                <span className="flex-1">
+                  <span className="font-medium text-metin">Kat kapısı tipi {kapiSonucu.tip} seçildi</span> ( aynı aile — trafik hesabı
+                  değişmez ).  Soldaki elle ayarlardan kaldırılabilir.
+                </span>
+                <button type="button" aria-label="Kapat" className="shrink-0 text-metin-2 hover:text-metin" onClick={() => setKapiSonucu(null)}>
+                  <X className="size-3.5" />
+                </button>
+              </p>
+            )}
             {kapiReddi?.i === i && (
               <p role="alert" data-kapi-reddi className="flex items-start gap-2 border-b border-cizgi bg-yuzey px-4 py-1.5 text-[12px] text-metin-2">
                 <CircleAlert className="mt-px size-3.5 shrink-0 text-[#f79009]" />
@@ -2126,6 +2204,7 @@ function CizimlerAdimi({
           <CizimSonucu
             r={r}
             donuyor={!guncel}
+            kapiEk={kapiEk}
             kartaUygula={() => {
               //  Kapı önerisi trafik hesabının sütununa ( tek tipte bütün sütunlara ), kalanı avan kartına
               const karta = Object.fromEntries((r.beyan ?? []).filter((b) => b.yer !== "trafik").map((b) => [b.kart, b.yeni]));
@@ -2272,7 +2351,18 @@ function DenenenYerlesim({ r }: { r: AvanCizimYaniti }) {
 }
 
 /**  Çizim çıkmayan sonuçlar:  eksik mimari, mimardan istenecek ölçüler, sığmayan kuyu  */
-function CizimSonucu({ r, donuyor, kartaUygula }: { r: AvanCizimYaniti; donuyor: boolean; kartaUygula: () => void }) {
+function CizimSonucu({
+  r,
+  donuyor,
+  kartaUygula,
+  kapiEk,
+}: {
+  r: AvanCizimYaniti;
+  donuyor: boolean;
+  kartaUygula: () => void;
+  /**  "gereken"de aynı ailede kapı araması ( düğme, aşamaları, sonucu )  */
+  kapiEk?: React.ReactNode;
+}) {
   if (r.durum === "beyan")
     return (
       <CizimIletisi
@@ -2347,6 +2437,7 @@ function CizimSonucu({ r, donuyor, kartaUygula }: { r: AvanCizimYaniti; donuyor:
           ))}
         </div>
         <DenenenYerlesim r={r} />
+        {kapiEk}
       </CizimIletisi>
     );
   if (r.durum === "sigmaz")
