@@ -435,7 +435,8 @@ def denetle_cizim(d, R=None):
 
 
 def denetle_avan(d):
-    """Katman B:  ( bulgular , bilgi ) — avan_tarama.dene ( "gece|" öneki:  G1 G3 G4 G5 ve G2 raporu )."""
+    """Katman B:  ( bulgular , bilgi ) — avan_tarama.dene ( "gece|" öneki:  G1 G3 G4 G5;  G2, G3K, G3D
+    raporu )."""
     beyan, mk, m = d["veri"]
     r = avan_tarama.dene((f"gece|{d['kimlik']}", (beyan, mk), m))
     bulgu = [("G", s) for s in r["ihlal"]]
@@ -443,7 +444,9 @@ def denetle_avan(d):
         bulgu = [("D1", "seçici çöktü:  " + "; ".join(r["ihlal"]))]
     bilgi = {
         "durum": r["hukum"].get("durum"),
-        "g2": [f"{g}  {s}" if g != "G2" else s for g, s in r.get("guvence") or [] if g in ("G2", "G3K")],
+        "g2": [
+            f"{g}  {s}" if g != "G2" else s for g, s in r.get("guvence") or [] if g in ("G2", "G3K", "G3D")
+        ],
     }
     return bulgu + _yakalananlari_al(), bilgi
 
@@ -507,7 +510,7 @@ def ozet(tohum, sonuclar, bilinen):
     g2 = [g for s in sonuclar for g in s.get("g2") or []]
     L += [
         "",
-        f"**Yeni bulgu:  {len(yeni)}**  ·  bilinen:  {len(eski)}  ·  G2 + G3K ( rapor ):  {len(g2)}",
+        f"**Yeni bulgu:  {len(yeni)}**  ·  bilinen:  {len(eski)}  ·  G2 + G3K + G3D ( rapor ):  {len(g2)}",
         "",
     ]
     for kimlik, kural, ileti in yeni[:200]:
