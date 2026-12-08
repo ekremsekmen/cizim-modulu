@@ -361,14 +361,12 @@ _PARCA = {
 _KIRISLER = ("makine_sasesi",)
 
 
-def _cakismalar(kutular, oda_, G, D, sinirlar=None):
+def _cakismalar(kutular, oda_, G, D):
     """ÇAKIŞMALAR:  kuyu üstündeki parçalar kuyunun içinde ( makine dairesinde
     makine odanın içindedir — makine_dairesi denetler ) ve birbirine binmeden.
-    sinirlar:  kuyunun içinde kalma denetiminde kutunun yerine bakılan zarf
-    ( ad → kutu;  tahrik kasnağı inen halatlarıyla — _halatli_kasnak )."""
+    İnen halatların duvara payı ayrı:  _halat_duvar_hatalari."""
     hata = []
     for ad, p in kutular.items():
-        p = (sinirlar or {}).get(ad, p)
         #  Makine dairesinde makine, kasnak ve regülatör odanın döşemesindedir:
         #  kuyunun izi değil oda ve tabliye sınırlar ( makine_dairesi._oda_hatalari )
         if oda_ is not None and ad in ("makine", "tahrik kasnağı", "regülatör"):
@@ -407,22 +405,8 @@ def _taban(g, S):
     return taban, kabin, blok
 
 
-def _halatli_kasnak(kasnak, dh):
-    """Tahrik kasnağının planda kapladığı yer, inen halatlarıyla:  kutu hatve
-    çapı boyunca çizilir ( halatların ekseni teğettedir ), halat yarım çapı
-    kadar dışarı taşar.  6 Ara ( gece A/74 ):  ø300 kasnağın ağırlık tarafı
-    teğeti duvara 2 mm kalıyordu — kutu "kuyunun içinde", halat betondaydı."""
-    if not (sayi_mi(dh) and dh > 0):
-        return kasnak
-    r = dh / 2.0
-    if kasnak[2] - kasnak[0] >= kasnak[3] - kasnak[1]:
-        return (kasnak[0] - r, kasnak[1], kasnak[2] + r, kasnak[3])
-    return (kasnak[0], kasnak[1] - r, kasnak[2], kasnak[3] + r)
-
-
-def _iki_bir_cakismalari(govde, kasnak, agirlik_baglanti, kabin_baglanti, reg_govde, oda_, G, D, dh=None):
-    """2:1 askıda kuyu üstündeki parçaların çakışmaları ( _cakismalar ).  dh:  askı
-    halatının çapı ( kasnağın kuyunun içinde kalması halatlarıyla denetlenir )."""
+def _iki_bir_cakismalari(govde, kasnak, agirlik_baglanti, kabin_baglanti, reg_govde, oda_, G, D):
+    """2:1 askıda kuyu üstündeki parçaların çakışmaları ( _cakismalar )."""
     return _cakismalar(
         {
             "makine": govde,
@@ -434,7 +418,6 @@ def _iki_bir_cakismalari(govde, kasnak, agirlik_baglanti, kabin_baglanti, reg_go
         oda_,
         G,
         D,
-        {"tahrik kasnağı": _halatli_kasnak(kasnak, dh)},
     )
 
 
@@ -464,8 +447,87 @@ def yerlesim(g, cizim_sabitleri=None, acil_pano=True):
         else _yandaki_agirlik(g, S, mk, ag, acil_pano)
     )
     if mk.get("yeri") == "Kuyu üstü":
-        Y["hata"] = list(Y.get("hata") or []) + _regulator_cakismalari(g, Y) + _levha_cakismalari(g, Y)
+        Y["hata"] = (
+            list(Y.get("hata") or [])
+            + _regulator_cakismalari(g, Y)
+            + _levha_cakismalari(g, Y)
+            + _halat_duvar_hatalari(g, Y)
+        )
     return Y
+
+
+#  Şasedeki halat delikleri ( Y["sase_delikleri"] ) iki 2:1 düzeninde de bu sırayla:  tahrik
+#  kasnağının kabin tarafı, ağırlık tarafı, ağırlık halat bağlantısı.
+_SASE_HALATLARI = (
+    ("tahrik kasnağının kabin tarafından inen halat", ("tahrik_kasnagi", "halat")),
+    ("tahrik kasnağının ağırlık tarafından inen halat", ("tahrik_kasnagi", "halat")),
+    ("ağırlık halat bağlantısından inen halat", ("agirlik_baglanti", "halat")),
+)
+
+
+def _halat_zarflari(g, Y):
+    """Kuyu üstünden inen halatların zarfı:  demetin çevresinde halat payı ( girdi.HALAT_PAYI ).
+    Döner:  [ ( ad , parçalar , kutu ) ].  Şasedeki delik demet + halat_delik_payi'dır
+    ( makine.halat_deligi ):  zarf aynı demetin halat payıyla olanı.  Kabin bağlantısının
+    halatı ve regülatörün iki halatı makine dairesindeki döşeme delikleriyle aynı yerde
+    ( makine_dairesi._doseme_delikleri;  regülatör halatı kasnağın teğetlerinden —
+    _reg_halat_kiris_hatasi )."""
+    a, p = g["aski"], girdi.HALAT_PAYI
+    ek = p - Y["S"]["halat_delik_payi"]
+    zarflar = [
+        (ad, parca, (d[0] - ek, d[1] - ek, d[2] + ek, d[3] + ek))
+        for (ad, parca), d in zip(_SASE_HALATLARI, Y["sase_delikleri"])
+    ]
+    kbn = Y.get("kabin_baglanti_nokta") or (Y["uzak"], Y["halatlar"][0][1])
+    zarflar.append(
+        (
+            "kabin halat bağlantısından inen halat",
+            ("kabin_baglanti", "halat"),
+            makine.halat_deligi(
+                *kbn, a["halat_adedi"], a["halat_capi"], p, Y.get("kabin_baglanti_eksen", "y")
+            ),
+        )
+    )
+    rk, rdh = Y["reg_kasnak"], g["kuyu_dibi"].get("regulator_halat_capi") or 0.0
+    zarflar += [
+        (
+            "regülatör halatı",
+            ("regulator_halati",) + _PARCA["regülatör"],
+            makine.halat_deligi((rk[0] + rk[2]) / 2.0, y, 1, rdh, p),
+        )
+        for y in (rk[1], rk[3])
+    ]
+    return zarflar
+
+
+def _halat_duvar_hatalari(g, Y):
+    """HALAT – DUVAR ( 8 Ara — gece A/1971, A/1645 ):  makine dairesizde kuyu üstünden inen
+    halat duvara halat payından ( girdi.HALAT_PAYI — halatın kuyudaki parçalardan uzaklığı,
+    kullanıcı kararı 15 Eki ) yakın inmez:  regülatör halatının kirişlere uzaklığıyla aynı
+    kural ( _reg_halat_payi ).  Eskiden yalnız tahrik kasnağı halatın yarım çapıyla kuyunun
+    içinde aranıyordu ( A/74 ):  kasnağın ağırlık tarafındaki halatın ekseni duvara 15 mm
+    ( A/1971, ø 300 ) ve 10 mm ( A/1645, ø 310 ) kalıyor, çizimdeki halat ( ø 40 ) betona
+    giriyordu.
+    Makine dairesinde halat döşeme deliğinden geçer, delik kuyunun içinde kalır
+    ( makine_dairesi._delik_hatalari ).  Bağlantılardan ve regülatörden inenler de:  aynı
+    sınıf."""
+    if any(Y.get(a) is None for a in ("sase_delikleri", "reg_kasnak", "halatlar")):
+        return []
+    G, D, p = g["kuyu"]["genislik"], g["kuyu"]["derinlik"], girdi.HALAT_PAYI
+    hata = []
+    for ad, parca, z in _halat_zarflari(g, Y):
+        u = sorun.icinde(z, G, D)
+        if u < 0:
+            hata.append(
+                sorun.Sorun(
+                    f"Kuyu üstünde {ad} duvara çok yakın:  halatla duvar arasında en az "
+                    f"{sayi_metni(p)} mm ( halat payı ) kalmalı, {sayi_metni(-u)} mm eksik.",
+                    parca,
+                    "kuyu_ustu",
+                    fark=u,
+                )
+            )
+    return hata
 
 
 def _regulator_cakismalari(g, Y):
@@ -564,9 +626,7 @@ def _yandaki_agirlik(g, S, mk, ag, acil_pano):
         _aynen,
     )
     govde = zarf or govde
-    hata += _iki_bir_cakismalari(
-        govde, kasnak, agirlik_baglanti, kabin_baglanti, reg_govde, oda_, G, D, g["aski"].get("halat_capi")
-    )
+    hata += _iki_bir_cakismalari(govde, kasnak, agirlik_baglanti, kabin_baglanti, reg_govde, oda_, G, D)
     duvar = mk.get("kiris") == "duvar" and oda_ is None
     if s != s_ag and oda_ is None and not duvar:
         hata += _sasede_govde(govde, sase)
@@ -1041,7 +1101,7 @@ def _arka(g, S, mk, ag, acil_pano):
     sase = (xk - ic - yy["b"], 0.0, xk + ic + yy["b"], D)
     n_, dh_, pay_ = a["halat_adedi"], a["halat_capi"], S["halat_delik_payi"]
     pano, calisma = _acil_pano(g, S) if acil_pano else (None, None)
-    hata += _iki_bir_cakismalari(govde, kasnak, agirlik_baglanti, kabin_baglanti, reg_govde, oda_, G, D, dh_)
+    hata += _iki_bir_cakismalari(govde, kasnak, agirlik_baglanti, kabin_baglanti, reg_govde, oda_, G, D)
     if oda_ is None:
         hata += _arka_kiris_hatalari(g, sase, yy["b"], reg_kasnak)
     return {

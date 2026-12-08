@@ -1232,6 +1232,14 @@ planından;  kabin, karşı ağırlık ve kat kapısı yalnız izleriyle ( kesik
   halatın altına kayar, halat yine düz iner ( 5 Ara;  ofisin ve referans projenin
   MRL'lerinde halat düz );  kayamazsa ( rayı – duvar girilmiş ya da kaymış düzenin
   bir sorunu var ) halat eğik iner, α girilir ( girilmezse ofis kabulü 180° ).
+- **Halat duvara halat payından yakın inmez** ( 8 Ara, gece A/1971, A/1645:
+  kasnağın ağırlık tarafındaki halatın ekseni duvara 15 ve 10 mm kalıyor,
+  çizimde betona giriyordu ):  kuyu üstünden inen altı halatın ( tahrik kasnağının iki
+  tarafı, iki halat bağlantısı, regülatörün iki halatı ) demetinin çevresinde
+  `girdi.HALAT_PAYI` ( 20 mm — halatın kuyudaki parçalardan uzaklığı, kullanıcı
+  kararı 15 Eki ) kuyunun içinde kalmalı;  kalmazsa çizim kurulmaz, ileti eksik
+  mm'yi söyler ( `kuyu_ustu._halat_duvar_hatalari` ).  Makine dairesinde halat
+  döşeme deliğinden geçer, delik kuyunun içinde kalır.
 - **Makine** tahrik kasnağının ağırlık eksenine bakan tarafında;  **halat
   bağlantıları** ağırlık kasnağının öbür teğetinin ve kabinin uzak halatının
   üstünde;  **regülatör** kuyu dibindeki gergi kasnağının tam üstünde,
@@ -1283,7 +1291,10 @@ anahtarları hesap programının NPU listesi ).
 kasnağının öbür teğetinden daha dışarıda inmeliyse ( halat aralığı kasnak
 çapından büyük ) saptırma kasnağı onu ağırlık kasnağının teğetine indirir —
 çerçevenin içinde, döşemenin 400 üstünde ( LiftDesigner ), döşemedeki bir
-bağlantının üstüne düşerse 50 mm açık kalacak kadar yukarıda;  çapı girdiden
+bağlantının üstüne düşerse 50 mm açık kalacak kadar yukarıda;  çapı 700'ü aşan
+kasnak da alt ucu döşemenin 50 mm üstünde kalacak kadar yukarıda ( 8 Ara, gece
+C/199:  ø 1000 döşemeye giriyordu ).  Makine plakasının altına sığmazsa çizim
+kurulmaz, ileti en küçük şase yüksekliğini söyler.  Çapı girdiden
 ( `makine.saptirma_kasnak_capi`, hesap programında "Saptırma kasnağı çapı" ).
 İçeride inmesi gerekiyorsa saptırma kasnağıyla çözülmez, reddedilir.
 **Sarım açısı** iki kasnağın ortak dış teğetinden hesaplanır ve B-B'de

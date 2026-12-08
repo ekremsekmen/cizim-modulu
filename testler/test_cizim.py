@@ -10,6 +10,7 @@ TEST 15 — ÇİZİM MODÜLÜ  ( hesap motorundan bağımsız )
 """
 
 import collections
+import copy
 import os
 import math
 import re
@@ -3578,6 +3579,27 @@ class MakineVeSase(unittest.TestCase):
         Mk = kuyu_kesiti.yerlesim(g)["M"]
         self.assertEqual(Mk["agirlik_dusus"][2] - Mk["tabliye_ustu"], sp["z"])
 
+    def test_buyuk_saptirma_kasnagi_dosemenin_ustunde(self):
+        """Çapı 700'ü aşan saptırma kasnağı 400'de döşemeye girerdi ( gece C/199:  ø 1000
+        döşemenin 100 mm içindeydi ):  alt ucu döşemenin 50 mm üstünde kalır.  Makine
+        plakasının altına sığmazsa ileti gereken şase yüksekliğini söyler — o yükseklikte
+        kurulur, 1 mm eksiğinde kurulmaz."""
+        for D, z in ((294, 400), (700, 400), (701, 400.5), (1000, 550)):
+            g = _md(tip="Dişli", tahrik_kasnak_capi=200, saptirma_kasnak_capi=D)
+            sp = makine_dairesi.yerlesim(g)["saptirma"]
+            with self.subTest(D=D):
+                self.assertAlmostEqual(sp["z"], z)
+                self.assertGreaterEqual(sp["z"] - D / 2.0, 50.0 - 1e-6)
+        g = _md(tip="Dişli", tahrik_kasnak_capi=200, saptirma_kasnak_capi=1000)
+        hata = [str(h) for h in makine_dairesi.dogrula(g)]
+        self.assertEqual(len(hata), 1, hata)
+        self.assertIn("döşemenin ve döşemedeki bağlantıların 50 mm üstünde", hata[0])
+        gereken = float(re.search(r"şase yüksekliğini en az (\d+(?:,\d+)?) mm", hata[0])[1].replace(",", "."))
+        g["makine_dairesi"]["sase_yuksekligi"] = gereken
+        self.assertEqual(makine_dairesi.dogrula(g), [])
+        g["makine_dairesi"]["sase_yuksekligi"] = gereken - 1
+        self.assertEqual(len(makine_dairesi.dogrula(g)), 1)
+
     def test_dxf_temiz(self):
         from cizim import dxf
         from ezdxf.audit import Auditor
@@ -4572,6 +4594,34 @@ class KapiBolgesi(unittest.TestCase):
         metin = {x.get("ad"): x["metin"] for x in geometri.plan(g) if x["tip"] == "olcu"}
         self.assertEqual(metin["olcu_kat_kapisi"], "150")
         self.assertEqual(metin["olcu_kabin_esigi"], "90")
+
+
+class KabinUstuDuvarYazisi(unittest.TestCase):
+    """8 Ara ( gece A/794, A/1964 ):  800 kg, ağırlık solda, Teleskopik 3 Kanat Sol, kapı 1.300 —
+    tavanın arkası duvara 70 mm, sığınma yerinin "45"i ölçünün ucundan arka duvarın çizgisine
+    taşıyordu.  Son adım ( geometri.parcadan_kaydir ) kuyunun duvarını da engel sayar:  sırasında
+    yer olmayan yazı kılavuzla boş yere alınır."""
+
+    def test_kisa_olcunun_yazisi_duvara_binmez(self):
+        from araclar import tarama
+        from testler.test_yerlesim_saglamligi import duzen_girdisi
+
+        for ek in (
+            {"kapi_genisligi": 1300, "kuyu_duvar_sag": 280},
+            {"ray_kapi_arasi": 900, "esik_arasi": 26.72},
+        ):
+            v = copy.deepcopy(dict(tarama.duzenler("kapi"))["800 Sol Teleskopik 3 Kanat Sol"])
+            v["asansorler"][0].update(ek)
+            g, _A, _h = duzen_girdisi(v)
+            #  Programın çizdiği gibi:  son adımla ( etiketler ayrılmış — cizimler.bitir )
+            e = cizimler.CIZIMLER["kabin_ustu"][1](g)
+            with self.subTest(ek=ek):
+                kirk_bes = [x for x in e if x["tip"] == "olcu" and x.get("metin") == "45"]
+                self.assertEqual(len(kirk_bes), 1)
+                self.assertTrue(kirk_bes[0].get("kilavuz"))
+                self.assertEqual(
+                    tarama._cizim_sorunlari("kabin_ustu", e, cizimler.OLCEKLER.get("kabin_ustu", 20)), []
+                )
 
 
 if __name__ == "__main__":
