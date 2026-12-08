@@ -629,6 +629,13 @@ def _secim_alanlari(s):
     #  İleti söylüyordu, öneri gelmiyordu ( 30 Eki taraması:  27 çaresiz sorun )
     if "1:1 askı çizilmez" in str(s):
         out.append("aski_orani")
+    #  KABİN KUYUYA TAŞIYOR ( 8 Ara — gece B/89 ):  kapı tipi kabinin derinlikteki yerini değiştirir
+    #  ( kapı paketi ince olunca kabin öne gelir ).  2500 kg MD 2500 × 3020 uygundu:  kanat cebi
+    #  sorunu kapı tipini ( Merkezi 4 Kanat ) önerdiriyor, o taşmayı da gideriyordu.  Kuyu 100 mm
+    #  genişleyince kanat cebi sığdı, kapı tipi hiç denenmedi, taşmanın tek çaresi kuyu derinliği
+    #  kaldı:  seçici mimardan 3060 istedi ( G3 — fazla yer zarar verdi )
+    if "Kabin veya şasesi kuyunun dışına taşıyor" in str(s) and "kat_kapisi_tipi" not in out:
+        out.append("kat_kapisi_tipi")
     return out
 
 

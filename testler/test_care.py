@@ -321,6 +321,17 @@ class Care(unittest.TestCase):
         o = _oneriler(r, "1:1 askı çizilmez")
         self.assertEqual((str(o["aski_orani"][0]), o["aski_orani"][1]), ("2", "seçim"))
 
+    def test_kabin_tasmasinda_kapi_tipi_denenir(self):
+        """8 Ara gece B/89:  kanat cebi sorunu yokken de kabinin kuyuya taşmasında kapı tipi denenir
+        ( ince kapı paketi kabini öne alır ) — yoksa tek çare kuyu derinliği kalıyordu.  Sığınma
+        gibi ilgisiz sorunda denenmez."""
+        tasma = sorun.Sorun("Kabin veya şasesi kuyunun dışına taşıyor.", ("kabin", "sase"), "kuyu_plani")
+        self.assertIn("kat_kapisi_tipi", care_uclari._secim_alanlari(tasma))
+        cep = sorun.Sorun("Kabin veya şasesi kuyunun dışına taşıyor.", ("kabin", "kanat_cebi"), "kuyu_plani")
+        self.assertEqual(care_uclari._secim_alanlari(cep).count("kat_kapisi_tipi"), 1)
+        baska = sorun.Sorun("Karşı ağırlık kuyunun dışına taşıyor.", ("agirlik_blok",), "kuyu_plani")
+        self.assertNotIn("kat_kapisi_tipi", care_uclari._secim_alanlari(baska))
+
     def test_cizimsiz_hesapta_eksik_kalan_duzeltmeyle_bozulmus_sayilmaz(self):
         """30 Eki taraması:  "askı kabin altı → kabin üstü" ağırlık raylarını uygun
         değil gösteriyordu.  Askı rayı bozmaz:  çizim kurulamayınca dolgu ölçülemiyor,

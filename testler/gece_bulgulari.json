@@ -1035,5 +1035,25 @@
    }
   ],
   "tanim": "2000|g-30|d+660|n18|h3000|v1|dip2540|ust4610 — 7 Ara ( tohum 2026120711 ):  +100 genişlikte ( paketinkinden geniş kuyu ) önce yalnız yerleşimle deneme adımı yoktu;  2420'de uygun düzen 2520'de 2788 istiyordu"
+ },
+ {
+  "kimlik": "B/89@2026120717",
+  "tur": "avan",
+  "veri": [
+   2500,
+   false,
+   {
+    "beyan_yuku": "2500",
+    "beyan_hizi": 1.0,
+    "kuyu_genisligi": 2500,
+    "kuyu_derinligi": 3020,
+    "durak_kotlari": "±0,00; +3,70",
+    "kuyu_dibi_kotu": "-1,70",
+    "kuyu_tavani_kotu": "+8,00",
+    "mk_yok": false,
+    "md_zemini_kotu": "+6,95"
+   }
+  ],
+  "tanim": "2500-md|g-250|d-130|n2|h3700|v1|dip1700|ust4300 — 7 Ara ( tohum 2026120717 ):  +100 genişlikte kanat cebi sığınca kapı tipi denenmiyor, kabin derinlikte taşmasının tek çaresi kuyu derinliği kalıyordu ( 3020 → 3060, G3 )"
  }
 ]
