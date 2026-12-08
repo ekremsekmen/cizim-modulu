@@ -8,7 +8,7 @@
     sunucu planı gönderir:  başlamamış adımlar soluk.  Kısa işte ( GORUNME_ESIGI ) hiç görünmez:
     ekran yanıp sönmez.  Vazgeç isteği bırakır;  sunucu bir sonraki aşamada durur.  */
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { Check, Loader2 } from "lucide-react";
 import type { AramaIlerlemesi } from "@/lib/api";
@@ -70,7 +70,9 @@ export function useAsamaliIs<D, S>(
       }
     },
   });
-  return { ...m, durum, vazgec: () => kontrol.current?.abort() };
+  //  Kararlı:  etkide bağımlılık olabilir ( avan kapı araması — girdi değişince bırakılır )
+  const vazgec = useCallback(() => kontrol.current?.abort(), []);
+  return { ...m, durum, vazgec };
 }
 
 /**  Bırakılan isteğin reddi mi ( Vazgeç ):  hata olarak gösterilmez  */

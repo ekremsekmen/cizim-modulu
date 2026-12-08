@@ -43,7 +43,7 @@ def secim(veri):
         i = int((veri if isinstance(veri, dict) else {}).get("asansor") or 0)
     except (TypeError, ValueError):
         i = 0
-    return avan_cizimi.secim(g, i)
+    return avan_cizimi.secim(g, i, kapi_aramasi=isinstance(veri, dict) and veri.get("kapi_aramasi") is True)
 
 
 @router.post("/api/avan/cizimler")

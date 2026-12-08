@@ -297,6 +297,11 @@ export interface AvanCizimYaniti {
   /**  Sürüklenen makine dairesi kapısı bırakıldığı yere konamadı ( sebepleri ):  çizim eski
        kapısıyla — ekran söyler, kartın ayarını kaldırır  */
   kapi_reddi?: string[];
+  /**  Aynı ailede kapı araması ( düğme — avanCizimleri kapiAramasi;  8 Ara ):  "bulundu" —
+       kapi_tipi_secimi daha az ölçü isteyen tip ( kartın elle ayarına yazılır );  "yok" — aynı
+       ailede daha iyisi yok;  "yarim" — güvenlik süresi doldu  */
+  kapi_aramasi?: "bulundu" | "yok" | "yarim";
+  kapi_tipi_secimi?: string;
   cizim?: CizimYanit;
   /**  "uygun"da seçicinin kurduğu uygulama isteği — tıklanan ölçünün kaynağı bununla sorulur  */
   istek?: UygulamaIstegi;
@@ -685,8 +690,21 @@ export const api = {
   avanAranacaklar: (girdiler: unknown) =>
     gonder<{ aranacaklar: number[] }>("/api/avan/aranacaklar", { girdiler }, hataMetin),
   /**  ilerle:  seçicinin aşamaları geldikçe ( akışlı yanıt )  */
-  avanCizimleri: (girdiler: unknown, asansor: number, s?: AbortSignal, ilerle?: (d: AramaIlerlemesi) => void) =>
-    akisla<AvanCizimYaniti>("/api/avan/cizimler", { girdiler, asansor }, hataMetin, s, ilerle),
+  /**  kapiAramasi:  ölçü isteniyorsa kartın kapı ailesindeki öbür tipler de denenir ( düğme — uzun )  */
+  avanCizimleri: (
+    girdiler: unknown,
+    asansor: number,
+    s?: AbortSignal,
+    ilerle?: (d: AramaIlerlemesi) => void,
+    kapiAramasi = false,
+  ) =>
+    akisla<AvanCizimYaniti>(
+      "/api/avan/cizimler",
+      kapiAramasi ? { girdiler, asansor, kapi_aramasi: true } : { girdiler, asansor },
+      hataMetin,
+      s,
+      ilerle,
+    ),
 };
 
 export interface IndirmeSonucu {
