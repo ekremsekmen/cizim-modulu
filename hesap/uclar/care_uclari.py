@@ -33,7 +33,8 @@ cevabını arıyordu.  Çare bulucu iki yoldan aday üretir:
 
 HİÇBİR ADAY TAHMİNLE GÖSTERİLMEZ:  her biri uygulanır, hesap ve bütün
 çizimler yeniden kurulur;  sorunu gidermeyen, yeni sorun doğuran ya da
-hesabı kötüleştiren ( hesap durur, "uygun değil" bölüm artar ) aday atılır.
+hesabı kötüleştiren ( hesap durur, "uygun değil" bölüm artar, karşı ağırlık
+dolgusu sığmaz olur ) aday atılır.
 Türevin tahmini tutmazsa ( kırık nokta, eşitlikte kalan ) adım büyütülerek
 birkaç kez daha denenir.
 
@@ -244,6 +245,18 @@ AZAMI_CIFT = 6
 #  inmez.  Büyütme önerileri, hesap ve çizim değişmez.
 KASNAKLAR = ("kabin_kasnak_capi", "agirlik_kasnak_capi", "tahrik_kasnak_capi")
 KASNAK_HALAT_ORANI = 40
+#  KARŞI AĞIRLIK DOLGUSU ( 9 Ara — gece B/72 ):  dolgu bütün kütleyi taşır.  Gereken yüksekliği
+#  ( Hd ) kütleden, kesitten ( derinlik × genişlik ) ve yoğunluktan;  çerçevede kalan yükseklik
+#  ( Hc ) çizimden — paten arasıyla birebir büyür ( hesap:  mukavemet _dolgu, "paten arası en az
+#  … mm" ).  1.000 kg MD, kuyu 1.990:  çare bulucu ağırlığın tavana çarpmasını gidermek için paten
+#  arasını 3.700'den 2.990'a kısaltmayı öneriyordu;  dolgu artık sığmıyordu ( en az 3.610 ).
+#  Hesabın tek ölçütü "uygun olmayan bölüm sayısı artmasın"dı:  kısaltma sığınma alanlarını da
+#  düzeltince sayı 1'de kaldı, öneri geçti.  Seçici 1.990'a "uygun" dedi, 2.090'a "kuyu dibi
+#  −1,50 gerekir" ( G3 ).  Dolguyu sığmaz bırakıp payını kötüleştiren öneri atılır
+#  ( _dolgu_bozulur ):  kasnak alt sınırı gibi — paten arası, derinlik ve genişlik dolgunun
+#  sığdığı ölçünün altına inmez;  bugün de sığmıyorsa bugünkünün altına inmez.  Genişlik boşsa
+#  ağırlık rayları arası da ( genişlik ondan türer ).
+DOLGU_KUTULARI = frozenset(("agirlik_paten_arasi", "agirlik_derinligi", "agirlik_genisligi"))
 
 
 def _kisa_etiket(a):
@@ -281,6 +294,19 @@ def sinama_onbellegi():
         _SINAMA_ONBELLEGI.reset(token)
 
 
+class Durum(tuple):
+    """Bir girdinin hükmü ( _girdi_durumu ):  beşli gibi açılır — ( çizim sorunları , hesap
+    çalıştı mı , hesabın sorunları , uygun olmayan bölümler , hesap çizimin bütün ölçülerini aldı
+    mı ).  dolgu:  karşı ağırlık dolgusunun sayıları ( _dolgu_sayilari ) ya da None.  Altıncı öğe
+    olmadı:  avan seçicisi ve testler beşli açar;  testlerin sahte durumları düz beşlidir ( dolgusu
+    yok sayılır — _dolgu_bozulur )."""
+
+    def __new__(cls, ogeler, dolgu=None):
+        d = super().__new__(cls, ogeler)
+        d.dolgu = dolgu
+        return d
+
+
 def girdi_durumu(veri, i):
     """_girdi_durumu — sinama_onbellegi bağlamında aynı girdinin hükmü bir kez hesaplanır ( kopya
     döner:  çağıran sonucu değiştirse de saklanan bozulmaz )."""
@@ -307,7 +333,7 @@ def _girdi_durumu(veri, i):
     except uygulama_istegi.GecersizGirdi as e:
         #  Aday kapıdan geçmiyor:  hesap durur, kapının iletileri yeni sorun
         hk = {kimlik(h): h for h in e.hatalar}
-        return hk, False, dict(hk), frozenset(), False
+        return Durum((hk, False, dict(hk), frozenset(), False))
     with istek_onbellegi.etkin():
         s = uygulama_hesabi.hesapla_coklu(asansorler, ortak)
         _g, hata = cizim_uclari.asansor_girdisi(asansorler, ortak, s if s.get("aktif") else None, "", i)
@@ -315,13 +341,34 @@ def _girdi_durumu(veri, i):
     uygun_degil = frozenset(
         b.get("kimlik") for b in a.get("bolumler") or [] if (b.get("sonuc") or {}).get("uygun") is False
     )
-    return (
-        {kimlik(h): str(h) for h in hata},
-        bool(a.get("aktif")),
-        {kimlik(h): str(h) for h in a.get("hata") or []},
-        uygun_degil,
-        bool(a.get("aktif")) and not (a.get("girdi") or {}).get("_cizim_olcmedi"),
+    return Durum(
+        (
+            {kimlik(h): str(h) for h in hata},
+            bool(a.get("aktif")),
+            {kimlik(h): str(h) for h in a.get("hata") or []},
+            uygun_degil,
+            bool(a.get("aktif")) and not (a.get("girdi") or {}).get("_cizim_olcmedi"),
+        ),
+        _dolgu_sayilari(a),
     )
+
+
+def _dolgu_sayilari(a):
+    """Hesabın karşı ağırlık dolgusu ( mukavemet _dolgu — ara değerleri ):  { Hd:  gereken
+    yükseklik , Hc:  çerçevede kalan ( çizimden;  ölçülemediyse None ) , h , D , G:  hesabın
+    kullandığı paten arası , derinlik , genişlik , G_raydan:  genişlik boş, ağırlık rayları
+    arasından türedi ( mukavemet_girdi — DBGW − paten payı ) } — hesap durmuşsa None."""
+    if not a.get("aktif"):
+        return None
+    ara, g = a.get("ara") or {}, a.get("girdi") or {}
+    return {
+        "Hd": ara.get("agirlik_ray.dolgu_gereken"),
+        "Hc": ara.get("agirlik_ray.dolgu_kalan"),
+        "h": g.get("agirlik_paten_arasi"),
+        "D": ara.get("agirlik_ray.derinlik"),
+        "G": ara.get("agirlik_ray.genislik"),
+        "G_raydan": "agirlik_genisligi" in (g.get("_kural") or {}) and g.get("agirlik_ray_arasi") is not None,
+    }
 
 
 class Butce:
@@ -374,11 +421,12 @@ def oneriyi_yaz(veri, i, o):
     return y
 
 
-def _sonucu(once, sonra, ortulu=frozenset()):
+def _sonucu(once, sonra, ortulu=frozenset(), degisen=None):
     """Bir değişikliğin hükmü:  { gider ( kimlikler ) , yeni , ortaya ( gizliyken
     görünür olan — yeni sayılmaz ) , kotu }.  ortulu:  bugün de var olan ama
     denetim ilk hatada durduğu için görünmeyen sorunların kimlikleri
-    ( cizim_uclari.genis_sorunlar ).
+    ( cizim_uclari.genis_sorunlar ).  degisen:  ( anahtar , bugün , yeni ) — sayı
+    kutusunun değişikliği ( _dolgu_bozulur ).
 
     HESAP:  düzeltmeden sonra uygun olmayan çıkacak bölümler ( bugün uygun
     görünen ) SÖYLENİR ( hesapta ):  30 Eki taraması — "askı kabin altı → kabin
@@ -387,13 +435,16 @@ def _sonucu(once, sonra, ortulu=frozenset()):
     kurulamayınca hesabın bazı denetimleri eksik kalır ( dolgu — 1 Kas ).  Bu
     yüzden uygun olmayan bölüm sayısının artması öneriyi ancak bugünkü hesap
     çizimin bütün ölçülerini almışsa kötü yapar;  almamışsa öneri kalır,
-    çıkanlar söylenir ( atmak çizimi kurmanın tek yolunu saklardı )."""
+    çıkanlar söylenir ( atmak çizimi kurmanın tek yolunu saklardı ).  Karşı
+    ağırlık dolgusu ayrıca:  sığmaz bırakıp payını kötüleştiren öneri her durumda
+    kötüdür ( DOLGU_KUTULARI )."""
     s0, h0, hk0, u0, tam0 = once
     s1, h1, hk1, u1, _tam1 = sonra
     kotu = (
         (h0 and not h1)
         or (not h0 and not h1 and not set(hk1) <= set(hk0) | ortulu)
         or (h0 and h1 and tam0 and len(u1) > len(u0))
+        or _dolgu_bozulur(once, sonra, degisen)
     )
     return {
         "gider": [k for k in s0 if k not in s1],
@@ -405,6 +456,32 @@ def _sonucu(once, sonra, ortulu=frozenset()):
         "hesapta": sorted(u1 - u0) if h0 and h1 else [],
         "kotu": bool(kotu),
     }
+
+
+def _dolgu_bozulur(once, sonra, degisen=None):
+    """Değişiklik karşı ağırlık dolgusunu sığmaz bırakıp payını ( Hd − Hc ) kötüleştiriyor mu
+    ( DOLGU_KUTULARI ).  Sonra ölçülmediyse ya da sığıyorsa hayır.
+
+    Bugün ölçülmüşse iki pay karşılaştırılır — her değişiklikte ( seçim de:  askı, malzeme ).
+    Bugün çizim kurulamadığı için ölçülmemişse ( 1 Kas:  düzeltme dolguyu ortaya çıkarabilir )
+    yalnız dolguyu daraltan değişiklik bozar:  hesabın paten arası, derinlik ya da genişliği
+    küçülmüş ( genişlik boşsa ağırlık rayları arasıyla küçülür ).  Hesap bugün durmuşsa
+    ( kuyunun planı kurulamıyor ) daralmayı değişen kutu söyler ( degisen ).  Askı oranı
+    ( 1:1 → 2:1:  ağırlık kasnağı ) dolguyu ortaya çıkarabilir:  bugün ölçülmemişse söylenir
+    ( hesapta ), atılmaz — makine dairesizde 1:1 çizilmez, tek yol odur."""
+    d1 = getattr(sonra, "dolgu", None) or {}
+    if d1.get("Hd") is None or d1.get("Hc") is None or d1["Hd"] <= d1["Hc"]:
+        return False
+    d0 = getattr(once, "dolgu", None) or {}
+    if d0.get("Hd") is not None and d0.get("Hc") is not None:
+        return d1["Hd"] - d1["Hc"] > d0["Hd"] - d0["Hc"] + 1e-6
+    olculer = ("h", "D", "G")
+    if all(d0.get(x) is not None and d1.get(x) is not None for x in olculer):
+        return any(d1[x] < d0[x] - 1e-6 for x in olculer)
+    k, bugun, yeni = degisen or (None, None, None)
+    if bugun is None or yeni is None or yeni >= bugun:
+        return False
+    return k in DOLGU_KUTULARI or (k == "agirlik_ray_arasi" and bool(d1.get("G_raydan")))
 
 
 def _turev_adaylari(sorunlar, degerler, gizli, alan):
@@ -501,7 +578,7 @@ def _turevle(veri, i, once, sorunlar, degerler, gizli, alan, butce, ortulu, zinc
             if not butce.var():
                 return kabul
             denenen.add((k, v))
-            r = _sonucu(once, butce.durum(girdi_yaz(veri, i, k, v), i), ortulu)
+            r = _sonucu(once, butce.durum(girdi_yaz(veri, i, k, v), i), ortulu, (k, degerler[k], v))
             if k in KISALTILAN and r["yeni"] and adaylar[(k, adim)] & set(r["gider"]):
                 kisa = _kisalt(
                     veri,
@@ -551,7 +628,7 @@ def _kisalt(veri, i, once, ortulu, butce, k, bugun, v, hedef, alan, taban):
         x = round(bugun + yon * orta * a, 6)
         if not _form_kurali_uyar(k, x, alan) or not _tabanin_ustunde(k, x, taban):
             break
-        r = _sonucu(once, butce.durum(girdi_yaz(veri, i, k, x), i), ortulu)
+        r = _sonucu(once, butce.durum(girdi_yaz(veri, i, k, x), i), ortulu, (k, bugun, x))
         if hedef & set(r["gider"]):
             ust, bulunan = orta, (x, r)
         else:
@@ -603,7 +680,7 @@ def _son_degisiklikle(veri, i, once, onceki, alan, gizli, butce, ortulu):
                 kotu_ = orta
             else:
                 iyi = (orta, d)
-        r = _sonucu(once, iyi[1], ortulu)
+        r = _sonucu(once, iyi[1], ortulu, (k, v1, iyi[0]))
         if r["gider"] and not r["yeni"] and not r["kotu"] and _form_kurali_uyar(k, iyi[0], alan):
             kabul.append(
                 {
