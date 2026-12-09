@@ -1241,5 +1241,25 @@
     "Kaymalı"
    ]
   ]
+ },
+ {
+  "kimlik": "B/72@2026120911",
+  "tur": "avan",
+  "veri": [
+   1000,
+   false,
+   {
+    "beyan_yuku": "1000",
+    "beyan_hizi": 2,
+    "kuyu_genisligi": 1990,
+    "kuyu_derinligi": 2560,
+    "durak_kotlari": "±0,00; +3,90; +7,80; +11,70; +15,60; +19,50; +23,40; +27,30; +31,20; +35,10; +39,00",
+    "kuyu_dibi_kotu": "-1,27",
+    "kuyu_tavani_kotu": "+42,68",
+    "mk_yok": false,
+    "md_zemini_kotu": "+41,63"
+   }
+  ],
+  "tanim": "1000-md|g-60|d+10|n11|h3900|v2|dip1270|ust3680 — 9 Ara ( tohum 2026120911 ):  çare bulucu paten arasını 3.700'den 2.990'a kısaltıyordu, karşı ağırlık dolgusu sığmıyordu ( en az 3.610 );  1.990 'uygun', 2.090 'kuyu dibi -1,50 gerekir' ( G3 )"
  }
 ]
