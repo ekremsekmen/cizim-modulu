@@ -531,6 +531,13 @@ ETIKET = {
         "Revizyon kutusu yüksekliği (mm)",
         "kabin tavanından;  m.5.2.5.7.2 a — en yüksek donanım",
     ),
+    #  9 Ara:  standart sayı vermez — kaynakları cizim/sabitler.py'de
+    "kabin_arka_boslugu": (
+        "Kabinin arkası ile kuyunun arka duvarı arası en az (mm)",
+        "karşı ağırlık yandayken;  kabinin çalışma payı ( ASME A17.1 m.2.5.1.1:  20 ) + kuyu "
+        "duvarının şakül toleransı ( KONE · TK Elevator:  ±25 ) — kuyu yerinde en dar yerinden "
+        "ölçüldüyse tolerans düşülebilir",
+    ),
     "dolgu_yogunlugu_barit": (
         "Barit dolgu yoğunluğu ρ (kg/m³)",
         "standart blok 960 × 155 × 120 mm, 50 kg ( Tiraslift · Egeser katalogları;  özel üretim 60 – 70 kg )",
