@@ -23,6 +23,7 @@ import unittest
 from unittest import mock
 
 from cizim import dusey
+from cizim import girdi
 from cizim import kabin_ustu
 from cizim import kuyu_dibi
 from cizim import kuyu_ustu
@@ -199,14 +200,16 @@ class UcLevhasi(unittest.TestCase):
         self.assertTrue([s for s in Y["hata"] if "uç levhası" in s])
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class TahrikKasnagininHalati(unittest.TestCase):
-    """6 Ara ( gece A/74 ):  1600 kg MRL, ağırlık sağda, ø300 tahrik kasnağı — kasnağın ağırlık
-    tarafındaki teğeti duvara 2 mm kalıyordu.  Kutu ( hatve çapı ) "kuyunun içinde" sayılıyor,
-    oradan inen halat ( yarım çapı ) betona giriyordu.  Kasnak inen halatlarıyla denetlenir."""
+    """KUYU ÜSTÜNDEN İNEN HALAT DUVARA HALAT PAYINDAN YAKIN İNMEZ ( girdi.HALAT_PAYI — kullanıcı
+    kararı 15 Eki;  kuyu_ustu._halat_duvar_hatalari ).  6 Ara ( gece A/74 ):  1600 kg MRL, ağırlık
+    sağda, ø300 tahrik kasnağı — kasnağın ağırlık tarafındaki teğeti duvara 2 mm kalıyordu, oradan
+    inen halat betona giriyordu.  8 Ara ( gece A/1971, A/1645 ):  halat yarım çapıyla kuyunun
+    içindeydi ama ekseni duvara 15 / 10 mm — çizimdeki halat ( ø 40 ) betondaydı.
+
+    9 Ara:  üçünde de kabin kasnakları arası boştu;  programın seçtiği aralık ( eski kural kabin
+    genişliği + 30 ) halatı duvara yaklaştırıyordu.  Boşsa program aralığı daraltır
+    ( kopru._halati_duvardan_uzaklastir );  girilmişse dokunmaz, kural reddeder."""
 
     VERI = {
         "asansorler": [
@@ -229,18 +232,97 @@ class TahrikKasnagininHalati(unittest.TestCase):
         "asansor": 0,
     }
 
+    #  Eski kuralın aralığı ( kabin genişliği 1.690 + 30 ) GİRİLMİŞ:  program daraltmaz
+    ELLE = {"kabin_kasnak_arasi": 1720}
+
+    def _girdi(self, **degisen):
+        v = copy.deepcopy(self.VERI)
+        v["asansorler"][0].update(degisen)
+        g, _A, _h = duzen_girdisi(v)
+        return g
+
+    def _halat_hatalari(self, **degisen):
+        g = self._girdi(**{**self.ELLE, **degisen})
+        return [str(h) for h in kuyu_ustu.yerlesim(g)["hata"] if "duvara çok yakın" in str(h)]
+
     def test_halat_duvara_girmez(self):
         import json
 
         from uclar import cizim_uclari
 
-        y = json.loads(cizim_uclari.api_cizimler(copy.deepcopy(self.VERI)).body)
+        v = copy.deepcopy(self.VERI)
+        v["asansorler"][0].update(self.ELLE)
+        y = json.loads(cizim_uclari.api_cizimler(v).body)
         self.assertFalse(y["aktif"])
-        self.assertTrue(any("Tahrik kasnağı kuyunun dışına taşıyor" in h for h in y["hata"]), y["hata"])
-
-    def test_halat_yarim_capi_kasnak_duzleminde(self):
-        self.assertEqual(kuyu_ustu._halatli_kasnak((100.0, 0.0, 400.0, 50.0), 10), (95.0, 0.0, 405.0, 50.0))
-        self.assertEqual(kuyu_ustu._halatli_kasnak((0.0, 100.0, 50.0, 400.0), 10), (0.0, 95.0, 50.0, 405.0))
-        self.assertEqual(
-            kuyu_ustu._halatli_kasnak((0.0, 100.0, 50.0, 400.0), None), (0.0, 100.0, 50.0, 400.0)
+        self.assertTrue(
+            any("tahrik kasnağının ağırlık tarafından inen halat duvara çok yakın" in h for h in y["hata"]),
+            y["hata"],
         )
+
+    def test_bos_aralikta_program_daraltir(self):
+        """Aralık boş:  eksiğin ( 21,25 ) iki katı daralır, tam mm'ye aşağı — 1.720 → 1.677.
+        Halat duvardan 20 mm'den 0,25 mm fazla uzak, çizim kurulur."""
+        import json
+
+        from uclar import cizim_uclari
+
+        y = json.loads(cizim_uclari.api_cizimler(copy.deepcopy(self.VERI)).body)
+        self.assertTrue(y["aktif"], y.get("hata"))
+        g = self._girdi()
+        self.assertEqual(g["aski"]["kasnak_arasi"], 1677.0)
+        ad, _p, z = kuyu_ustu._halat_zarflari(g, kuyu_ustu.yerlesim(g))[1]
+        self.assertIn("ağırlık tarafından", ad)
+        self.assertAlmostEqual(g["kuyu"]["genislik"] - z[2], 0.25)
+
+    def test_daralma_kabin_panosuna_yaklasmaz(self):
+        """Halat kabinin panosuna 20 mm'den yaklaşacaksa daralmaz ( düşey inişin sınırı —
+        kopru._dusey_kasnak_arasi ):  ø 378'de 1.521 ( halat panodan 20,5 ), ø 380'de 1.517
+        gerekirdi ( 18,5 ) — eski aralık kalır, kural reddeder."""
+        g = self._girdi(tahrik_kasnak_capi=378)
+        self.assertEqual(g["aski"]["kasnak_arasi"], 1521.0)
+        self.assertEqual([h for h in kuyu_ustu.yerlesim(g)["hata"] if "duvara çok yakın" in str(h)], [])
+        g = self._girdi(tahrik_kasnak_capi=380)
+        self.assertEqual(g["aski"]["kasnak_arasi"], 1720.0)
+        self.assertTrue([h for h in kuyu_ustu.yerlesim(g)["hata"] if "duvara çok yakın" in str(h)])
+
+    def test_halat_payi_sinirda(self):
+        """Aralık girilmiş.  Teğet duvara 2 mm:  demetin yüzü duvarın 1,25 mm içinde, 20 mm pay
+        için 21,25 eksik ( iletide 21,2 ).  Kasnak 21 mm küçülünce yine yakın, 22 mm küçülünce değil."""
+        h = self._halat_hatalari()
+        self.assertEqual(len(h), 1, h)
+        self.assertIn("en az 20 mm ( halat payı ) kalmalı, 21,2 mm eksik", h[0])
+        self.assertEqual(len(self._halat_hatalari(tahrik_kasnak_capi=279)), 1)
+        self.assertEqual(self._halat_hatalari(tahrik_kasnak_capi=278), [])
+
+    def test_alti_halatin_zarfi(self):
+        """Tahrik kasnağının iki yanı, iki bağlantı ve regülatörün iki yanı — yandaki ve arkadaki
+        ağırlıkta:  zarfın ortası halatın yeri, enine halat payı + yarım çap."""
+        for yer in ("Sağ", "Sol", "Arka"):
+            v = _standart(1000, yer)
+            if yer == "Arka":
+                v["asansorler"][0]["kuyu_derinligi"] = 2100
+            g, _A, _h = duzen_girdisi(v)
+            Y = kuyu_ustu.yerlesim(g)
+            y0, rk = Y["halatlar"][0][1], Y["reg_kasnak"]
+            rx = (rk[0] + rk[2]) / 2.0
+            noktalar = [
+                Y.get("kabin_inis") or (Y["yakin"], y0),
+                Y["ag_dusus"],
+                Y["ag_teget2"],
+                Y.get("kabin_baglanti_nokta") or (Y["uzak"], y0),
+                (rx, rk[1]),
+                (rx, rk[3]),
+            ]
+            yaricap = [g["aski"]["halat_capi"] / 2.0] * 4 + [g["kuyu_dibi"]["regulator_halat_capi"] / 2.0] * 2
+            zarflar = kuyu_ustu._halat_zarflari(g, Y)
+            with self.subTest(yer=yer):
+                self.assertEqual(Y["hata"], [])
+                self.assertEqual(len(zarflar), 6)
+                for (ad, _p, z), nokta, r in zip(zarflar, noktalar, yaricap):
+                    for a, b in zip(kutu_merkezi(z), nokta):
+                        self.assertAlmostEqual(a, b, msg=ad)
+                    self.assertAlmostEqual(min(z[2] - z[0], z[3] - z[1]) / 2.0, girdi.HALAT_PAYI + r, msg=ad)
+
+
+if __name__ == "__main__":
+    unittest.main()

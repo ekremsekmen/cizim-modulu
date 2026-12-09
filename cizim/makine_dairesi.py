@@ -771,11 +771,13 @@ def _makine_plakasi(g, M, S, dz, kaide, cerceve, makine_izi, saptirma, uk, y_, n
     kaide["plaka"] = plaka
     if saptirma:
         saptirma.update(saptirma_kotu(M, saptirma, dz.kanonik(M["kasnak"]), M["D1"], hs, hk, y_, S))
-        if saptirma["z"] + saptirma["D"] / 2.0 > hs - t - 50.0:
+        ust = saptirma["z"] + saptirma["D"] / 2.0
+        if ust > hs - t - 50.0:
             hata.append(
                 sorun.Sorun(
-                    f"Saptırma kasnağı ( ø {sayi_metni(saptirma['D'])} ) döşemedeki bağlantıların üstünde, "
-                    "makine plakasının altına sığmıyor — şase yüksekliğini büyütün.",
+                    f"Saptırma kasnağı ( ø {sayi_metni(saptirma['D'])} ) döşemenin ve döşemedeki "
+                    "bağlantıların 50 mm üstünde, makine plakasının altına sığmıyor — şase yüksekliğini "
+                    f"en az {sayi_metni(ust + t + 50.0)} mm yapın.",
                     ("saptirma_kasnagi", "makine_sasesi"),
                 )
             )
@@ -899,10 +901,12 @@ def _girintiler(oda, TB):
 def saptirma_kotu(M, sp, kasnak, D1, hs, hk, y_, S):
     """Saptırma kasnağının merkezinin döşemeden yüksekliği ve tahrik kasnağıyla
     ortak teğeti ( kotlar döşemeden ).  LiftDesigner'ın 400'ü;  döşemedeki bir
-    bağlantının / regülatörün üstüne düşerse onun 50 mm üstüne yükselir.
+    bağlantının / regülatörün üstüne düşerse onun 50 mm üstüne yükselir.  Döşemenin
+    kendisi de öyle:  çapı 700'ü aşan kasnak 400'de döşemeye girerdi ( gece C/199:
+    ø 1000 döşemenin 100 mm içindeydi ) — alt ucu döşemenin 50 mm üstünde kalır.
     Döner:  { z, P1, P2, sarim }."""
     R2 = sp["D"] / 2.0
-    z = S["md_saptirma_yukseklik"]
+    z = max(S["md_saptirma_yukseklik"], R2 + 50.0)
     for kutu_, h_ in (
         (M["agirlik_baglanti"], S["agirlik_baglanti_yukseklik"]),
         (M["kabin_baglanti"], S["kabin_baglanti_alt"] - S["kabin_baglanti_ust"]),

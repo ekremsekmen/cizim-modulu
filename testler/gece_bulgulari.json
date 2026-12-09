@@ -1035,5 +1035,211 @@
    }
   ],
   "tanim": "2000|g-30|d+660|n18|h3000|v1|dip2540|ust4610 — 7 Ara ( tohum 2026120711 ):  +100 genişlikte ( paketinkinden geniş kuyu ) önce yalnız yerleşimle deneme adımı yoktu;  2420'de uygun düzen 2520'de 2788 istiyordu"
+ },
+ {
+  "kimlik": "A/1971@2026120614",
+  "tur": "cizim",
+  "veri": {
+   "asansorler": [
+    {
+     "beyan_yuku": 1600,
+     "kabin_genisligi": 1400,
+     "kabin_derinligi": 2400,
+     "kapi_genisligi": 1100,
+     "kuyu_genisligi": 2300,
+     "kuyu_derinligi": 2850,
+     "agirlik_yeri": "Sağ",
+     "kat_kapisi_tipi": "Teleskopik Sağ",
+     "kolon_kesit": 4.79,
+     "tahrik_kasnak_capi": 300,
+     "acil_frenleme_a": 0.59,
+     "siginma_tipi_dip": "Yatarak"
+    }
+   ],
+   "proje_geneli": {
+    "mk_yok": true
+   },
+   "sabitler": {},
+   "asansor": 0
+  },
+  "tanim": "kapi|1600 Sağ Teleskopik Sağ  [('kolon_kesit', 4.79), ('kuyu_genisligi', 2300), ('tahrik_kasnak_capi', 300), ('acil_frenleme_a', 0.59), ('siginma_tipi_dip', 'Yatarak')] — 8 Ara ( tohum 2026120614 ):  kuyu üstünde tahrik kasnağının ( ø 300 ) ağırlık tarafından inen halatın ekseni duvara 15 mm, çizimdeki halat betona giriyordu;  kasnaklar arası boştu:  program aralığı daraltır ( 1430 → 1413 ), halat duvardan 20 mm uzak",
+  "degisen": [
+   [
+    "kolon_kesit",
+    4.79
+   ],
+   [
+    "kuyu_genisligi",
+    2300
+   ],
+   [
+    "tahrik_kasnak_capi",
+    300
+   ],
+   [
+    "acil_frenleme_a",
+    0.59
+   ],
+   [
+    "siginma_tipi_dip",
+    "Yatarak"
+   ]
+  ]
+ },
+ {
+  "kimlik": "A/1645@2026120623",
+  "tur": "cizim",
+  "veri": {
+   "asansorler": [
+    {
+     "beyan_yuku": 450,
+     "kabin_genisligi": 1040,
+     "kabin_derinligi": 1250,
+     "kapi_genisligi": 800,
+     "kuyu_genisligi": 1950,
+     "kuyu_derinligi": 1700,
+     "agirlik_yeri": "Sol",
+     "kat_kapisi_tipi": "Otomatik Merkezi",
+     "kuyu_duvar_kalinligi": 170,
+     "tahrik_kasnak_capi": 310,
+     "reg_halat_capi": 6
+    }
+   ],
+   "proje_geneli": {
+    "mk_yok": true
+   },
+   "sabitler": {},
+   "asansor": 0
+  },
+  "tanim": "kapi|450 Sol Otomatik Merkezi  [('kabin_genisligi', 1040), ('kuyu_duvar_kalinligi', 170), ('tahrik_kasnak_capi', 310), ('reg_halat_capi', 6)] — 8 Ara ( tohum 2026120623 ):  kuyu üstünde tahrik kasnağının ( ø 310 ) ağırlık tarafından inen halatın ekseni duvara 10 mm, çizimdeki halat betona giriyordu;  kasnaklar arası boştu:  program aralığı daraltır ( 1070 → 1043 ), halat duvardan 20 mm uzak",
+  "degisen": [
+   [
+    "kabin_genisligi",
+    1040
+   ],
+   [
+    "kuyu_duvar_kalinligi",
+    170
+   ],
+   [
+    "tahrik_kasnak_capi",
+    310
+   ],
+   [
+    "reg_halat_capi",
+    6
+   ]
+  ]
+ },
+ {
+  "kimlik": "C/199@2026120704",
+  "tur": "cizim",
+  "veri": {
+   "asansorler": [
+    {
+     "beyan_yuku": 1000,
+     "kabin_genisligi": 1100,
+     "kabin_derinligi": 2100,
+     "kapi_genisligi": 900,
+     "kuyu_genisligi": 2050,
+     "kuyu_derinligi": 2550,
+     "agirlik_yeri": "Sağ",
+     "aski_duzeni": "Kabin üstü",
+     "kat_kapisi_tipi": "Teleskopik Sol",
+     "son_kat_yuksekligi": 5000,
+     "makine_saptirma_capi": "1e3"
+    }
+   ],
+   "proje_geneli": {
+    "mk_yok": false,
+    "mk_uzunluk": 4100,
+    "mk_genislik": 2600
+   },
+   "sabitler": {},
+   "asansor": 0
+  },
+  "tanim": "ana|1000 Sağ MD {'aski_duzeni': 'Kabin üstü'}  [('makine_saptirma_capi', '1e3')] — 8 Ara ( tohum 2026120704 ):  makine dairesinde ø 1000 saptırma kasnağı 400'de döşemenin 100 mm içindeydi, ret yoktu;  alt ucu döşemenin 50 mm üstünde, plakaya sığmadığı için ret ( şase en az 1115 mm )",
+  "degisen": [
+   [
+    "makine_saptirma_capi",
+    "1e3"
+   ]
+  ]
+ },
+ {
+  "kimlik": "A/794@2026120805",
+  "tur": "cizim",
+  "veri": {
+   "asansorler": [
+    {
+     "beyan_yuku": 800,
+     "kabin_genisligi": 1350,
+     "kabin_derinligi": 1400,
+     "kapi_genisligi": 1300,
+     "kuyu_genisligi": 2300,
+     "kuyu_derinligi": 1850,
+     "agirlik_yeri": "Sol",
+     "kat_kapisi_tipi": "Teleskopik 3 Kanat Sol",
+     "kuyu_duvar_sag": 280
+    }
+   ],
+   "proje_geneli": {
+    "mk_yok": true
+   },
+   "sabitler": {},
+   "asansor": 0
+  },
+  "tanim": "kapi|800 Sol Teleskopik 3 Kanat Sol  [('kuyu_duvar_sag', 280), ('kapi_genisligi', 1300)] — 8 Ara ( tohum 2026120805 ):  kabin üstünde sığınma yerinin '45'i ölçünün ucundan arka duvarın çizgisine taşıyordu ( D4 )",
+  "degisen": [
+   [
+    "kuyu_duvar_sag",
+    280
+   ],
+   [
+    "kapi_genisligi",
+    1300
+   ]
+  ]
+ },
+ {
+  "kimlik": "A/1964@2026120811",
+  "tur": "cizim",
+  "veri": {
+   "asansorler": [
+    {
+     "beyan_yuku": 800,
+     "kabin_genisligi": 1350,
+     "kabin_derinligi": 1400,
+     "kapi_genisligi": 900,
+     "kuyu_genisligi": 2300,
+     "kuyu_derinligi": 1850,
+     "agirlik_yeri": "Sol",
+     "kat_kapisi_tipi": "Teleskopik 3 Kanat Sol",
+     "ray_kapi_arasi": 900,
+     "esik_arasi": 26.72,
+     "agirlik_guvenlik_tertibati": "Kaymalı"
+    }
+   ],
+   "proje_geneli": {
+    "mk_yok": true
+   },
+   "sabitler": {},
+   "asansor": 0
+  },
+  "tanim": "kapi|800 Sol Teleskopik 3 Kanat Sol  [('ray_kapi_arasi', 900), ('esik_arasi', 26.72), ('agirlik_guvenlik_tertibati', 'Kaymalı')] — 8 Ara ( tohum 2026120811 ):  kabin üstünde sığınma yerinin '45'i ölçünün ucundan arka duvarın çizgisine taşıyordu ( D4 )",
+  "degisen": [
+   [
+    "ray_kapi_arasi",
+    900
+   ],
+   [
+    "esik_arasi",
+    26.72
+   ],
+   [
+    "agirlik_guvenlik_tertibati",
+    "Kaymalı"
+   ]
+  ]
  }
 ]

@@ -77,7 +77,8 @@ VAKALAR = (
     #  Korkuluk sıçraması ( test_korkuluk_sicramasi )
     ("ornek_alcak", "kuyu_genisligi", "2400"),
     ("ornek", "kuyu_dibi", "1300"),
-    ("ornek", "kuyu_genisligi", "2100"),
+    #  Makine kuyudan taşar:  kasnaklar arası girilmiş ( boşsa program daraltır, 9 Ara )
+    ("ornek_aralikli", "kuyu_genisligi", "2100"),
     ("ornek", "kuyu_dibi", "1000"),
     ("mrl", "kabin_yana_kaciklik", "0"),
     #  Kanat cebi kuyuya sığmaz ( 1.200'ü 23 Kas'tan beri yerleşim kurtarması kurar:
@@ -117,6 +118,9 @@ def _taban(ad):
         return {"asansorler": [dict(ORNEK)], "proje_geneli": {}, "sabitler": {}}
     if ad == "ornek_altta":
         return {"asansorler": [dict(ORNEK, aski_duzeni="Kabin altı")], "proje_geneli": {}, "sabitler": {}}
+    if ad == "ornek_aralikli":
+        #  Eski kuralın aralığı ( kabin 1.260 + 30 ) GİRİLMİŞ:  program dokunmaz
+        return {"asansorler": [dict(ORNEK, kabin_kasnak_arasi="1290")], "proje_geneli": {}, "sabitler": {}}
     if ad == "ornek_alcak":
         #  Son kat 4.100:  iki korkuluk 0,70 m'yken kuyu üstü yeter ( en az 4.017 ), 1,10 m'ye 4.130 gerekir
         return {"asansorler": [dict(ORNEK, son_kat_yuksekligi="4100")], "proje_geneli": {}, "sabitler": {}}
@@ -201,6 +205,17 @@ class Care(unittest.TestCase):
         for r, beklenen in ((hepsi, ["Manuel Sağ"]), (suzulen, ["Otomatik Merkezi 4 Kanat"])):
             self.assertEqual([c["metin"] for c in r["careler"]], [metin])
             self.assertEqual([o["yeni"] for o in r["careler"][0]["oneriler"]], beklenen)
+
+    def test_bos_aralikta_makine_kuyuya_girer(self):
+        """9 Ara:  örnek projede kuyu 2.100.  Kasnaklar arası boşken eski kuralın aralığı ( 1.290 )
+        makineyi ve tahrik kasnağını kuyudan taşırıyor, halatı duvara 69 mm yaklaştırıyordu;  çarenin
+        önerisi 1.152 idi.  Program aralığı kendisi daraltır ( kopru._halati_duvardan_uzaklastir ):
+        çizim kurulur.  Aralık girilmişse sorun ve çaresi kalır ( ornek_aralikli vakası )."""
+        veri, _onceki = _vaka("ornek", "kuyu_genisligi", "2100")
+        y = json.loads(cizim_uclari.api_cizimler(dict(veri, asansor=0)).body)
+        self.assertTrue(y["aktif"], y.get("hata"))
+        g, _A, _h = test_yerlesim_saglamligi.duzen_girdisi(dict(veri, asansor=0))
+        self.assertEqual(g["aski"]["kasnak_arasi"], 1152.0)
 
     def test_sorun_varken_acik_eksi(self):
         for vaka in VAKALAR:

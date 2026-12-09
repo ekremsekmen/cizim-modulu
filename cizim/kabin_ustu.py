@@ -936,8 +936,10 @@ def _bitir(Y, e, siginma_sirasi):
     e = [el for el in e if not (el["tip"] == "olcu" and el["uzunluk"] < 1e-6)]
     geometri.yazilari_yerlestir(e, kaydir=True)
     #  Karşı ağırlık da engel ( 30 Kas, gece:  arkadaki ağırlıkta sığınma yerinin "45"i bloğun üstündeydi );
-    #  sırasında yer yoksa kılavuzla ( parcadan_kaydir )
-    geometri.parcadan_kaydir(e, ek_katman=("KAPI", "AGIRLIK", "KORKULUK"), kilavuz=True)
+    #  sırasında yer yoksa kılavuzla ( parcadan_kaydir ).  Kuyunun duvarı da ( 8 Ara, gece A/794, A/1964:
+    #  tavanın arkası duvara 70 mm, sığınma yerinin "45"i ölçünün ucundan arka duvarın çizgisine
+    #  taşıyordu;  kuyu üstünde de duvar engeldir — kuyu_ustu.ciz )
+    geometri.parcadan_kaydir(e, ek_katman=("KAPI", "AGIRLIK", "KORKULUK", "KUYU-DUVAR"), kilavuz=True)
     return e
 
 

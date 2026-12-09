@@ -403,6 +403,47 @@ def _yan_agirligi_halatin_altina(g, A, h, S):
             ag["ray_duvar"] = eski
 
 
+def _halati_duvardan_uzaklastir(g, A, h, S):
+    """MAKİNE DAİRESİZ, YANDAKİ AĞIRLIK, KABİN ALTI 2:1, kasnaklar arası BOŞSA ( 9 Ara ):
+    tahrik kasnağının ağırlık tarafından inen halat duvara halat payından
+    ( girdi.HALAT_PAYI ) yakınsa aralık eksiğin iki katı daralır:  kabin kasnakları
+    eksik kadar içeri, tahrik kasnağı ve halatları da ( geometri.halat_konumlari ).
+
+    Aralığı program seçer:  düşey iniş, olmazsa eski kural kabin genişliği + 30
+    ( _kapi_ve_aski, _kasnak_arasi_sec ).  Eski kural duvara bakmıyordu:  büyük kasnakta
+    halatın ekseni duvara 15 mm ( gece A/1971, ø 300 ), 10 mm ( A/1645, ø 310 ), 20 mm
+    ( hesap TEST 10 D/d 40, ø 320 / 8 ) iniyor, kuyu üstü reddediyordu ( HALAT – DUVAR );
+    çarenin ilk önerisi de bu aralıktı.  Kullanıcının girmediği değer ret sebebi olmasın.
+
+    Halat kabinin panosuna 20 mm'den yaklaşmaz ( _dusey_kasnak_arasi'nın sınırı ).
+    Daralmış düzen SORUNSUZ değilse eski aralık kalır:  ret ve çaresi önceki gibi;  düzenin
+    başka sorunu giderilince daralır ( _yan_agirligi_halatin_altina gibi ).  Girilmiş
+    aralığa dokunulmaz."""
+    ag, aski = g["agirlik"], g.get("aski") or {}
+    if not h["mk_yok"] or ag["yeri"] not in ("Sağ", "Sol") or aski.get("duzen") != "Kabin altı":
+        return
+    D1, dh, Dk = g["makine"].get("tahrik_kasnak_capi"), aski.get("halat_capi"), aski.get("kasnak_capi")
+    if not bos_mu(A.get("kabin_kasnak_arasi")) or not all(sayi_mi(x) and x > 0 for x in (D1, dh, Dk)):
+        return
+    halatlar = geometri.halat_konumlari(g, S)
+    if len(halatlar) != 2:
+        return
+    (xl, _y), (xr, _y2) = halatlar
+    #  Ağırlık tarafındaki teğet ( kuyu_ustu:  ag_dusus ) ve zarfı:  demetin yarısı + halat payı
+    zarf = dh / 2.0 + girdi.HALAT_PAYI
+    eksik = xr + D1 + zarf - g["kuyu"]["genislik"] if ag["yeri"] == "Sağ" else zarf - (xl - D1)
+    if eksik <= 0.0:
+        return
+    eski = aski["kasnak_arasi"]
+    yeni = float(math.floor(eski - 2.0 * eksik))
+    if (yeni + Dk) / 2.0 < g["kabin"]["genislik"] / 2.0 + S["kabin_pano_yan"] + 20.0:
+        return
+    with sorunlu.kapali():
+        aski["kasnak_arasi"] = _kural(yeni, "kabin_kasnak_arasi")
+        if _agirliga_bagli_sorunlar(g):
+            aski["kasnak_arasi"] = eski
+
+
 def _agirliga_bagli_sorunlar(g):
     """Yandaki ağırlığın yerine bağlı çizimlerin sorunları ( metin kümesi ):  kuyu
     planı ( girdi:  ara kiriş, kabinle 50 mm … ), kabin üstü, kuyu dibi, kuyu üstü,
@@ -641,7 +682,8 @@ def cizim_girdisi(A, sonuc=None, proje_adi="", sira=1):
     if k["reg_bos"] or k["reg_yan_serbest"]:
         _regulator_yeri(g, kaciklik_serbest=k["reg_bos"], yan_serbest=k["reg_yan_serbest"])
     #  Regülatör yerini bulduktan sonra:  kaymanın denetimi son düzene bakar ( temiz
-    #  düzende yerleşimleri çizim yeniden kullanır )
+    #  düzende yerleşimleri çizim yeniden kullanır );  kaymadan önce aralık son hâlini alır
+    _halati_duvardan_uzaklastir(g, A, h, S)
     _yan_agirligi_halatin_altina(g, A, h, S)
     return g, []
 
