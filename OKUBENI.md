@@ -1240,6 +1240,12 @@ planından;  kabin, karşı ağırlık ve kat kapısı yalnız izleriyle ( kesik
   kararı 15 Eki ) kuyunun içinde kalmalı;  kalmazsa çizim kurulmaz, ileti eksik
   mm'yi söyler ( `kuyu_ustu._halat_duvar_hatalari` ).  Makine dairesinde halat
   döşeme deliğinden geçer, delik kuyunun içinde kalır.
+  Kabin kasnakları arası boşsa onu program seçer ( 9 Ara ):  eski kural ( kabin
+  genişliği + 30 ) duvara bakmıyordu — üç vakada da halatı duvara o yaklaştırmıştı.
+  Halat duvara yakınsa aralık eksiğin iki katı daralır ( kasnaklar ve tahrik
+  kasnağı eksik kadar içeri;  `kopru._halati_duvardan_uzaklastir` );  halat kabinin
+  panosuna 20 mm'den yaklaşacaksa ya da daralmış düzende bir sorun varsa eski
+  aralık kalır, ret ve çaresi görünür.  Girilmiş aralığa dokunulmaz.
 - **Makine** tahrik kasnağının ağırlık eksenine bakan tarafında;  **halat
   bağlantıları** ağırlık kasnağının öbür teğetinin ve kabinin uzak halatının
   üstünde;  **regülatör** kuyu dibindeki gergi kasnağının tam üstünde,

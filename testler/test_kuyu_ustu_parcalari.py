@@ -205,7 +205,11 @@ class TahrikKasnagininHalati(unittest.TestCase):
     kararı 15 Eki;  kuyu_ustu._halat_duvar_hatalari ).  6 Ara ( gece A/74 ):  1600 kg MRL, ağırlık
     sağda, ø300 tahrik kasnağı — kasnağın ağırlık tarafındaki teğeti duvara 2 mm kalıyordu, oradan
     inen halat betona giriyordu.  8 Ara ( gece A/1971, A/1645 ):  halat yarım çapıyla kuyunun
-    içindeydi ama ekseni duvara 15 / 10 mm — çizimdeki halat ( ø 40 ) betondaydı."""
+    içindeydi ama ekseni duvara 15 / 10 mm — çizimdeki halat ( ø 40 ) betondaydı.
+
+    9 Ara:  üçünde de kabin kasnakları arası boştu;  programın seçtiği aralık ( eski kural kabin
+    genişliği + 30 ) halatı duvara yaklaştırıyordu.  Boşsa program aralığı daraltır
+    ( kopru._halati_duvardan_uzaklastir );  girilmişse dokunmaz, kural reddeder."""
 
     VERI = {
         "asansorler": [
@@ -228,10 +232,17 @@ class TahrikKasnagininHalati(unittest.TestCase):
         "asansor": 0,
     }
 
-    def _halat_hatalari(self, **degisen):
+    #  Eski kuralın aralığı ( kabin genişliği 1.690 + 30 ) GİRİLMİŞ:  program daraltmaz
+    ELLE = {"kabin_kasnak_arasi": 1720}
+
+    def _girdi(self, **degisen):
         v = copy.deepcopy(self.VERI)
         v["asansorler"][0].update(degisen)
         g, _A, _h = duzen_girdisi(v)
+        return g
+
+    def _halat_hatalari(self, **degisen):
+        g = self._girdi(**{**self.ELLE, **degisen})
         return [str(h) for h in kuyu_ustu.yerlesim(g)["hata"] if "duvara çok yakın" in str(h)]
 
     def test_halat_duvara_girmez(self):
@@ -239,16 +250,44 @@ class TahrikKasnagininHalati(unittest.TestCase):
 
         from uclar import cizim_uclari
 
-        y = json.loads(cizim_uclari.api_cizimler(copy.deepcopy(self.VERI)).body)
+        v = copy.deepcopy(self.VERI)
+        v["asansorler"][0].update(self.ELLE)
+        y = json.loads(cizim_uclari.api_cizimler(v).body)
         self.assertFalse(y["aktif"])
         self.assertTrue(
             any("tahrik kasnağının ağırlık tarafından inen halat duvara çok yakın" in h for h in y["hata"]),
             y["hata"],
         )
 
+    def test_bos_aralikta_program_daraltir(self):
+        """Aralık boş:  eksiğin ( 21,25 ) iki katı daralır, tam mm'ye aşağı — 1.720 → 1.677.
+        Halat duvardan 20 mm'den 0,25 mm fazla uzak, çizim kurulur."""
+        import json
+
+        from uclar import cizim_uclari
+
+        y = json.loads(cizim_uclari.api_cizimler(copy.deepcopy(self.VERI)).body)
+        self.assertTrue(y["aktif"], y.get("hata"))
+        g = self._girdi()
+        self.assertEqual(g["aski"]["kasnak_arasi"], 1677.0)
+        ad, _p, z = kuyu_ustu._halat_zarflari(g, kuyu_ustu.yerlesim(g))[1]
+        self.assertIn("ağırlık tarafından", ad)
+        self.assertAlmostEqual(g["kuyu"]["genislik"] - z[2], 0.25)
+
+    def test_daralma_kabin_panosuna_yaklasmaz(self):
+        """Halat kabinin panosuna 20 mm'den yaklaşacaksa daralmaz ( düşey inişin sınırı —
+        kopru._dusey_kasnak_arasi ):  ø 378'de 1.521 ( halat panodan 20,5 ), ø 380'de 1.517
+        gerekirdi ( 18,5 ) — eski aralık kalır, kural reddeder."""
+        g = self._girdi(tahrik_kasnak_capi=378)
+        self.assertEqual(g["aski"]["kasnak_arasi"], 1521.0)
+        self.assertEqual([h for h in kuyu_ustu.yerlesim(g)["hata"] if "duvara çok yakın" in str(h)], [])
+        g = self._girdi(tahrik_kasnak_capi=380)
+        self.assertEqual(g["aski"]["kasnak_arasi"], 1720.0)
+        self.assertTrue([h for h in kuyu_ustu.yerlesim(g)["hata"] if "duvara çok yakın" in str(h)])
+
     def test_halat_payi_sinirda(self):
-        """Teğet duvara 2 mm:  demetin yüzü duvarın 1,25 mm içinde, 20 mm pay için 21,25 eksik
-        ( iletide 21,2 ).  Kasnak 21 mm küçülünce yine yakın, 22 mm küçülünce değil."""
+        """Aralık girilmiş.  Teğet duvara 2 mm:  demetin yüzü duvarın 1,25 mm içinde, 20 mm pay
+        için 21,25 eksik ( iletide 21,2 ).  Kasnak 21 mm küçülünce yine yakın, 22 mm küçülünce değil."""
         h = self._halat_hatalari()
         self.assertEqual(len(h), 1, h)
         self.assertIn("en az 20 mm ( halat payı ) kalmalı, 21,2 mm eksik", h[0])

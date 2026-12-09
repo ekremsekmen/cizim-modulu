@@ -1062,7 +1062,7 @@
    "sabitler": {},
    "asansor": 0
   },
-  "tanim": "kapi|1600 Sağ Teleskopik Sağ  [('kolon_kesit', 4.79), ('kuyu_genisligi', 2300), ('tahrik_kasnak_capi', 300), ('acil_frenleme_a', 0.59), ('siginma_tipi_dip', 'Yatarak')] — 8 Ara ( tohum 2026120614 ):  kuyu üstünde tahrik kasnağının ( ø 300 ) ağırlık tarafından inen halatın ekseni duvara 15 mm, çizimdeki halat betona giriyordu;  halat payıyla ( 20 mm ) ret",
+  "tanim": "kapi|1600 Sağ Teleskopik Sağ  [('kolon_kesit', 4.79), ('kuyu_genisligi', 2300), ('tahrik_kasnak_capi', 300), ('acil_frenleme_a', 0.59), ('siginma_tipi_dip', 'Yatarak')] — 8 Ara ( tohum 2026120614 ):  kuyu üstünde tahrik kasnağının ( ø 300 ) ağırlık tarafından inen halatın ekseni duvara 15 mm, çizimdeki halat betona giriyordu;  kasnaklar arası boştu:  program aralığı daraltır ( 1430 → 1413 ), halat duvardan 20 mm uzak",
   "degisen": [
    [
     "kolon_kesit",
@@ -1111,7 +1111,7 @@
    "sabitler": {},
    "asansor": 0
   },
-  "tanim": "kapi|450 Sol Otomatik Merkezi  [('kabin_genisligi', 1040), ('kuyu_duvar_kalinligi', 170), ('tahrik_kasnak_capi', 310), ('reg_halat_capi', 6)] — 8 Ara ( tohum 2026120623 ):  kuyu üstünde tahrik kasnağının ( ø 310 ) ağırlık tarafından inen halatın ekseni duvara 10 mm, çizimdeki halat betona giriyordu;  halat payıyla ( 20 mm ) ret",
+  "tanim": "kapi|450 Sol Otomatik Merkezi  [('kabin_genisligi', 1040), ('kuyu_duvar_kalinligi', 170), ('tahrik_kasnak_capi', 310), ('reg_halat_capi', 6)] — 8 Ara ( tohum 2026120623 ):  kuyu üstünde tahrik kasnağının ( ø 310 ) ağırlık tarafından inen halatın ekseni duvara 10 mm, çizimdeki halat betona giriyordu;  kasnaklar arası boştu:  program aralığı daraltır ( 1070 → 1043 ), halat duvardan 20 mm uzak",
   "degisen": [
    [
     "kabin_genisligi",
