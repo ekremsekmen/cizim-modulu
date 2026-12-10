@@ -18,6 +18,7 @@ Değişmezler:
       çizime çevrilemiyor ) → kuyu dibi 1415.
 """
 
+import copy
 import json
 import os
 import unittest
@@ -100,6 +101,53 @@ VAKALAR = (
     #  Makine dairesizde yandaki ağırlıkla kabin üstü askı:  çaresi seçim ( 5 Ara )
     ("taslak630", "aski_duzeni", "Kabin üstü"),
 )
+
+#  GECE B/72 ( tohum 2026120911 ):  seçicinin 1.000 kg makine daireli paketi 1.990 × 2.560 kuyuda,
+#  11 durak, 2 m/s — paketin paten arasıyla ( 3.700;  seçici 2.990'a kısaltıyordu )
+B72 = {
+    "asansorler": [
+        {
+            "beyan_yuku": "1000",
+            "kabin_genisligi": "1100",
+            "kabin_derinligi": "2100",
+            "kapi_genisligi": "900",
+            "agirlik_yeri": "Sağ",
+            "kat_kapisi_tipi": "Teleskopik Sol",
+            "beyan_hizi": "2",
+            "halat_capi": "8",
+            "aski_orani": "1",
+            "makine_tipi": "Dişli",
+            "kabin_konsol_arasi": "1800",
+            "agirlik_konsol_arasi": "1800",
+            "tahrik_kasnak_capi": "500",
+            "motor_gucu": "30",
+            "kabin_ray_profili": "89 x 62 x 15,88",
+            "agirlik_ray_profili": "50 x 50 x 5",
+            "yan_yatak": "180",
+            "halat_adedi": "8",
+            "kabin_agirligi": "",
+            "agirlik_paten_arasi": "3700",
+            "agirlik_derinligi": "155",
+            "kuyu_genisligi": "1990",
+            "kuyu_derinligi": "2560",
+            "durak_kotlari": "; ".join(katlar.kot_metni(3900 * i) for i in range(11)),
+            "kuyu_dibi_kotu": "-1,27",
+            "kuyu_tavani_kotu": "+42,68",
+            "md_zemini_kotu": "+41,63",
+            "kabin_yana_kaciklik": "-30",
+            "ray_kapi_arasi": "650",
+            "kanal_isleme": "Sertleştirilmiş",
+            "kolon_kesit": "25",
+            "makine_kesit": "25",
+            "tampon_tipi": "Hidrolik  ( enerji yutmalı )",
+            "kabin_carpma_arasi": "115",
+            "agirlik_carpma_arasi": "60",
+            "siginma_tipi_dip": "Yatarak",
+        }
+    ],
+    "proje_geneli": {"mk_yok": "false", "mk_uzunluk": "4110", "mk_genislik": "2600"},
+    "sabitler": {},
+}
 
 
 def _taslak(kimlik):
@@ -599,6 +647,213 @@ class BinaTaramasi(unittest.TestCase):
         y = json.loads(cizim_uclari.api_cizimler(veri).body)
         self.assertTrue(y["aktif"], y.get("hata"))
         self.assertEqual(y["notlar"], [standart.KUYU_DIBI_MERDIVEN_NOTU])
+
+
+def _durum(Hd, Hc, h=3700, D=155, G=960, bolumler=(), sorunlar=(), G_raydan=False, aktif=True):
+    """Sahte hüküm ( care_uclari.Durum ):  dolgusu ( Hd gereken , Hc kalan — None:  ölçülmedi ) ve
+    hesabın kullandığı paten arası , derinlik , genişlik;  aktif değilse hesap durmuş."""
+    dolgu = dict(Hd=Hd, Hc=Hc, h=h, D=D, G=G, G_raydan=G_raydan) if aktif else None
+    return care_uclari.Durum(
+        ({k: k for k in sorunlar}, aktif, {}, frozenset(bolumler), aktif and Hc is not None), dolgu
+    )
+
+
+class KarsiAgirlikDolgusu(unittest.TestCase):
+    """KARŞI AĞIRLIK DOLGUSU ( 9 Ara — gece B/72 ):  dolguyu sığmaz bırakıp payını ( Hd − Hc )
+    kötüleştiren öneri atılır ( care_uclari._dolgu_bozulur ) — kasnak alt sınırı gibi:  paten
+    arası, derinlik, genişlik dolgunun sığdığı ölçünün altına inmez."""
+
+    def test_b72_paten_dolgunun_sigmadigi_boya_kisalmaz(self):
+        """1.000 kg MD, kuyu 1.990:  ağırlık tavana çarpıyor, rayın üst ucunu aşıyor.  Çare bulucu
+        paten arasını 3.700'den 2.990'a kısaltmayı öneriyordu;  hesap "paten arası en az 3.610"
+        diyordu.  Seçici 1.990'a "uygun" dedi, 2.090'a "kuyu dibi −1,50 gerekir" ( G3 ).
+        Kullanıcının çare kutusu da seçicinin zincirli çaresi de kuyu dibini önerir."""
+        veri = json.loads(json.dumps(B72))
+        for zincir in (False, True):
+            with self.subTest(zincir=zincir), care_uclari.sinama_onbellegi():
+                r = care_uclari.coz(veri, 0, zincir=zincir, cift=not zincir)
+                oneriler = [o for c in r["careler"] for o in c["oneriler"]]
+                self.assertIn("kuyu_dibi_kotu", {o["anahtar"] for o in oneriler})
+                self.assertNotIn("agirlik_paten_arasi", {o["anahtar"] for o in oneriler})
+                for o in oneriler:
+                    d = care_uclari.girdi_durumu(care_uclari.oneriyi_yaz(veri, 0, o), 0).dolgu
+                    if d and d["Hc"] is not None:
+                        self.assertLessEqual(d["Hd"], d["Hc"], o)
+
+    def test_bolum_sayisi_ayni_kalsa_da_dolgu_bozulursa_kotu(self):
+        """B/72'nin sayıları:  kısaltma sığınma alanlarını da düzeltiyordu — uygun olmayan bölüm
+        sayısı 1'de kaldı, öneri geçti.  Dolguyu sığdıran kısaltma kalır."""
+        once = _durum(3480.2, 3580.0, bolumler=("siginma_alanlari",), sorunlar=("tavan",))
+        sonra = _durum(3480.2, 2870.0, h=2990, bolumler=("agirlik_raylari",))
+        r = care_uclari._sonucu(once, sonra, frozenset(), ("agirlik_paten_arasi", 3700, 2990))
+        self.assertEqual((r["gider"], r["hesapta"], r["kotu"]), (["tavan"], ["agirlik_raylari"], True))
+        sonra = _durum(3480.2, 3490.0, h=3610)
+        self.assertFalse(
+            care_uclari._sonucu(once, sonra, frozenset(), ("agirlik_paten_arasi", 3700, 3610))["kotu"]
+        )
+
+    def test_bugun_de_sigmiyorsa_kotulestirmeyen_kalir(self):
+        """Taban bugünkü değerle dolgunun gereğinin küçüğüdür:  dolguya dokunmayan ya da payını
+        iyileştiren öneri kalır, daraltan atılır."""
+        once = _durum(3600.0, 3500.0)
+        bozulur = care_uclari._dolgu_bozulur
+        self.assertFalse(bozulur(once, _durum(3600.0, 3500.0), ("kuyu_dibi_kotu", -1.27, -1.98)))
+        self.assertFalse(bozulur(once, _durum(3600.0, 3550.0, h=3750), ("agirlik_paten_arasi", 3700, 3750)))
+        self.assertTrue(bozulur(once, _durum(3600.0, 3400.0, h=3600), ("agirlik_paten_arasi", 3700, 3600)))
+
+    def test_bugun_olculmemisse_yalniz_daraltan_kotu(self):
+        """Çizim kurulamayınca dolgu ölçülmez ( 1 Kas ):  düzeltme onu ortaya çıkarabilir —
+        söylenir ( hesapta ), atılmaz.  Paten arasını, derinliği ya da genişliği küçülten bozar;
+        genişlik boşsa ağırlık rayları arası da ( hesabın genişliği küçülür )."""
+        once, bozulur = _durum(None, None), care_uclari._dolgu_bozulur
+        self.assertFalse(bozulur(once, _durum(3600.0, 3500.0), ("kuyu_dibi_kotu", -1.27, -1.98)))
+        self.assertTrue(bozulur(once, _durum(3600.0, 3500.0, D=130), ("agirlik_derinligi", 155, 130)))
+        self.assertTrue(
+            bozulur(once, _durum(3600.0, 3500.0, G=840, G_raydan=True), ("agirlik_ray_arasi", 1020, 900))
+        )
+
+    def test_hesap_bugun_durmussa_degisen_kutu_soyler(self):
+        """Kuyunun planı kurulamıyorsa hesap durur, bugünün sayıları yok:  dolguyu daraltan kutu
+        ( paten arası, derinlik, genişlik — genişlik boşsa ağırlık rayları arası ) küçülünce bozar."""
+        once, bozulur = _durum(None, None, aktif=False), care_uclari._dolgu_bozulur
+        sigmaz = _durum(3600.0, 3500.0, h=2990)
+        self.assertTrue(bozulur(once, sigmaz, ("agirlik_paten_arasi", 3700, 2990)))
+        self.assertFalse(bozulur(once, sigmaz, ("agirlik_paten_arasi", 2900, 2990)))
+        self.assertFalse(bozulur(once, sigmaz, ("kuyu_genisligi", 1900, 2000)))
+        self.assertTrue(
+            bozulur(once, _durum(3600.0, 3500.0, G_raydan=True), ("agirlik_ray_arasi", 1020, 900))
+        )
+        self.assertFalse(bozulur(once, _durum(3600.0, 3500.0), ("agirlik_ray_arasi", 1020, 900)))
+
+    def test_sigiyorsa_olculmediyse_ya_da_sahte_durumda_bozulmaz(self):
+        once, bozulur = _durum(3480.0, 3580.0), care_uclari._dolgu_bozulur
+        self.assertFalse(bozulur(once, _durum(3480.0, 3490.0, h=3610), ("agirlik_paten_arasi", 3700, 3610)))
+        self.assertFalse(bozulur(once, _durum(3480.0, None, h=2990), ("agirlik_paten_arasi", 3700, 2990)))
+        duz = ({}, True, set(), frozenset(), True)
+        self.assertFalse(bozulur(duz, duz, ("agirlik_paten_arasi", 3700, 2990)))
+
+    def test_durum_besli_acilir_kopyada_dolgusunu_korur(self):
+        """Avan seçicisi ve testler hükmü beşli açar;  girdi_durumu saklananın kopyasını döner."""
+        d = _durum(3480.0, 3580.0)
+        k = copy.deepcopy(d)
+        _cizim, _aktif, _hesap, _bolumler, tam = k
+        self.assertEqual((k, k.dolgu, tam), (d, d.dolgu, True))
+
+    def test_dolgunun_durdurdugu_gideren_daraltma_kaydedilir(self):
+        """Avan seçicisi ağırlığı dolgu sınırına inceltip bir kez daha arar ( avan_secici.
+        _ince_agirlikla ):  bağlamda yalnız SORUNU GİDEREN ve dolgu yüzünden atılan değişikliğin
+        kutusu kaydedilir — sorunu gidermeyen ya da dolguyu sığdıran değil.  Bağlam yoksa hüküm aynı."""
+        once = _durum(None, None, D=300, sorunlar=("ara kiris",))
+        bozan = _durum(3407.0, 2980.0, D=173)
+        with care_uclari.dolgunun_durdurdugu() as durdurulan:
+            r = care_uclari._sonucu(once, bozan, frozenset(), ("agirlik_derinligi", 300, 173))
+            kalan = _durum(3407.0, 2980.0, D=173, sorunlar=("ara kiris",))
+            care_uclari._sonucu(once, kalan, frozenset(), ("agirlik_genisligi", 960, 900))
+            sigan = _durum(2947.0, 2980.0, D=200)
+            self.assertFalse(
+                care_uclari._sonucu(once, sigan, frozenset(), ("agirlik_derinligi", 300, 200))["kotu"]
+            )
+        self.assertEqual((r["gider"], r["kotu"], durdurulan), (["ara kiris"], True, {"agirlik_derinligi"}))
+        self.assertEqual(care_uclari._sonucu(once, bozan, frozenset(), ("agirlik_derinligi", 300, 173)), r)
+
+    def test_secici_agirligi_dolgu_sinirina_inceltip_dar_kuyuya_sigdirir(self):
+        """PR #207'nin avan taraması ( 1600 kg MRL, kuyu 2150 × 2750 ):  çare bulucunun inceltmesi
+        ( 300 → 173 ) dolguyu sığmaz bırakıyordu;  atılınca seçici 2290 genişlik istedi.  Dolgunun
+        sığdığı en ince ağırlıkla kabin rayları arası da daralınca mimarın kuyusu yetiyor
+        ( avan_secici._ince_agirlikla ):  "uygun", kalınlık seçimlerde ve istekte, dolgu sığıyor,
+        bir adım incesi sığmazdı."""
+        m = {
+            "beyan_yuku": "1600",
+            "beyan_hizi": 1.0,
+            "kuyu_genisligi": 2150,
+            "kuyu_derinligi": 2750,
+            "durak_kotlari": "±0,00; +3,00; +6,00; +9,00; +12,00; +15,00",
+            "kuyu_dibi_kotu": "-1,60",
+            "kuyu_tavani_kotu": "+19,20",
+            "mk_yok": True,
+        }
+        paketin = float(avan_secici.paketler()[(1600, True)]["asansor"]["agirlik_derinligi"])
+        r = avan_secici.sec(m)
+        self.assertEqual(r["durum"], "uygun", r.get("gereken"))
+        D = r["secimler"]["agirlik_derinligi"]
+        self.assertEqual(r["istek"]["asansorler"][0]["agirlik_derinligi"], D)
+        d = care_uclari.girdi_durumu(r["istek"], 0).dolgu
+        self.assertEqual(d["D"], float(D))
+        self.assertLess(d["D"], paketin)
+        self.assertLessEqual(d["Hd"], d["Hc"])
+        self.assertGreater(d["Hd"] * d["D"] / (d["D"] - avan_secici.DOLGU_ADIMI), d["Hc"])
+
+    def test_secici_yalniz_kot_isteniyorsa_ince_agirlikla_aramaz(self):
+        """Ağırlığın kalınlığı planda yer kaplar:  sonuç yalnız kot istiyorsa ikinci arama yapılmaz
+        ( uçtan uca testin vakası, 630 kg kuyu tavanı +33,40:  37 sn sürüp +33,92 yerine +33,91
+        buluyordu, istek CI'da 120 sn'yi aştı )."""
+        r = {
+            "durum": "gereken",
+            "gereken": [{"anahtar": "kuyu_tavani_kotu", "eski": "+33,40", "yeni": "+33,92"}],
+            "sinama": 5,
+        }
+        m = {"beyan_yuku": "630", "mk_yok": True}
+        with mock.patch.object(avan_secici, "_sec", side_effect=AssertionError("aranmamalı")):
+            self.assertIs(avan_secici._ince_agirlikla(m, r, 0.0), r)
+
+    def test_secici_inceltme_payi_bir_adimsa_ince_agirlikla_aramaz(self):
+        """Dolgu sınırı paketin kalınlığından ( 1250 kg MRL:  150 ) en çok bir ölçü adımı inceyse
+        ikinci arama yapılmaz ( kullanıcı, 10 Ara:  "Evet, atla" — süre iki katı, kazanç 0 – 10 mm );
+        pay büyükse aranır."""
+        r = {
+            "durum": "gereken",
+            "gereken": [{"anahtar": "kuyu_derinligi", "eski": "2300", "yeni": "2570"}],
+            "sinama": 5,
+            "istek": {},
+        }
+        m = {"beyan_yuku": "1250", "mk_yok": True}
+        self.assertEqual(float(avan_secici.paketler()[(1250, True)]["asansor"]["agirlik_derinligi"]), 150.0)
+        ince = 150 - avan_secici.KUCULTME_ADIMI
+        with (
+            mock.patch.object(avan_secici, "_dolgu_siniri", return_value=(ince, 150.0)),
+            mock.patch.object(avan_secici, "_sec", side_effect=AssertionError("aranmamalı")),
+        ):
+            self.assertIs(avan_secici._ince_agirlikla(m, r, 0.0), r)
+        with (
+            mock.patch.object(avan_secici, "_dolgu_siniri", return_value=(ince - 10, 150.0)),
+            mock.patch.object(avan_secici, "_sec", side_effect=RuntimeError("arandı")),
+            self.assertRaisesRegex(RuntimeError, "arandı"),
+        ):
+            avan_secici._ince_agirlikla(m, r, 0.0)
+
+    def test_secici_cevap_beyansa_ince_agirlikla_aramaz(self):
+        """Kartın 2:1'i ölçü istiyor, paketin askısı kuyuya olduğu gibi sığıyor:  cevap "beyan",
+        ikinci arama yapılmaz ( kullanıcı, 10 Ara:  "Evet, atla ve yaz" — 1600 kg MD 2:1:  52 → 152
+        sn, yalnız seçeneğin derinliği küçülüyordu );  paketin askısı da sığmazsa aranır."""
+        m = {"beyan_yuku": "1600", "mk_yok": False, "aski_orani": "2"}
+        gereken = [{"anahtar": "kuyu_derinligi", "eski": "2850", "yeni": 2980.0}]
+
+        def secici(paketinki):
+            def _sec(girdi):
+                if girdi["aski_orani"] == "2":
+                    #  Dolgu ağırlığın inceltilmesini durdurdu ( care_uclari._sonucu gibi )
+                    care_uclari._DOLGUNUN_DURDURDUGU.get().add("agirlik_derinligi")
+                    return {"durum": "gereken", "gereken": gereken, "sinama": 3, "istek": {}}
+                return {"durum": paketinki, "gereken": gereken, "sinama": 1, "istek": {}}
+
+            return _sec
+
+        with (
+            mock.patch.object(avan_secici, "_sec", side_effect=secici("uygun")),
+            mock.patch.object(avan_secici, "_tek_seferde", side_effect=lambda m, r, t0: r),
+            mock.patch.object(avan_secici, "_ince_agirlikla", side_effect=AssertionError("aranmamalı")),
+        ):
+            r = avan_secici._sec_kapisiz(m)
+        self.assertEqual(r["durum"], "beyan", r)
+        self.assertEqual(r["secenek"][0]["gereken"], gereken)
+        ince = {"durum": "uygun", "sinama": 9}
+        with (
+            mock.patch.object(avan_secici, "_sec", side_effect=secici("gereken")),
+            mock.patch.object(avan_secici, "_tek_seferde", side_effect=lambda m, r, t0: r),
+            mock.patch.object(avan_secici, "_ince_agirlikla", return_value=ince) as arama,
+        ):
+            self.assertIs(avan_secici._sec_kapisiz(m), ince)
+        arama.assert_called_once()
 
 
 if __name__ == "__main__":
