@@ -1275,9 +1275,10 @@ def _sec_kapisiz(m):
 #  427 – 2.222 mm sığmıyordu.  İnceltme atılınca kuyu genişletiliyordu ( 1600 kg MRL, kuyu 2150:
 #  2290 istendi ).  Oysa ağırlık dolgunun sığdığı en ince kalınlığa ( 200 ) indirilip kabin rayları
 #  arası daraltılınca 2150'ye sığıyor.  İki adım birlikte gerekiyor, çare bulucu her adımda tek ölçü
-#  değiştirir.  Dolgu bir inceltmeyi durdurduysa ( care_uclari.dolgunun_durdurdugu ) ve sonuç kuyunun
-#  planından ölçü istiyorsa seçim ağırlık o kalınlığa sabitlenerek bir kez daha yapılır
-#  ( _ince_agirlikla ).  Kalınlık bu adıma yukarı yuvarlanır ( 1600 kg MRL:  198 → 200 ).
+#  değiştirir.  Dolgu bir inceltmeyi durdurduysa ( care_uclari.dolgunun_durdurdugu ), sonuç kuyunun
+#  planından ölçü istiyorsa ve ağırlık paketinkinden bir ölçü adımından fazla incelebiliyorsa seçim
+#  ağırlık o kalınlığa sabitlenerek bir kez daha yapılır ( _ince_agirlikla ).  Kalınlık bu adıma
+#  yukarı yuvarlanır ( 1600 kg MRL:  198 → 200 ).
 DOLGU_ADIMI = 10
 
 
@@ -1294,7 +1295,11 @@ def _ince_agirlikla(m, r, t0):
 
     YALNIZ PLANIN ÖLÇÜSÜ İSTENİYORSA ( KUCULEN ):  ağırlığın kalınlığı planda yer kaplar.  Yalnız kot
     isteniyorsa aranmaz ( 10 Ara — uçtan uca testin vakası, 630 kg MRL, kuyu tavanı +33,40:  ikinci
-    arama 37 sn sürüp +33,92 yerine +33,91 buldu, istek CI'da 120 sn'yi aştı )."""
+    arama 37 sn sürüp +33,92 yerine +33,91 buldu, istek CI'da 120 sn'yi aştı ).
+
+    İNCELTME PAYI BİR ÖLÇÜ ADIMINI ( KUCULTME_ADIMI ) GEÇMİYORSA aranmaz ( 10 Ara — kullanıcı:
+    "Evet, atla" ):  1250 kg ( 150 → 140, 155 → 150 ) ve 2500 kg MRL ( 300 → 290 ) — ikinci arama
+    süreyi iki katına çıkarıyor ( 1250 kg MRL:  48 → 96 sn ), kazanç 0 – 10 mm."""
     if "agirlik_derinligi" in ayarlar(m) or not any(g["anahtar"] in KUCULEN for g in r["gereken"]):
         return r
     sinir = _dolgu_siniri(r["istek"])
@@ -1303,7 +1308,7 @@ def _ince_agirlikla(m, r, t0):
     ince, simdiki = sinir
     taslak = paketler()[(int(_sayi(m["beyan_yuku"])), m.get("mk_yok") in (True, "true"))]
     paketin = taslak["asansor"].get("agirlik_derinligi")
-    if ince >= (_sayi(paketin) if _olcu(paketin) else simdiki):
+    if (_sayi(paketin) if _olcu(paketin) else simdiki) - ince <= KUCULTME_ADIMI:
         return r
     m2 = {**m, "ayar": {**(m.get("ayar") or {}), "agirlik_derinligi": str(ince)}}
     with asamalar.alt_is("agirlik", f"{ince} mm"):

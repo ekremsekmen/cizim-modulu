@@ -796,6 +796,31 @@ class KarsiAgirlikDolgusu(unittest.TestCase):
         with mock.patch.object(avan_secici, "_sec", side_effect=AssertionError("aranmamalı")):
             self.assertIs(avan_secici._ince_agirlikla(m, r, 0.0), r)
 
+    def test_secici_inceltme_payi_bir_adimsa_ince_agirlikla_aramaz(self):
+        """Dolgu sınırı paketin kalınlığından ( 1250 kg MRL:  150 ) en çok bir ölçü adımı inceyse
+        ikinci arama yapılmaz ( kullanıcı, 10 Ara:  "Evet, atla" — süre iki katı, kazanç 0 – 10 mm );
+        pay büyükse aranır."""
+        r = {
+            "durum": "gereken",
+            "gereken": [{"anahtar": "kuyu_derinligi", "eski": "2300", "yeni": "2570"}],
+            "sinama": 5,
+            "istek": {},
+        }
+        m = {"beyan_yuku": "1250", "mk_yok": True}
+        self.assertEqual(float(avan_secici.paketler()[(1250, True)]["asansor"]["agirlik_derinligi"]), 150.0)
+        ince = 150 - avan_secici.KUCULTME_ADIMI
+        with (
+            mock.patch.object(avan_secici, "_dolgu_siniri", return_value=(ince, 150.0)),
+            mock.patch.object(avan_secici, "_sec", side_effect=AssertionError("aranmamalı")),
+        ):
+            self.assertIs(avan_secici._ince_agirlikla(m, r, 0.0), r)
+        with (
+            mock.patch.object(avan_secici, "_dolgu_siniri", return_value=(ince - 10, 150.0)),
+            mock.patch.object(avan_secici, "_sec", side_effect=RuntimeError("arandı")),
+            self.assertRaisesRegex(RuntimeError, "arandı"),
+        ):
+            avan_secici._ince_agirlikla(m, r, 0.0)
+
 
 if __name__ == "__main__":
     unittest.main()
