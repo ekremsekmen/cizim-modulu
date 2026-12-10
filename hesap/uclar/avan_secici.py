@@ -829,6 +829,13 @@ def _uygun_mu(m, olculer, sina):
 #  denenir ( iki yerleşim, doğrulama — _tek_seferde );  doğrulamanın seçimi de bulunan "uygun"u
 #  yeniden kurmaz ( _sec ).  Karar belirlenimlidir ( bütçe sınama sayısı — saat değil ).
 _UYGUN_ONBELLEGI = contextvars.ContextVar("avan_secici_uygun", default=None)
+#  TUTMAYAN DEĞERLER ( 11 Ara ):  { ( ölçü , yön , öbür ölçüler — _anahtar ):  [ "uygun" demeyen
+#  değer ( mm ) ] }.  Arama ( _istegi_kucult ) bir ölçüde tekdüzeliği zaten varsayar:  öbürleri
+#  dururken tutmayan değerin altı da tutmaz.  Bu bilgi iki yerleşimin aramaları arasında da
+#  geçerlidir ( kâhin yerleşimden bağımsızdır — _uygun_mu ):  uçtan uca testin vakasında ( 630 kg
+#  MRL, kuyu tavanı +33,40 ) yan +33,91'in tutmadığını bulmuştu, arka kendi aramasında +33,87'yi
+#  bir daha baştan seçiyordu ( 18 sn — tutmayan seçim bütün uyarlamayı dener ).
+_TUTMAYAN = contextvars.ContextVar("avan_secici_tutmayan", default=None)
 
 
 @contextlib.contextmanager
@@ -837,10 +844,22 @@ def _uygun_onbellegi():
         yield
         return
     token = _UYGUN_ONBELLEGI.set({})
+    token_2 = _TUTMAYAN.set({})
     try:
         yield
     finally:
+        _TUTMAYAN.reset(token_2)
         _UYGUN_ONBELLEGI.reset(token)
+
+
+def _tutmayanlar(m, olculer, anahtar, yon):
+    """Ölçünün öbürleri ( m ve olculer ) dururken bilinen tutmayan değerleri ( _TUTMAYAN — listenin
+    kendisi, eklenir ) ya da None ( bağlam dışında )."""
+    hepsi = _TUTMAYAN.get()
+    if hepsi is None:
+        return None
+    obur = _anahtar({x: v for x, v in {**m, **olculer}.items() if x != anahtar})
+    return hepsi.setdefault((anahtar, yon, obur), [])
 
 
 def _istek_olculeri(gereken):
@@ -898,8 +917,16 @@ def _istegi_kucult(m, alanlar_, sina):
             x = _adimdaki(alt, yon, k, kot)
             return x if kot else int(round(x))
 
-        def dene(k, k_=k_, deger=deger):
-            return _uygun_mu(m, {**olculer, k_: deger(k)}, sina)
+        def dene(k, k_=k_, deger=deger, alt=alt, yon=yon):
+            #  Bilinen tutmayanın altı denenmez ( _TUTMAYAN )
+            x = alt + yon * k * KUCULTME_ADIMI
+            tutmayan = _tutmayanlar(m, olculer, k_, yon)
+            if tutmayan and any(yon * (x - f) <= 0 for f in tutmayan):
+                return None
+            r = _uygun_mu(m, {**olculer, k_: deger(k)}, sina)
+            if r is None and tutmayan is not None:
+                tutmayan.append(x)
+            return r
 
         yuksek, son = n - 1, dene(n - 1)
         if son is None:

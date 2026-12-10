@@ -499,6 +499,42 @@ class AvanSecici(unittest.TestCase):
             avan_secici._istegi_kucult(m, al, sina)
         self.assertEqual((al["gereken"][0]["yeni"], al["_yerlesim"]), (2450.0, "ağırlık arkada"))
 
+    def test_tutmayan_deger_iki_aramada_bir_kez_denenir(self):
+        """11 Ara ( uçtan uca testin vakası, 630 kg MRL, kuyu tavanı +33,40:  istek CI'da 120 sn'yi
+        aştı ):  tutmayan değerin altı aynı öbür ölçülerle bir daha denenmez — iki yerleşimin aramaları
+        arasında da ( avan_secici._TUTMAYAN ).  Tutmayan seçim bütün uyarlamayı dener, pahalıdır.
+        Sonuç aynıdır:  arama tekdüzeliği zaten varsayar."""
+        denenen = []
+
+        def uygun_mu(m, olculer, sina):
+            x = olculer["kuyu_tavani_kotu"]
+            denenen.append(x)
+            if katlar.kot_oku(x)[0] < 33920:
+                return None
+            return {"istek": {"asansorler": [{"agirlik_yeri": "Sağ"}]}, "secimler": {}}
+
+        m = {"kuyu_tavani_kotu": "+33,40"}
+        sina = mock.Mock(sayi=0)
+
+        def kucult(yeni):
+            al = {"gereken": [{"anahtar": "kuyu_tavani_kotu", "eski": "+33,40", "yeni": yeni}]}
+            avan_secici._istegi_kucult(m, al, sina)
+            return al["gereken"][0]["yeni"]
+
+        with mock.patch.object(avan_secici, "_uygun_mu", uygun_mu), avan_secici._uygun_onbellegi():
+            self.assertEqual(kucult("+33,92"), "+33,92")
+            self.assertEqual(denenen, ["+33,91"])
+            denenen.clear()
+            #  Öbür yerleşim daha yüksekten:  +33,91 ve altı denenmez, yine +33,92
+            self.assertEqual(kucult("+34,03"), "+33,92")
+            self.assertTrue(denenen and all(katlar.kot_oku(x)[0] > 33910 for x in denenen), denenen)
+        #  Bağlam dışında ( testler ) bilgi tutulmaz:  aynı arama yine dener
+        denenen.clear()
+        with mock.patch.object(avan_secici, "_uygun_mu", uygun_mu):
+            kucult("+34,03")
+            kucult("+34,03")
+        self.assertEqual(denenen.count("+33,87"), 2)
+
     @yavas("3 dk")
     def test_kullanilmayan_yerlesimin_sebebi(self):
         """27 Kas ( kullanıcı:  "merdivenin sığmama senaryosunu program açıkça söylüyor mu" ):

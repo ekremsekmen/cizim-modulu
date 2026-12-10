@@ -25,6 +25,7 @@ from dataclasses import dataclass
 
 from cizim import sorunlu
 from cizim import izli
+from cizim import istek_onbellegi
 from cizim import kisaltmalar
 from cizim import eleman
 from cizim import uslup
@@ -1001,8 +1002,15 @@ def _plan_olculeri(g, S):
     )
 
 
+@istek_onbellegi.sakla
 def plan(g, cizim_sabitleri=None, kapi_duzeyi=True, duvar_boslugu=None, komsu=None, cit=(), olcu_alti=None):
     """Kuyu planının elemanları  ( liste ).
+
+    İSTEK İÇİNDE BİR KEZ KURULUR ( istek_onbellegi — 11 Ara ):  kanat cebi denetimi, kabin üstünün,
+    kuyu dibinin ve kuyu üstünün yerleşimi aynı planı her biri baştan kuruyordu.  Avan seçicisinin
+    bir sınamasında ( care_uclari.girdi_durumu — çare bulucu dahil ) plan 1998 kez kuruluyor, 210'u
+    farklıydı;  sürenin dörtte üçü yazı yerleştirmedir.  Sonuç aynıdır ( kopya — istek_onbellegi ):
+    630 kg MRL, kuyu tavanı +33,40 isteği 97,7 → 58,4 sn, aynı sınamalar, aynı sonuç.
 
     kapi_duzeyi:  plan kat kapısı hizasından kesilir ( C-C ) — ön duvar kapı
     boşluğunun iki yanında iki parçadır, tarama boşluktan geçmez.  Kapının
