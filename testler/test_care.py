@@ -739,6 +739,50 @@ class KarsiAgirlikDolgusu(unittest.TestCase):
         _cizim, _aktif, _hesap, _bolumler, tam = k
         self.assertEqual((k, k.dolgu, tam), (d, d.dolgu, True))
 
+    def test_dolgunun_durdurdugu_gideren_daraltma_kaydedilir(self):
+        """Avan seçicisi ağırlığı dolgu sınırına inceltip bir kez daha arar ( avan_secici.
+        _ince_agirlikla ):  bağlamda yalnız SORUNU GİDEREN ve dolgu yüzünden atılan değişikliğin
+        kutusu kaydedilir — sorunu gidermeyen ya da dolguyu sığdıran değil.  Bağlam yoksa hüküm aynı."""
+        once = _durum(None, None, D=300, sorunlar=("ara kiris",))
+        bozan = _durum(3407.0, 2980.0, D=173)
+        with care_uclari.dolgunun_durdurdugu() as durdurulan:
+            r = care_uclari._sonucu(once, bozan, frozenset(), ("agirlik_derinligi", 300, 173))
+            kalan = _durum(3407.0, 2980.0, D=173, sorunlar=("ara kiris",))
+            care_uclari._sonucu(once, kalan, frozenset(), ("agirlik_genisligi", 960, 900))
+            sigan = _durum(2947.0, 2980.0, D=200)
+            self.assertFalse(
+                care_uclari._sonucu(once, sigan, frozenset(), ("agirlik_derinligi", 300, 200))["kotu"]
+            )
+        self.assertEqual((r["gider"], r["kotu"], durdurulan), (["ara kiris"], True, {"agirlik_derinligi"}))
+        self.assertEqual(care_uclari._sonucu(once, bozan, frozenset(), ("agirlik_derinligi", 300, 173)), r)
+
+    def test_secici_agirligi_dolgu_sinirina_inceltip_dar_kuyuya_sigdirir(self):
+        """PR #207'nin avan taraması ( 1600 kg MRL, kuyu 2150 × 2750 ):  çare bulucunun inceltmesi
+        ( 300 → 173 ) dolguyu sığmaz bırakıyordu;  atılınca seçici 2290 genişlik istedi.  Dolgunun
+        sığdığı en ince ağırlıkla kabin rayları arası da daralınca mimarın kuyusu yetiyor
+        ( avan_secici._ince_agirlikla ):  "uygun", kalınlık seçimlerde ve istekte, dolgu sığıyor,
+        bir adım incesi sığmazdı."""
+        m = {
+            "beyan_yuku": "1600",
+            "beyan_hizi": 1.0,
+            "kuyu_genisligi": 2150,
+            "kuyu_derinligi": 2750,
+            "durak_kotlari": "±0,00; +3,00; +6,00; +9,00; +12,00; +15,00",
+            "kuyu_dibi_kotu": "-1,60",
+            "kuyu_tavani_kotu": "+19,20",
+            "mk_yok": True,
+        }
+        paketin = float(avan_secici.paketler()[(1600, True)]["asansor"]["agirlik_derinligi"])
+        r = avan_secici.sec(m)
+        self.assertEqual(r["durum"], "uygun", r.get("gereken"))
+        D = r["secimler"]["agirlik_derinligi"]
+        self.assertEqual(r["istek"]["asansorler"][0]["agirlik_derinligi"], D)
+        d = care_uclari.girdi_durumu(r["istek"], 0).dolgu
+        self.assertEqual(d["D"], float(D))
+        self.assertLess(d["D"], paketin)
+        self.assertLessEqual(d["Hd"], d["Hc"])
+        self.assertGreater(d["Hd"] * d["D"] / (d["D"] - avan_secici.DOLGU_ADIMI), d["Hc"])
+
 
 if __name__ == "__main__":
     unittest.main()

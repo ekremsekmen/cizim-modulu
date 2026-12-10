@@ -257,6 +257,25 @@ KASNAK_HALAT_ORANI = 40
 #  sığdığı ölçünün altına inmez;  bugün de sığmıyorsa bugünkünün altına inmez.  Genişlik boşsa
 #  ağırlık rayları arası da ( genişlik ondan türer ).
 DOLGU_KUTULARI = frozenset(("agirlik_paten_arasi", "agirlik_derinligi", "agirlik_genisligi"))
+#  DOLGUNUN DURDURDUĞU DARALTMA ( 10 Ara — PR #207'nin avan taraması ):  dolgu kuralı bir sorunu
+#  gideren daraltmayı atınca avan seçicisi bunu bilmeli.  Ağırlığı dolgunun sığdığı en ince
+#  kalınlığa indirip bir kez daha arar ( avan_secici._ince_agirlikla ):  çare bulucunun tek adımı
+#  ( 1600 kg, kuyu 2150:  ağırlık 300 → 173 ) dolguyu sığmaz bırakıyor, sığan kalınlık ( 200 ) ise
+#  sorunu tek başına gidermiyor — kabin rayları arası da daralmalı.  dolgunun_durdurdugu bağlamında
+#  atılan daraltmaların kutuları toplanır ( _sonucu );  bağlam yoksa hiçbir şey yapılmaz.
+_DOLGUNUN_DURDURDUGU = contextvars.ContextVar("care_dolgunun_durdurdugu", default=None)
+
+
+@contextlib.contextmanager
+def dolgunun_durdurdugu():
+    """Bu bağlamda sorunu gideren ama karşı ağırlık dolgusunu sığmaz bıraktığı için atılan
+    değişikliklerin kutuları ( küme — _sonucu doldurur ).  İç içe bağlamda içteki toplar."""
+    kume = set()
+    token = _DOLGUNUN_DURDURDUGU.set(kume)
+    try:
+        yield kume
+    finally:
+        _DOLGUNUN_DURDURDUGU.reset(token)
 
 
 def _kisa_etiket(a):
@@ -437,17 +456,22 @@ def _sonucu(once, sonra, ortulu=frozenset(), degisen=None):
     çizimin bütün ölçülerini almışsa kötü yapar;  almamışsa öneri kalır,
     çıkanlar söylenir ( atmak çizimi kurmanın tek yolunu saklardı ).  Karşı
     ağırlık dolgusu ayrıca:  sığmaz bırakıp payını kötüleştiren öneri her durumda
-    kötüdür ( DOLGU_KUTULARI )."""
+    kötüdür ( DOLGU_KUTULARI ) — sorunu gideriyorduysa kutusu dolgunun_durdurdugu'na yazılır."""
     s0, h0, hk0, u0, tam0 = once
     s1, h1, hk1, u1, _tam1 = sonra
+    dolgu = _dolgu_bozulur(once, sonra, degisen)
     kotu = (
         (h0 and not h1)
         or (not h0 and not h1 and not set(hk1) <= set(hk0) | ortulu)
         or (h0 and h1 and tam0 and len(u1) > len(u0))
-        or _dolgu_bozulur(once, sonra, degisen)
+        or dolgu
     )
+    gider = [k for k in s0 if k not in s1]
+    durdurulan = _DOLGUNUN_DURDURDUGU.get()
+    if dolgu and gider and degisen and durdurulan is not None:
+        durdurulan.add(degisen[0])
     return {
-        "gider": [k for k in s0 if k not in s1],
+        "gider": gider,
         "yeni": [s1[k] for k in s1 if k not in s0 and k not in ortulu],
         "ortaya": [s1[k] for k in s1 if k not in s0 and k in ortulu],
         #  Yalnız bugün UYGUN GÖRÜNEN bölümler:  hesap bugün durmuşsa ( çizimin plan
