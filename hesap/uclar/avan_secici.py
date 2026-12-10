@@ -50,6 +50,7 @@ import hashlib
 import importlib.metadata
 import json
 import logging
+import math
 import os
 import shutil
 import sys
@@ -194,6 +195,7 @@ ASAMALAR = {
     "dogrulama": ("İstenen ölçü yeniden doğrulanıyor", "İstenen ölçü yeniden doğrulandı"),
     "kapi_tipi": ("Öbür kat kapısı tipleri deneniyor", "Öbür kat kapısı tipleri denendi"),
     "aski": ("Hazır asansörün askısı deneniyor", "Hazır asansörün askısı denendi"),
+    "agirlik": ("Karşı ağırlık inceltilerek yeniden aranıyor", "Karşı ağırlık inceltilerek yeniden arandı"),
     "oda": ("Makine dairesine yerleşim deneniyor", "Makine dairesine yerleşim denendi"),
     "kapi": ("Makine dairesi kapısı yerleştiriliyor", "Makine dairesi kapısı yerleştirildi"),
     "cizim": ("Paftalar çiziliyor", "Paftalar çizildi"),
@@ -1214,13 +1216,27 @@ def _sec_kapisiz(m):
     if m.get(KAPI_ARAMASI):
         #  Düğmenin araması:  bugünkü seçim, ölçü istiyorsa aynı ailedeki öbür kapı tipleri
         return _obur_kapilarla(_bayraksiz(m), _sec_kapisiz(_bayraksiz(m)), t0)
-    r = _sec(m)
-    if r["durum"] == "gereken":
-        r = _tek_seferde(m, r, t0)
+    with care_uclari.dolgunun_durdurdugu() as durdurulan:
+        r = _sec(m)
+        if r["durum"] == "gereken":
+            r = _tek_seferde(m, r, t0)
     r.pop("_nedenler", None)
+    beyanli = _beyanla(m, r, t0)
+    if beyanli is not None:
+        return beyanli
+    #  Karşı ağırlık dolgu sınırında:  beyandan SONRA — cevap "beyan" ise aranmaz ( _ince_agirlikla )
+    if r["durum"] == "gereken" and "agirlik_derinligi" in durdurulan:
+        r = _ince_agirlikla(m, r, t0)
+    return r
+
+
+def _beyanla(m, r, t0):
+    """_sec_kapisiz'in beyan denetimi:  beyanla kurulamıyorsa ( sığmaz ) ya da ölçü isteniyorsa
+    paketin kendi değerleri denenir.  Kurulursa "beyan" sonucu;  kurulmazsa None ( r'nin sınama
+    sayısı ve süresi denemelerle güncellenir )."""
     beyan = {k: _metin(m[k]) for k in BEYAN if m.get(k) not in (None, "")}
     if r["durum"] not in ("sigmaz", "gereken") or not beyan:
-        return r
+        return None
     gerekenle = r["durum"] == "gereken"
     if gerekenle:
         beyan = {k: x for k, x in beyan.items() if k in BEYAN_ONCE}
@@ -1228,7 +1244,7 @@ def _sec_kapisiz(m):
     kendi = {k: taslak["asansor"].get(k) or _metin(alanlar.ALAN[k].varsayilan) for k in beyan}
     farkli = [k for k in beyan if kendi[k] != beyan[k]]
     if not farkli:
-        return r
+        return None
     #  Paketin kendi askısı ( hızlı — çoğunlukla tek sınama ):  o da kurulamıyorsa sebep beyan değil
     denemeler = [farkli] + ([[k] for k in farkli] if len(farkli) > 1 else [])
     bulunan, sinama = None, r["sinama"]
@@ -1246,7 +1262,7 @@ def _sec_kapisiz(m):
             break
     r["sinama"], r["sure"] = sinama, round(time.monotonic() - t0, 2)
     if bulunan is None:
-        return r
+        return None
     sonuc = {
         "durum": "beyan",
         "beyan": [
@@ -1262,6 +1278,87 @@ def _sec_kapisiz(m):
         kosul = [[k, beyan[k]] for k in bulunan]
         sonuc["secenek"] = [{"yerlesim": r.get("yerlesim"), "gereken": r["gereken"], "kosul": kosul}]
     return sonuc
+
+
+#  KARŞI AĞIRLIK DOLGU SINIRINDA ( 10 Ara — PR #207'nin avan taraması;  kullanıcı:  "Evet, ekle" ):
+#  çare bulucu dolguyu sığmaz bırakan inceltmeyi atar ( care_uclari._dolgu_bozulur — gece B/72 ).
+#  Eskiden seçici ağırlığı 300'den 166 – 173 mm'ye inceltip dar kuyuya "uygun" diyordu, dolgu
+#  427 – 2.222 mm sığmıyordu.  İnceltme atılınca kuyu genişletiliyordu ( 1600 kg MRL, kuyu 2150:
+#  2290 istendi ).  Oysa ağırlık dolgunun sığdığı en ince kalınlığa ( 200 ) indirilip kabin rayları
+#  arası daraltılınca 2150'ye sığıyor.  İki adım birlikte gerekiyor, çare bulucu her adımda tek ölçü
+#  değiştirir.  Dolgu bir inceltmeyi durdurduysa ( care_uclari.dolgunun_durdurdugu ), cevap beyan
+#  değilse, sonuç kuyunun planından ölçü istiyorsa ve ağırlık paketinkinden bir ölçü adımından fazla
+#  incelebiliyorsa seçim ağırlık o kalınlığa sabitlenerek bir kez daha yapılır ( _ince_agirlikla ).
+#  Kalınlık bu adıma yukarı yuvarlanır ( 1600 kg MRL:  198 → 200 ).
+DOLGU_ADIMI = 10
+
+
+def _ince_agirlikla(m, r, t0):
+    """r ölçü istiyor ve dolgu ağırlığın inceltilmesini durdurdu:  seçim, ağırlık dolgunun sığdığı
+    en ince kalınlığa ( _dolgu_siniri ) sabitlenerek ( elle ayar gibi — ayarlar ) bir kez daha
+    yapılır ve doğrulanır ( _tek_seferde ).  Mimarın kuyusuna sığıyorsa ya da daha az ölçü
+    istiyorsa ( _bedel ) ve dolgusu gerçekten sığıyorsa ( _dolgu_sigar ) o alınır:  kalınlık
+    seçimlerdedir.  Eşitse r kalır ( kalın ağırlık ).  Kalınlığı kullanıcı elle ayarladıysa aranmaz.
+
+    Sınır PAKETİN kalınlığıyla karşılaştırılır, r'ninkiyle değil:  arama ağırlığı küçültmede
+    sınıra dek inceltmiş olabilir ( 2500 kg makine daireli, kuyu 2550 × 3050:  300 → 270, derinlik
+    3450 istendi );  baştan sınırda başlayan arama başka yoldan gider ( 3380 yetiyor ).
+
+    YALNIZ PLANIN ÖLÇÜSÜ İSTENİYORSA ( KUCULEN ):  ağırlığın kalınlığı planda yer kaplar.  Yalnız kot
+    isteniyorsa aranmaz ( 10 Ara — uçtan uca testin vakası, 630 kg MRL, kuyu tavanı +33,40:  ikinci
+    arama 37 sn sürüp +33,92 yerine +33,91 buldu, istek CI'da 120 sn'yi aştı ).
+
+    İNCELTME PAYI BİR ÖLÇÜ ADIMINI ( KUCULTME_ADIMI ) GEÇMİYORSA aranmaz ( 10 Ara — kullanıcı:
+    "Evet, atla" ):  1250 kg ( 150 → 140, 155 → 150 ) ve 2500 kg MRL ( 300 → 290 ) — ikinci arama
+    süreyi iki katına çıkarıyor ( 1250 kg MRL:  48 → 96 sn ), kazanç 0 – 10 mm.
+
+    CEVAP "BEYAN" OLACAKSA aranmaz ( _sec_kapisiz beyanı önce dener — _beyanla;  10 Ara, kullanıcı:
+    "Evet, atla ve yaz" ):  orada yalnız beyanla istenen ölçü ( secenek ) küçülüyordu, süre üç katı
+    ( 1600 kg MD 2:1 beyanı:  52 → 152 sn, derinlik 2980 yerine 2930;  2000 kg:  67 → 128 sn, 3400
+    yerine 3360 ).  Bedeli:  ince ağırlıkla beyanın kuyuya olduğu gibi sığacağı durumda "uygun"
+    yerine "beyan" ( kartta paketin değeri — K7'nin sırası );  avan taramasının 581 senaryosunda yok."""
+    if "agirlik_derinligi" in ayarlar(m) or not any(g["anahtar"] in KUCULEN for g in r["gereken"]):
+        return r
+    sinir = _dolgu_siniri(r["istek"])
+    if sinir is None:
+        return r
+    ince, simdiki = sinir
+    taslak = paketler()[(int(_sayi(m["beyan_yuku"])), m.get("mk_yok") in (True, "true"))]
+    paketin = taslak["asansor"].get("agirlik_derinligi")
+    if (_sayi(paketin) if _olcu(paketin) else simdiki) - ince <= KUCULTME_ADIMI:
+        return r
+    m2 = {**m, "ayar": {**(m.get("ayar") or {}), "agirlik_derinligi": str(ince)}}
+    with asamalar.alt_is("agirlik", f"{ince} mm"):
+        r2 = _sec(m2)
+        r2["sinama"] += r["sinama"]
+        if r2["durum"] == "gereken":
+            r2 = _tek_seferde(m2, r2, t0)
+    sinama = r2["sinama"]
+    iyi = r2["durum"] == "uygun" or (
+        r2["durum"] == "gereken" and _bedel(r2["gereken"]) < _bedel(r["gereken"])
+    )
+    if iyi and _dolgu_sigar(r2["istek"]):
+        r = {**r2, "secimler": {**(r2.get("secimler") or {}), "agirlik_derinligi": str(ince)}}
+        r.pop("_nedenler", None)
+    return {**r, "sinama": sinama, "sure": round(time.monotonic() - t0, 2)}
+
+
+def _dolgu_siniri(v):
+    """( dolgunun sığdığı en ince ağırlık kalınlığı , bugünkü ) mm — v'nin hesabından
+    ( care_uclari.girdi_durumu dolgusu ):  gereken yükseklik kalınlıkla ters orantılı ( mukavemet
+    _dolgu:  Hd = kütle / ( yoğunluk · kalınlık · genişlik ) ).  DOLGU_ADIMI'na yukarı.  Çerçevede
+    kalan yükseklik ( Hc ) seçimde değişebilir:  bulunanın dolgusu yine sınanır ( _dolgu_sigar ).
+    Ölçülemiyorsa None."""
+    d = care_uclari.girdi_durumu(copy.deepcopy(v), 0).dolgu or {}
+    if not all(d.get(x) for x in ("Hd", "Hc", "D")):
+        return None
+    return math.ceil(d["Hd"] * d["D"] / d["Hc"] / DOLGU_ADIMI) * DOLGU_ADIMI, d["D"]
+
+
+def _dolgu_sigar(v):
+    """v'nin karşı ağırlık dolgusu çerçeveye sığıyor mu ( ölçülemiyorsa hayır )."""
+    d = care_uclari.girdi_durumu(copy.deepcopy(v), 0).dolgu or {}
+    return d.get("Hd") is not None and d.get("Hc") is not None and d["Hd"] <= d["Hc"]
 
 
 #  AYNI AİLEDE KAPI TİPİ ARAMASI ( 8 Ara — seçici algoritma planı;  kullanıcı:  "düğmeyle isteğe
