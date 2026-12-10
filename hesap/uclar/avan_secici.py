@@ -1220,12 +1220,23 @@ def _sec_kapisiz(m):
         r = _sec(m)
         if r["durum"] == "gereken":
             r = _tek_seferde(m, r, t0)
+    r.pop("_nedenler", None)
+    beyanli = _beyanla(m, r, t0)
+    if beyanli is not None:
+        return beyanli
+    #  Karşı ağırlık dolgu sınırında:  beyandan SONRA — cevap "beyan" ise aranmaz ( _ince_agirlikla )
     if r["durum"] == "gereken" and "agirlik_derinligi" in durdurulan:
         r = _ince_agirlikla(m, r, t0)
-    r.pop("_nedenler", None)
+    return r
+
+
+def _beyanla(m, r, t0):
+    """_sec_kapisiz'in beyan denetimi:  beyanla kurulamıyorsa ( sığmaz ) ya da ölçü isteniyorsa
+    paketin kendi değerleri denenir.  Kurulursa "beyan" sonucu;  kurulmazsa None ( r'nin sınama
+    sayısı ve süresi denemelerle güncellenir )."""
     beyan = {k: _metin(m[k]) for k in BEYAN if m.get(k) not in (None, "")}
     if r["durum"] not in ("sigmaz", "gereken") or not beyan:
-        return r
+        return None
     gerekenle = r["durum"] == "gereken"
     if gerekenle:
         beyan = {k: x for k, x in beyan.items() if k in BEYAN_ONCE}
@@ -1233,7 +1244,7 @@ def _sec_kapisiz(m):
     kendi = {k: taslak["asansor"].get(k) or _metin(alanlar.ALAN[k].varsayilan) for k in beyan}
     farkli = [k for k in beyan if kendi[k] != beyan[k]]
     if not farkli:
-        return r
+        return None
     #  Paketin kendi askısı ( hızlı — çoğunlukla tek sınama ):  o da kurulamıyorsa sebep beyan değil
     denemeler = [farkli] + ([[k] for k in farkli] if len(farkli) > 1 else [])
     bulunan, sinama = None, r["sinama"]
@@ -1251,7 +1262,7 @@ def _sec_kapisiz(m):
             break
     r["sinama"], r["sure"] = sinama, round(time.monotonic() - t0, 2)
     if bulunan is None:
-        return r
+        return None
     sonuc = {
         "durum": "beyan",
         "beyan": [
@@ -1275,10 +1286,10 @@ def _sec_kapisiz(m):
 #  427 – 2.222 mm sığmıyordu.  İnceltme atılınca kuyu genişletiliyordu ( 1600 kg MRL, kuyu 2150:
 #  2290 istendi ).  Oysa ağırlık dolgunun sığdığı en ince kalınlığa ( 200 ) indirilip kabin rayları
 #  arası daraltılınca 2150'ye sığıyor.  İki adım birlikte gerekiyor, çare bulucu her adımda tek ölçü
-#  değiştirir.  Dolgu bir inceltmeyi durdurduysa ( care_uclari.dolgunun_durdurdugu ), sonuç kuyunun
-#  planından ölçü istiyorsa ve ağırlık paketinkinden bir ölçü adımından fazla incelebiliyorsa seçim
-#  ağırlık o kalınlığa sabitlenerek bir kez daha yapılır ( _ince_agirlikla ).  Kalınlık bu adıma
-#  yukarı yuvarlanır ( 1600 kg MRL:  198 → 200 ).
+#  değiştirir.  Dolgu bir inceltmeyi durdurduysa ( care_uclari.dolgunun_durdurdugu ), cevap beyan
+#  değilse, sonuç kuyunun planından ölçü istiyorsa ve ağırlık paketinkinden bir ölçü adımından fazla
+#  incelebiliyorsa seçim ağırlık o kalınlığa sabitlenerek bir kez daha yapılır ( _ince_agirlikla ).
+#  Kalınlık bu adıma yukarı yuvarlanır ( 1600 kg MRL:  198 → 200 ).
 DOLGU_ADIMI = 10
 
 
@@ -1299,7 +1310,13 @@ def _ince_agirlikla(m, r, t0):
 
     İNCELTME PAYI BİR ÖLÇÜ ADIMINI ( KUCULTME_ADIMI ) GEÇMİYORSA aranmaz ( 10 Ara — kullanıcı:
     "Evet, atla" ):  1250 kg ( 150 → 140, 155 → 150 ) ve 2500 kg MRL ( 300 → 290 ) — ikinci arama
-    süreyi iki katına çıkarıyor ( 1250 kg MRL:  48 → 96 sn ), kazanç 0 – 10 mm."""
+    süreyi iki katına çıkarıyor ( 1250 kg MRL:  48 → 96 sn ), kazanç 0 – 10 mm.
+
+    CEVAP "BEYAN" OLACAKSA aranmaz ( _sec_kapisiz beyanı önce dener — _beyanla;  10 Ara, kullanıcı:
+    "Evet, atla ve yaz" ):  orada yalnız beyanla istenen ölçü ( secenek ) küçülüyordu, süre üç katı
+    ( 1600 kg MD 2:1 beyanı:  52 → 152 sn, derinlik 2980 yerine 2930;  2000 kg:  67 → 128 sn, 3400
+    yerine 3360 ).  Bedeli:  ince ağırlıkla beyanın kuyuya olduğu gibi sığacağı durumda "uygun"
+    yerine "beyan" ( kartta paketin değeri — K7'nin sırası );  avan taramasının 581 senaryosunda yok."""
     if "agirlik_derinligi" in ayarlar(m) or not any(g["anahtar"] in KUCULEN for g in r["gereken"]):
         return r
     sinir = _dolgu_siniri(r["istek"])

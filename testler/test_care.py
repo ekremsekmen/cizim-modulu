@@ -821,6 +821,40 @@ class KarsiAgirlikDolgusu(unittest.TestCase):
         ):
             avan_secici._ince_agirlikla(m, r, 0.0)
 
+    def test_secici_cevap_beyansa_ince_agirlikla_aramaz(self):
+        """Kartın 2:1'i ölçü istiyor, paketin askısı kuyuya olduğu gibi sığıyor:  cevap "beyan",
+        ikinci arama yapılmaz ( kullanıcı, 10 Ara:  "Evet, atla ve yaz" — 1600 kg MD 2:1:  52 → 152
+        sn, yalnız seçeneğin derinliği küçülüyordu );  paketin askısı da sığmazsa aranır."""
+        m = {"beyan_yuku": "1600", "mk_yok": False, "aski_orani": "2"}
+        gereken = [{"anahtar": "kuyu_derinligi", "eski": "2850", "yeni": 2980.0}]
+
+        def secici(paketinki):
+            def _sec(girdi):
+                if girdi["aski_orani"] == "2":
+                    #  Dolgu ağırlığın inceltilmesini durdurdu ( care_uclari._sonucu gibi )
+                    care_uclari._DOLGUNUN_DURDURDUGU.get().add("agirlik_derinligi")
+                    return {"durum": "gereken", "gereken": gereken, "sinama": 3, "istek": {}}
+                return {"durum": paketinki, "gereken": gereken, "sinama": 1, "istek": {}}
+
+            return _sec
+
+        with (
+            mock.patch.object(avan_secici, "_sec", side_effect=secici("uygun")),
+            mock.patch.object(avan_secici, "_tek_seferde", side_effect=lambda m, r, t0: r),
+            mock.patch.object(avan_secici, "_ince_agirlikla", side_effect=AssertionError("aranmamalı")),
+        ):
+            r = avan_secici._sec_kapisiz(m)
+        self.assertEqual(r["durum"], "beyan", r)
+        self.assertEqual(r["secenek"][0]["gereken"], gereken)
+        ince = {"durum": "uygun", "sinama": 9}
+        with (
+            mock.patch.object(avan_secici, "_sec", side_effect=secici("gereken")),
+            mock.patch.object(avan_secici, "_tek_seferde", side_effect=lambda m, r, t0: r),
+            mock.patch.object(avan_secici, "_ince_agirlikla", return_value=ince) as arama,
+        ):
+            self.assertIs(avan_secici._sec_kapisiz(m), ince)
+        arama.assert_called_once()
+
 
 if __name__ == "__main__":
     unittest.main()
