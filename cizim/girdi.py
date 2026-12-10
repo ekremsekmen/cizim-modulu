@@ -337,6 +337,7 @@ def dogrula(g):
     hata += _ana_olculer(g, S)
     K = kabin_ve_agirlik_kutulari(g, S)
     hata += _kabin_ve_agirlik(g, K)
+    hata += _kabin_arka_boslugu(g, S, K)
     hata += _kanat_cebi_hatalari(g, S)
     hata += _agirlik_raylari(g, S, K)
     hata += _sase_ve_kapi(g, K)
@@ -636,6 +637,30 @@ def _kabin_ve_agirlik(g, K):
             )
         )
     return hata
+
+
+def _kabin_arka_boslugu(g, S, K):
+    """KARŞI AĞIRLIK YANDAYSA kabinin arkası ile kuyunun arka duvarı arasında hiçbir
+    parça yoktur;  aranın en azı ofis sabiti ( kabin_arka_boslugu — kabinin çalışma
+    payı ve duvarın şakül toleransı;  9 Ara ).  Eskiden yalnız "kuyunun içinde"
+    aranıyordu:  en küçük kuyuda kabin arka duvara değiyordu.  Ağırlık arkadaysa
+    arada ağırlık durur ( _kabin_ve_agirlik:  m.5.2.5.5.1 h )."""
+    if g["agirlik"]["yeri"] not in ("Sağ", "Sol"):
+        return []
+    bosluk = g["kuyu"]["derinlik"] - K["kabin"][3]
+    asgari = S["kabin_arka_boslugu"]
+    if bosluk < asgari:
+        return [
+            sorun.Sorun(
+                f"Kabinin arkası ile kuyunun arka duvarı arasında {sayi_metni(bosluk)} mm kalıyor "
+                f"( en az {sayi_metni(asgari)}:  kabinin çalışma payı ve duvarın şakül toleransı ) — "
+                "kuyu derinliğini ya da kabin derinliğini gözden geçirin.",
+                P_KABIN,
+                "kuyu_plani",
+                fark=bosluk - asgari,
+            )
+        ]
+    return []
 
 
 def _kanat_cebi_hatalari(g, S):

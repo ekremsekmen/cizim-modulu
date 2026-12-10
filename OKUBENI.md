@@ -737,6 +737,17 @@ kayda hata düzeyinde yazılır.  Testler beklenmeyen hata kaydında kırılır
    yüksekliğinden yüksek değil ( `girdi.dogrula`, 4 Eki — eskiden 1.500'lük kabin
    ve kabinden yüksek kapı sessizce çiziliyordu ).
 
+   **Ağırlık yandayken kabinin arkası ile kuyunun arka duvarı arası en az 50 mm**
+   ( `sabitler.kabin_arka_boslugu`;  9 Ara, kullanıcı kararı — çizim kabulü ):  kabinin
+   arkasında hiçbir parça yoktur;  program bu aralığı sıfıra dek indiriyordu ( en küçük
+   kuyuda kabin arka duvara değiyordu ).  TS EN 81-20 kapısız yanlar için sayı vermez;
+   50 = kabinin çalışma payı ( ASME A17.1 m.2.5.1.1:  20 ) + duvarın şakül toleransı
+   ( KONE · TK Elevator:  ±25 ), yuvarlandı.  Kalmazsa çizim ve hesap durur, ileti kuyu ya
+   da kabin derinliğini söyler ( `girdi._kabin_arka_boslugu` );  avan seçicisi de bu payla
+   ister.  1250 ve 1250-md taslaklarında kat kapısı duvar boşluğunda:  kuyu 2.400 kalır,
+   kabinin arkasında 70.  Gerçek 1250 KG projesi olduğu gibi kalır ( arkada 10 —
+   `testler/gercek_projeler.SABITLER` ).
+
    **Kuyunun geometrisi kurulamıyorsa HESAP DA DURUR** ( kullanıcı kararı 4 Eki ):
    hesap geometriyi çizimden alırken ( `motor/uygulama/uygulama_girdisi.yerlesim_olculeri` )
    çizimin plan doğrulamasını ( `girdi.dogrula` ) da koşar;  hata varsa hesap

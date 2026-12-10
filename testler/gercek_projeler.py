@@ -285,9 +285,14 @@ PROJELER = {
 #  12495-18'in sağında 50 mm ( cikti/arastirma/ray_duvar_60 ).  Kullanıcı ( 3 Ara ):  "çizimde öyle
 #  yapılmış, yanlış";  program konsola en az 60 ister ( cizim/sabitler.kabin_rayi_duvar ).  Öbür
 #  ölçüler LD'den okunduğu gibi kalsın diye yalnız bu iki projede sabit sıfır.
+#  1250 KG ( 9 Ara, kullanıcı onayı:  "proje olduğu gibi kalsın" ):  ağırlık yanda, kuyu 2.400,
+#  kabin 2.100 — kabinin arkası ile kuyunun arka duvarı arası 10 mm;  program en az 50 ister
+#  ( cizim/sabitler.kabin_arka_boslugu ).  Sabit sıfır olmazsa hesap girdide durur, projenin öbür
+#  sorunları ( test_1250_kg_son_kat_dusuk ) hiç denetlenmez.
 SABITLER = {
     "1022": {"kabin_rayi_duvar": 0},
     "12495-18": {"kabin_rayi_duvar": 0},
+    "1250 KG": {"kabin_arka_boslugu": 0},
 }
 
 

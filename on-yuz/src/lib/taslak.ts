@@ -16,6 +16,9 @@
     tepesinde şaseye çarpar, 1000'de 2,5 m/s'de 52 cm fazla kuyu tavanı ister — kullanıcı, 30 Kas ).
     Pik döküm piyasadaki demir döküm blokla ( yoğunluk 3.800, derinlik 150 — RATE D4 96;  eskiden
     7.200 / 100, iyimser ):  barit tek sıra sığmaz, çift sıra yandaki ağırlıkta ara kirişe çarpar.
+    1250'nin kat kapısı duvar boşluğunda ( 9 Ara, kullanıcı ):  kuyu gerçek projenin 2.400'ü —
+    kapı kuyu içine takılırsa kabin 60 mm geri gider, arkasında 10 mm kalır;  ağırlık yandayken
+    en az 50 istenir ( cizim/sabitler.kabin_arka_boslugu ) ve kuyu 2.440 olur.
     Seçici:  cikti/araclar/taslak_secici.py ( git dışı ).
     UYGUNLUK GÜVENCESİ:  testler/test_taslaklar.py — hesabın her bölümü uygun, çizim
     temiz, kalite kapısı 0;  taslaklar.json o testle birlikte değişir ( pytest de okur ).

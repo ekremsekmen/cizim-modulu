@@ -53,6 +53,18 @@ SABIT = {
     #  referans projede 45 · 33 )
     "kabin_pano_yan": 15,  # kabin yan panosu kalınlığı
     "kabin_pano_arka": 20,
+    #  KABİNİN ARKASI İLE KUYUNUN ARKA DUVARI ARASI EN AZ ( 9 Ara, kullanıcı kararı —
+    #  ÇİZİM KABULÜ ):  karşı ağırlık yandayken kabinin arkasında hiçbir parça yoktur;
+    #  program bu aralığı sıfıra dek indiriyordu ( en küçük kuyuda kabin arka duvara
+    #  değiyordu:  kuyu derinliği = kabin derinliği + 290 ).  TS EN 81-20 kapısız yanlar
+    #  için sayı vermez ( m.5.2.5.3.1 yalnız kapı tarafında EN ÇOK 0,15 m ister ).
+    #  50 = kabinin çalışma payı ( ASME A17.1 m.2.5.1.1:  kapısız yanlarda en az 20 mm )
+    #  + kuyu duvarının şakül toleransı ( KONE MonoSpace planlama kılavuzları:  "±25 mm
+    #  kuyu ölçülerine dahil";  TK Elevator duvar başına ±25 ) — 45, yuvarlandı.  TK
+    #  Elevator EOX 630'un kendi planında 62.  Kuyu yerinde en dar yerinden ölçüldüyse
+    #  tolerans düşülebilir.  Ağırlık arkadaysa arada ağırlık durur ( m.5.2.5.5.1 h:  50 —
+    #  girdi.KABIN_AGIRLIK_ACIKLIGI );  arka duvarda kapı yoktur ( karşılıklı giriş yok ).
+    "kabin_arka_boslugu": 50,
     #  Şase dikmesi raya açılan U'dur;  sırtı patenin arkasında ( parcalar.
     #  dikme_bicimi ).  Dil ucundan sırtın arkasına:  paten_en / 2 + sac 5
     #  ( referans projenin yatay kesitinde levha dilin ucundan ~30 geride ).
@@ -331,6 +343,7 @@ ETIKET = {
     "paten_boy": "Patenin ray boyunca boyu",
     "kabin_pano_yan": "Kabin yan panosu kalınlığı",
     "kabin_pano_arka": "Kabin arka panosu kalınlığı",
+    "kabin_arka_boslugu": "Kabinin arkası ile kuyunun arka duvarı arası en az ( ağırlık yandayken )",
     "sase_dikme": "Kabin rayının dil ucundan şase dikmesinin sırtına",
     "kabin_kasnak_genislik": "Kabin kasnağının genişliği",
     "kasa_yan": "Kat kapısı kasasının yan genişliği",
@@ -494,6 +507,7 @@ BOLUMLER = (
         (
             "kabin_pano_yan",
             "kabin_pano_arka",
+            "kabin_arka_boslugu",
             "sase_dikme",
             "sase_dikme_derinlik",
             "alt_paten_payi",
@@ -649,6 +663,7 @@ SIFIR_OLABILIR = frozenset(
         "md_cerceve_pay",
         "halat_delik_payi",
         "agirlik_ara_kiris_boslugu",
+        "kabin_arka_boslugu",
     )
 )
 

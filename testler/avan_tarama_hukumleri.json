@@ -769,12 +769,12 @@
   "yeniden": "uygun"
  },
  "kapi|1250|Teleskopik Sol|1100": {
-  "agirlik": "Sağ",
+  "agirlik": "Arka",
   "durum": "gereken",
   "gereken": [
    [
-    "kuyu_genisligi",
-    2190.0
+    "kuyu_derinligi",
+    2510.0
    ]
   ],
   "yeniden": "uygun"
@@ -1375,7 +1375,7 @@
   "gereken": [
    [
     "kuyu_derinligi",
-    2370.0
+    2360.0
    ]
   ],
   "yeniden": "uygun"
@@ -1386,7 +1386,7 @@
   "gereken": [
    [
     "kuyu_derinligi",
-    2370.0
+    2360.0
    ]
   ],
   "yeniden": "uygun"
@@ -1413,7 +1413,7 @@
   "gereken": [
    [
     "kuyu_derinligi",
-    2370.0
+    2360.0
    ]
   ],
   "yeniden": "uygun"
@@ -1424,7 +1424,7 @@
   "gereken": [
    [
     "kuyu_derinligi",
-    2370.0
+    2360.0
    ]
   ],
   "yeniden": "uygun"
@@ -1451,7 +1451,7 @@
   "gereken": [
    [
     "kuyu_derinligi",
-    2370.0
+    2360.0
    ]
   ],
   "yeniden": "uygun"
@@ -1462,7 +1462,7 @@
   "gereken": [
    [
     "kuyu_derinligi",
-    2370.0
+    2360.0
    ]
   ],
   "yeniden": "uygun"
@@ -1489,7 +1489,7 @@
   "gereken": [
    [
     "kuyu_derinligi",
-    2370.0
+    2360.0
    ]
   ],
   "yeniden": "uygun"
@@ -1500,7 +1500,7 @@
   "gereken": [
    [
     "kuyu_derinligi",
-    2370.0
+    2360.0
    ]
   ],
   "yeniden": "uygun"
@@ -1541,7 +1541,7 @@
   "gereken": [
    [
     "kuyu_derinligi",
-    2580.0
+    2520.0
    ]
   ],
   "yeniden": "uygun"
@@ -1552,7 +1552,7 @@
   "gereken": [
    [
     "kuyu_derinligi",
-    2580.0
+    2520.0
    ]
   ],
   "yeniden": "uygun"
@@ -1579,7 +1579,7 @@
   "gereken": [
    [
     "kuyu_derinligi",
-    2370.0
+    2360.0
    ]
   ],
   "yeniden": "uygun"
@@ -1590,7 +1590,7 @@
   "gereken": [
    [
     "kuyu_derinligi",
-    2370.0
+    2360.0
    ]
   ],
   "yeniden": "uygun"
@@ -1617,7 +1617,7 @@
   "gereken": [
    [
     "kuyu_derinligi",
-    2370.0
+    2360.0
    ]
   ],
   "yeniden": "uygun"
@@ -1628,7 +1628,7 @@
   "gereken": [
    [
     "kuyu_derinligi",
-    2370.0
+    2360.0
    ]
   ],
   "yeniden": "uygun"
@@ -1655,7 +1655,7 @@
   "gereken": [
    [
     "kuyu_derinligi",
-    2370.0
+    2360.0
    ]
   ],
   "yeniden": "uygun"
@@ -1666,7 +1666,7 @@
   "gereken": [
    [
     "kuyu_derinligi",
-    2370.0
+    2360.0
    ]
   ],
   "yeniden": "uygun"
@@ -1693,7 +1693,7 @@
   "gereken": [
    [
     "kuyu_derinligi",
-    2370.0
+    2360.0
    ]
   ],
   "yeniden": "uygun"
@@ -1704,29 +1704,29 @@
   "gereken": [
    [
     "kuyu_derinligi",
-    2370.0
+    2360.0
    ]
   ],
   "yeniden": "uygun"
  },
  "kuyu|1250|g-200|d+0|k0": {
-  "agirlik": "Sağ",
+  "agirlik": "Arka",
   "durum": "gereken",
   "gereken": [
    [
-    "kuyu_genisligi",
-    1930.0
+    "kuyu_derinligi",
+    2510.0
    ]
   ],
   "yeniden": "uygun"
  },
  "kuyu|1250|g-200|d+0|k1": {
-  "agirlik": "Sağ",
+  "agirlik": "Arka",
   "durum": "gereken",
   "gereken": [
    [
-    "kuyu_genisligi",
-    1930.0
+    "kuyu_derinligi",
+    2510.0
    ]
   ],
   "yeniden": "uygun"
@@ -1745,7 +1745,7 @@
   "gereken": [
    [
     "kuyu_derinligi",
-    2570.0
+    2520.0
    ]
   ],
   "yeniden": "uygun"
@@ -1756,7 +1756,7 @@
   "gereken": [
    [
     "kuyu_derinligi",
-    2570.0
+    2520.0
    ]
   ],
   "yeniden": "uygun"
@@ -2067,7 +2067,7 @@
   "gereken": [
    [
     "kuyu_derinligi",
-    3060.0
+    3110.0
    ]
   ],
   "yeniden": "uygun"
@@ -2082,7 +2082,7 @@
   "gereken": [
    [
     "kuyu_derinligi",
-    3060.0
+    3110.0
    ]
   ],
   "yeniden": "uygun"
@@ -2105,7 +2105,7 @@
   "gereken": [
    [
     "kuyu_derinligi",
-    3060.0
+    3110.0
    ]
   ],
   "yeniden": "uygun"
@@ -2135,7 +2135,7 @@
   "gereken": [
    [
     "kuyu_derinligi",
-    3060.0
+    3110.0
    ]
   ],
   "yeniden": "uygun"
@@ -2150,7 +2150,7 @@
   "gereken": [
    [
     "kuyu_derinligi",
-    3060.0
+    3110.0
    ]
   ],
   "yeniden": "uygun"
@@ -2180,7 +2180,7 @@
   "gereken": [
    [
     "kuyu_derinligi",
-    3060.0
+    3110.0
    ]
   ],
   "yeniden": "uygun"
@@ -2195,7 +2195,7 @@
   "gereken": [
    [
     "kuyu_derinligi",
-    3060.0
+    3110.0
    ]
   ],
   "yeniden": "uygun"
@@ -2221,7 +2221,7 @@
    ],
    [
     "kuyu_derinligi",
-    3060.0
+    3110.0
    ]
   ],
   "yeniden": "uygun"

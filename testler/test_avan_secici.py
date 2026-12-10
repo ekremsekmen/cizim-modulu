@@ -782,9 +782,12 @@ class AvanSecici(unittest.TestCase):
         self.temiz(r2)
 
     def test_dar_kuyuda_once_yerlesim(self):
-        """Paketinkinden dar kuyu kaçıklıklarla ( kabin, kapı ) sığıyorsa mimardan ölçü istenmez."""
+        """Paketinkinden dar kuyu kaçıklıklarla ( kabin, kapı ) sığıyorsa mimardan ölçü istenmez.
+        9 Ara ( kullanıcı onayı ):  kuyu 1.690 → 1.740 — 1.690'da kabin arka duvara değiyordu
+        ( kapı tarafı 270 + kabin 1.400 + arka pano 20 );  ağırlık yandayken kabinin arkasında
+        en az 50 ( sabitler.kabin_arka_boslugu )."""
         t = PAKETLER[(630, True)]
-        m = mimari(t, kuyu_genisligi=1800, kuyu_derinligi=1690)
+        m = mimari(t, kuyu_genisligi=1800, kuyu_derinligi=1740)
         r = avan_secici.sec(m)
         self.assertEqual(r["durum"], "uygun", r)
         self.mimari_aynen(m, r["istek"])
@@ -858,7 +861,13 @@ class AvanSecici(unittest.TestCase):
 
         27 Kas:  o 2020'yi yalnız kuyu dibi merdiveni istetiyordu ( paketin kuyusunda tek sorun —
         eski kodla sınandı );  merdiven çizime engel değil ( cikti/devir/MERDIVEN_PLANI.md ),
-        paketin kuyusu yeter.  Tek seferde yetme 150 mm dar kuyuda sınanır ( 1900 istenir )."""
+        paketin kuyusu yeter.  Tek seferde yetme 150 mm dar kuyuda sınanır ( 1900 istenir ).
+
+        10 Ara ( kullanıcı onayı ):  taslağın kat kapısı duvar boşluğunda ( kabin 60 mm önde ),
+        ağırlık arkadaki yerleşim ucuzladı:  arkada derinlik 2.520 ( +120 ), yanda genişlik 1.980
+        ( +130 ) — seçici azını ister, genişlik seçenekte kalır.  Yanda 1.920 de yetiyor:  seçici
+        genişliği fazla istiyor ( main'de de böyleydi;  ayrı iş ) — o düzelince yine genişlik
+        istenir."""
         t = PAKETLER[(1250, False)]
         m = mimari(t, kat_kapisi_tipi="Teleskopik Sol", kapi_genisligi=900)
         r = avan_secici.sec(m)
@@ -866,11 +875,12 @@ class AvanSecici(unittest.TestCase):
         m = {**m, "kuyu_genisligi": int(t["asansor"]["kuyu_genisligi"]) - 150}
         r = avan_secici.sec(m)
         self.assertEqual(r["durum"], "gereken", r)
-        self.assertEqual([g["anahtar"] for g in r["gereken"]], ["kuyu_genisligi"])
+        self.assertEqual([g["anahtar"] for g in r["gereken"]], ["kuyu_derinligi"])
+        self.assertEqual([[g["anahtar"] for g in s["gereken"]] for s in r["secenek"]], [["kuyu_genisligi"]])
         (g,) = r["gereken"]
-        self.assertEqual(g["eski"], str(m["kuyu_genisligi"]))
+        self.assertEqual(g["eski"], str(m["kuyu_derinligi"]))
         self.temiz(r)
-        r2 = avan_secici.sec({**m, "kuyu_genisligi": int(g["yeni"])})
+        r2 = avan_secici.sec({**m, "kuyu_derinligi": int(g["yeni"])})
         self.assertEqual(r2["durum"], "uygun", r2)
         self.temiz(r2)
 
@@ -894,12 +904,15 @@ class AvanSecici(unittest.TestCase):
         """6 Ara ( gece B/172 ):  450 kg makine daireli, kuyu 2040 × 1560 ( paketinki 1950 × 1700 ).
         Uyarlama paketin derinliğinden başlıyor;  orada seçilen ağırlık rayı düzeni sığ kuyuda dışarı
         taşıyor, küçültme derinliği yerleşimsiz indirdiği için 1630'da kalıyordu.  Yalnız tavan
-        gerekiyordu ( geniş kuyuda korkuluk 1,10 m ):  derinlik istenmez, istenen tavanla uygun."""
+        gerekiyordu ( geniş kuyuda korkuluk 1,10 m ):  derinlik istenmez, istenen tavanla uygun.
+        9 Ara ( kullanıcı onayı ):  kuyu 1.560 → 1.590 — ağırlık yandayken kabinin arkasında en az
+        50 ( sabitler.kabin_arka_boslugu:  kapı tarafı 270 + kabin 1.250 + arka pano 20 + 50 );
+        1.590 de paketinkinden sığ, eski hatanın 1.630'u yine yakalanır."""
         m = {
             "beyan_yuku": "450",
             "beyan_hizi": 1.0,
             "kuyu_genisligi": 2040,
-            "kuyu_derinligi": 1560,
+            "kuyu_derinligi": 1590,
             "durak_kotlari": "±0,00; +4,30; +8,60; +12,90; +17,20; +21,50; +25,80",
             "kuyu_dibi_kotu": "-2,45",
             "kuyu_tavani_kotu": "+29,49",
