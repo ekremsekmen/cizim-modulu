@@ -444,14 +444,16 @@ class AvanSecici(unittest.TestCase):
         r = avan_secici.sec(m)
         self.assertEqual(r["durum"], "gereken", r)
         #  Ağırlık arkada mimarın 1800'ü yeter, korkuluk – tavan parçası için kuyu tavanı yükselir
-        #  ( sınırın altı da denenir — seçici doğruluk planı Adım 4 );  yan 2020 seçenek ( 3 Ara:
+        #  ( sınırın altı da denenir — seçici doğruluk planı Adım 4 );  yan 2000 seçenek.  3 Ara:
         #  kabin rayının arkası ile duvar arası en az 60 — 1960'ta ray duvara 60'tan yakın kalıyordu;
-        #  2020 = kabin 1350 + 670, kullanıcının "yan ağırlıkta kuyu = kabin + 67 cm" kuralıyla aynı ).
+        #  2020 = kabin 1350 + 670, kullanıcının "yan ağırlıkta kuyu = kabin + 67 cm" kuralıyla aynı
+        #  ( paketin düzeni olduğu gibi ).  10 Ara:  istenen genişlik taze seçimle de küçültülür
+        #  ( avan_secici._taze_kucult ):  2000'de kabin rayları arası 1450, kapı kaçıklığı 80 ile kurulur.
         self.assertEqual(r["yerlesim"], "ağırlık arkada")
         self.assertEqual([(g["anahtar"], g["yeni"]) for g in r["gereken"]], [("kuyu_tavani_kotu", "+28,87")])
         self.assertEqual(
             [(x["yerlesim"], [(g["anahtar"], g["yeni"]) for g in x["gereken"]]) for x in r["secenek"]],
-            [("ağırlık yanda", [("kuyu_genisligi", 2020.0)])],
+            [("ağırlık yanda", [("kuyu_genisligi", 2000.0)])],
         )
         self.assertEqual([x["yerlesim"] for x in r["denenen"]], ["ağırlık yanda"])
         self.assertNotIn("_mimarda", r)

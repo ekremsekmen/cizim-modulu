@@ -837,8 +837,11 @@ def _taze_kucult(taslak, m, gereken, sina, kilit):
     alınıyordu;  oysa yanda +70 yeter ).
 
     Önce isteğin bir adım ( KUCULTME_ADIMI ) altı denenir;  tutmazsa istek kalır ( çoğu seçimde
-    tek deneme ).  Tutarsa mimarınki ile arasında ikiye bölünür;  bulunan ölçüde seçim ölçü
-    istemeden temizdir — mimar onu girince seçici aynı düzeni bulur ( _tek_seferde ).  İstekte
+    tek deneme ).  Tutarsa aşağı doğru adım ikiye katlanarak ( 1 , 2 , 4 … ) inilir, tutmayan ilk
+    ölçüyle son tutan arası ikiye bölünür:  fark çoğunlukla birkaç adımdır ( kullanıcının kuyusu,
+    1800 × 2700:  2020 → 2000 — mimarınkinden ikiye bölmek altı deneme, böyle dört;  deneme
+    3 – 13 sn ).  Bulunan ölçüde seçim
+    ölçü istemeden temizdir — mimar onu girince seçici aynı düzeni bulur ( _tek_seferde ).  İstekte
     genişlik yoksa ya da küçülmezse None;  yoksa ( istek , durum , seçilenler , gereken )."""
     g = next((x for x in gereken if x["anahtar"] == "kuyu_genisligi" and _sayili(x["eski"])), None)
     if g is None:
@@ -862,6 +865,14 @@ def _taze_kucult(taslak, m, gereken, sina, kilit):
     yuksek, bulunan = n - 1, dene(n - 1)
     if bulunan is None:
         return None
+    fark = 1
+    while yuksek - fark > dusuk:
+        k = yuksek - fark
+        sonuc = dene(k)
+        if sonuc is None:
+            dusuk = k
+            break
+        yuksek, bulunan, fark = k, sonuc, fark * 2
     while yuksek - dusuk > 1:
         k = (dusuk + yuksek) // 2
         sonuc = dene(k)
@@ -874,6 +885,38 @@ def _taze_kucult(taslak, m, gereken, sina, kilit):
     if yuksek > 0:
         yeni.insert(gereken.index(g), {**g, "yeni": float(alt + yuksek * KUCULTME_ADIMI)})
     return v, d, secilen, yeni
+
+
+def _taze_sonra(taslak, m, gereken, sina, kilit):
+    """_taze_kucult SONRAYA BIRAKILIR ( _sec.yerlesim ):  döner f ( alanlar ) — _yerlesimler ölçü
+    isteyen yerleşimin sonucuyla çağırır;  istek, seçimler, açık bölümler ve gereken taze seçimle
+    güncellenir.  Öbür yerleşim uygunsa bu yerleşimin isteği kullanılmaz, çağrılmaz:  taze
+    denemeler pahalı ( her biri 3 – 13 sn ), kullanıcının kuyusunda ( 800 kg MRL, 1800 × 2700 ) arka
+    yerleşimin doğrulamasında ( _tek_seferde ) yan boşuna küçültülüyordu — seçim 148 sn'den 221'e
+    çıkıyordu, böyle 183.  Bütçe bırakıldığı andaki gibi ( öbür yerleşim kendi bütçesiyle
+    denendi — _yerlesimler )."""
+    kalan = sina.kalan
+
+    def tazele(alanlar_):
+        sina.kalan = kalan
+        asamalar.asama("kucultme")
+        taze = _taze_kucult(taslak, m, alanlar_["gereken"], sina, kilit)
+        if taze is None:
+            return
+        v, d, secilen, gereken_ = taze
+        if d["bolum"]:
+            v, d, s = _urun_ara(v, d, sina)
+            secilen.update(s)
+        alanlar_.update(istek=v, secimler=secilen, acik_bolumler=d["bolum"], gereken=gereken_)
+
+    return tazele
+
+
+def _tazele(alanlar_):
+    """Ölçü isteyen yerleşimin bekleyen taze küçültmesi ( _taze_sonra ) — varsa;  anahtar atılır."""
+    f = alanlar_.pop("_taze", None)
+    if f is not None:
+        f(alanlar_)
 
 
 def _adimdaki(alt, yon, k, kot):
@@ -1718,6 +1761,7 @@ def _sec(m, taban=None, sinir=None):
                 gereken = [x for x in once if x["anahtar"] not in {g["anahtar"] for g in gereken}] + gereken
                 if d2["temiz"]:
                     secilen = {**secilen, **s}
+                    taze = None
                     if gereken and kucult:
                         asamalar.asama("kucultme")
                         v2, d2, gereken = _sinirla_kucult(v2, d2, gereken, sina, taslak, kilit, sinir)
@@ -1725,11 +1769,10 @@ def _sec(m, taban=None, sinir=None):
                             k: x if v2["asansorler"][0].get(k) is None else v2["asansorler"][0][k]
                             for k, x in secilen.items()
                         }
-                        #  Ağırlık arkaya alınmadıysa istenen genişlik taze seçimle de küçültülür
+                        #  Ağırlık arkaya alınmadıysa istenen genişlik taze seçimle de küçültülür:  öbür
+                        #  yerleşim uygun çıkmazsa ( _yerlesimler — bu istek ancak o zaman kullanılır )
                         if ek.get("agirlik_yeri") != "Arka":
-                            taze = _taze_kucult(taslak, m, gereken, sina, kilit)
-                            if taze is not None:
-                                v2, d2, secilen, gereken = taze
+                            taze = _taze_sonra(taslak, m, gereken, sina, kilit)
                     #  Uyarlama yerleşimi değiştirdi:  ürün bölümleri bir kez daha aranır ( sıkı )
                     if d2["bolum"]:
                         v2, d2, s = _urun_ara(v2, d2, sina)
@@ -1739,7 +1782,9 @@ def _sec(m, taban=None, sinir=None):
                         return "uygun", ortak
                     #  Mimarın ölçülerindeki sorunlar ( ilk aday ):  bu yerleşim kullanılmazsa
                     #  "denenen"de söylenir
-                    return "gereken", dict(gereken=gereken, _mimarda=_nedenler(kalan[0][1]), **ortak)
+                    return "gereken", dict(
+                        gereken=gereken, _mimarda=_nedenler(kalan[0][1]), _taze=taze, **ortak
+                    )
                 #  GERÇEK ENGEL ( 4 Ara, gece B/155 ):  mimarın kuyusunda, seçicinin kendi adımları
                 #  ( ray arası, ağırlık derinliği … ) denendikten sonra kalan sorun.  Sığmayan yerleşim
                 #  kullanılmazsa "denenen"de, sonuç "sığmaz"sa sebebinde bu söylenir ( _yerlesimler ):
@@ -1791,6 +1836,11 @@ def _yerlesimler(sira, yerlesim, sina, m=None, taban=None):
         sina.kalan = AZAMI_SINAMA
         asamalar.asama("yerlesim", ikinci)
         durum_2, alanlar_2 = yerlesim(adaylar)
+        #  Ölçü isteyenin taze küçültmesi ( _taze_sonra ) karşılaştırmadan önce — öbürü uygunsa
+        #  istek kullanılmaz, yapılmaz
+        if durum_2 != "uygun":
+            _tazele(alanlar_)
+            _tazele(alanlar_2)
         if durum_2 == "uygun" or (
             durum_2 == "gereken"
             and (
@@ -1807,6 +1857,8 @@ def _yerlesimler(sira, yerlesim, sina, m=None, taban=None):
             denenen.append({"yerlesim": ikinci, "nedenler": neden})
         if durum != "uygun" and durum_2 == "gereken":
             secenek.append({"yerlesim": ikinci, "gereken": alanlar_2["gereken"]})
+    else:
+        _tazele(alanlar_)
     if durum != "uygun":
         #  SIĞMAZ SONUCUNUN SEBEBİ ( 4 Ara ):  ekranın kırmızı kutusu ( "Bu kuyuya asansör sığmıyor
         #  — Sebepler" ) ve paketin notu ilk adayın ham sorunlarını söylüyordu — seçicinin kendi
@@ -1822,6 +1874,7 @@ def _yerlesimler(sira, yerlesim, sina, m=None, taban=None):
         alanlar_.update(yerlesim=ad, denenen=denenen, secenek=secenek, _nedenler=nedenler)
     alanlar_.pop("_mimarda", None)
     alanlar_.pop("_engel", None)
+    alanlar_.pop("_taze", None)
     return durum, alanlar_
 
 
