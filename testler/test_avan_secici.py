@@ -861,7 +861,13 @@ class AvanSecici(unittest.TestCase):
 
         27 Kas:  o 2020'yi yalnız kuyu dibi merdiveni istetiyordu ( paketin kuyusunda tek sorun —
         eski kodla sınandı );  merdiven çizime engel değil ( cikti/devir/MERDIVEN_PLANI.md ),
-        paketin kuyusu yeter.  Tek seferde yetme 150 mm dar kuyuda sınanır ( 1900 istenir )."""
+        paketin kuyusu yeter.  Tek seferde yetme 150 mm dar kuyuda sınanır ( 1900 istenir ).
+
+        10 Ara ( kullanıcı onayı ):  taslağın kat kapısı duvar boşluğunda ( kabin 60 mm önde ),
+        ağırlık arkadaki yerleşim ucuzladı:  arkada derinlik 2.520 ( +120 ), yanda genişlik 1.980
+        ( +130 ) — seçici azını ister, genişlik seçenekte kalır.  Yanda 1.920 de yetiyor:  seçici
+        genişliği fazla istiyor ( main'de de böyleydi;  ayrı iş ) — o düzelince yine genişlik
+        istenir."""
         t = PAKETLER[(1250, False)]
         m = mimari(t, kat_kapisi_tipi="Teleskopik Sol", kapi_genisligi=900)
         r = avan_secici.sec(m)
@@ -869,11 +875,12 @@ class AvanSecici(unittest.TestCase):
         m = {**m, "kuyu_genisligi": int(t["asansor"]["kuyu_genisligi"]) - 150}
         r = avan_secici.sec(m)
         self.assertEqual(r["durum"], "gereken", r)
-        self.assertEqual([g["anahtar"] for g in r["gereken"]], ["kuyu_genisligi"])
+        self.assertEqual([g["anahtar"] for g in r["gereken"]], ["kuyu_derinligi"])
+        self.assertEqual([[g["anahtar"] for g in s["gereken"]] for s in r["secenek"]], [["kuyu_genisligi"]])
         (g,) = r["gereken"]
-        self.assertEqual(g["eski"], str(m["kuyu_genisligi"]))
+        self.assertEqual(g["eski"], str(m["kuyu_derinligi"]))
         self.temiz(r)
-        r2 = avan_secici.sec({**m, "kuyu_genisligi": int(g["yeni"])})
+        r2 = avan_secici.sec({**m, "kuyu_derinligi": int(g["yeni"])})
         self.assertEqual(r2["durum"], "uygun", r2)
         self.temiz(r2)
 
