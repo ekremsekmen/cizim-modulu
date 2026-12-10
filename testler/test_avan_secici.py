@@ -199,7 +199,10 @@ class AvanSecici(unittest.TestCase):
             self.assertEqual([g["anahtar"] for g in r["gereken"]], ["kuyu_dibi_kotu"])
             return katlar.kot_oku(r["gereken"][0]["yeni"])[0]
 
-        with mock.patch.object(avan_secici, "_kucult", lambda v, d, gereken, *_a, **_k: (v, d, gereken)):
+        with (
+            mock.patch.object(avan_secici, "_kucult", lambda v, d, gereken, *_a, **_k: (v, d, gereken)),
+            mock.patch.object(avan_secici, "_istegi_kucult", lambda *_a: None),
+        ):
             ham = istenen(avan_secici.sec(m))
         r = avan_secici.sec(m)
         yeni = istenen(r)
@@ -432,6 +435,70 @@ class AvanSecici(unittest.TestCase):
         self.assertEqual(r["durum"], "uygun", r)
         self.assertEqual(r["istek"]["asansorler"][0]["agirlik_yeri"], "Arka")
 
+    def test_istek_secimin_kendisiyle_en_kucuge(self):
+        """10 Ara ( kullanıcı:  "problemi kökten çözelim" ):  istenen her ölçü, öbürleri istenen
+        değerinde dururken, seçimin ölçü istemeden kurulduğu ( _uygun_mu — sahte, hızlı ) en küçük
+        değere iner;  bir adım eksiği kurulmaz.  Mimarın değerine inen ölçü istenmez;  kot da iner
+        ( kuyu dibi aşağı ).  Ağırlık başka yere geçtiyse yerleşimin adı da."""
+
+        def sahte(esikler, yeri="Sağ"):
+            def uygun_mu(m, olculer, sina):
+                o = {**m, **olculer}
+                for k, e in esikler.items():
+                    x = o[k]
+                    if isinstance(x, str):
+                        if katlar.kot_oku(x)[0] * (1 if k != "kuyu_dibi_kotu" else -1) < katlar.kot_oku(e)[
+                            0
+                        ] * (1 if k != "kuyu_dibi_kotu" else -1):
+                            return None
+                    elif x < e:
+                        return None
+                return {"istek": {"asansorler": [{"agirlik_yeri": yeri, **olculer}]}, "secimler": {}}
+
+            return uygun_mu
+
+        def g(k, eski, yeni):
+            return {"anahtar": k, "eski": eski, "yeni": yeni}
+
+        m = {
+            "kuyu_genisligi": "1800",
+            "kuyu_derinligi": "2400",
+            "kuyu_dibi_kotu": "-1,40",
+            "kuyu_tavani_kotu": "+28,75",
+        }
+        sina = mock.Mock(sayi=0)
+        durumlar = [
+            #  ( eşikler , istek , beklenen [ ( anahtar , yeni ) ] )
+            ({"kuyu_genisligi": 1920}, [g("kuyu_genisligi", "1800", 1980.0)], [("kuyu_genisligi", 1920.0)]),
+            ({"kuyu_genisligi": 1980}, [g("kuyu_genisligi", "1800", 1980.0)], [("kuyu_genisligi", 1980.0)]),
+            ({"kuyu_genisligi": 1810}, [g("kuyu_genisligi", "1800", 2020.0)], [("kuyu_genisligi", 1810.0)]),
+            #  İki ölçü:  genişlik mimarınkine iner, derinlik kalır
+            (
+                {"kuyu_genisligi": 1800, "kuyu_derinligi": 2500},
+                [g("kuyu_genisligi", "1800", 1900.0), g("kuyu_derinligi", "2400", 2550.0)],
+                [("kuyu_derinligi", 2500.0)],
+            ),
+            (
+                {"kuyu_tavani_kotu": "+28,80"},
+                [g("kuyu_tavani_kotu", "+28,75", "+28,87")],
+                [("kuyu_tavani_kotu", "+28,80")],
+            ),
+            (
+                {"kuyu_dibi_kotu": "-1,45"},
+                [g("kuyu_dibi_kotu", "-1,40", "-1,60")],
+                [("kuyu_dibi_kotu", "-1,45")],
+            ),
+        ]
+        for esikler, istek, beklenen in durumlar:
+            with self.subTest(esikler=esikler), mock.patch.object(avan_secici, "_uygun_mu", sahte(esikler)):
+                al = {"gereken": copy.deepcopy(istek), "istek": None}
+                avan_secici._istegi_kucult(m, al, sina)
+                self.assertEqual([(x["anahtar"], x["yeni"]) for x in al["gereken"]], beklenen)
+        with mock.patch.object(avan_secici, "_uygun_mu", sahte({"kuyu_derinligi": 2450}, yeri="Arka")):
+            al = {"gereken": [g("kuyu_derinligi", "2400", 2520.0)]}
+            avan_secici._istegi_kucult(m, al, sina)
+        self.assertEqual((al["gereken"][0]["yeni"], al["_yerlesim"]), (2450.0, "ağırlık arkada"))
+
     @yavas("3 dk")
     def test_kullanilmayan_yerlesimin_sebebi(self):
         """27 Kas ( kullanıcı:  "merdivenin sığmama senaryosunu program açıkça söylüyor mu" ):
@@ -447,8 +514,8 @@ class AvanSecici(unittest.TestCase):
         #  ( sınırın altı da denenir — seçici doğruluk planı Adım 4 );  yan 2000 seçenek.  3 Ara:
         #  kabin rayının arkası ile duvar arası en az 60 — 1960'ta ray duvara 60'tan yakın kalıyordu;
         #  2020 = kabin 1350 + 670, kullanıcının "yan ağırlıkta kuyu = kabin + 67 cm" kuralıyla aynı
-        #  ( paketin düzeni olduğu gibi ).  10 Ara:  istenen genişlik taze seçimle de küçültülür
-        #  ( avan_secici._taze_kucult ):  2000'de kabin rayları arası 1450, kapı kaçıklığı 80 ile kurulur.
+        #  ( paketin düzeni olduğu gibi ).  10 Ara:  istenen ölçü seçimin kendisiyle en küçüğe iner
+        #  ( avan_secici._istegi_kucult ):  2000'de kabin rayları arası 1450, kapı kaçıklığı 80 ile kurulur.
         self.assertEqual(r["yerlesim"], "ağırlık arkada")
         self.assertEqual([(g["anahtar"], g["yeni"]) for g in r["gereken"]], [("kuyu_tavani_kotu", "+28,87")])
         self.assertEqual(
@@ -870,7 +937,7 @@ class AvanSecici(unittest.TestCase):
         seçici arkayı seçiyordu.  Oysa yanda 1.920 yetiyordu:  küçültme paketin kuyusunda bulunan
         düzeni daraltıyor, her denemede en çok bir yerleşim adımı atıyordu ( 1.920'nin düzeni iki
         adım:  kabin rayları arası ve kapı kaçıklığı ).  İstenen genişlik artık taze seçimle de
-        küçültülür ( avan_secici._taze_kucult — kullanıcı:  "seçicinin fazla genişlik istemesini
+        küçültülür ( avan_secici._istegi_kucult — kullanıcı:  "seçicinin fazla genişlik istemesini
         sen düzelt" ):  yanda 1.920 istenir, arka seçenekte;  bir adım eksiği kurulmaz."""
         t = PAKETLER[(1250, False)]
         m = mimari(t, kat_kapisi_tipi="Teleskopik Sol", kapi_genisligi=900)

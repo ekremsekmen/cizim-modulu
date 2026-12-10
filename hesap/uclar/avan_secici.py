@@ -800,121 +800,148 @@ def _sinirla_kucult(v, d, gereken, sina, taslak, kilit, sinir):
     return (v, d, gereken) if sonuc[2] is None else sonuc
 
 
-def _taze_deneme(taslak, m, olculer, sina, kilit):
-    """Mimar olculer'i girince seçimin ölçü istemeden vardığı yer ( _sec.yerlesim'in ilk adımları,
-    ağırlık arkaya alınmamış yerleşimde ):  adaylar olduğu gibi ( kabin ağırlığın yanına kaydırılmış,
-    paketteki gibi ), temiz değilse ilkinde yerleşim adımları ( kaçıklıklar, ray arası ).  Kuyu
-    m'ninki, olculer'le değişmiş.  Döner ( istek , durum , seçilenler ) ya da None:  temiz değil
-    ( ya da sınama bütçesi bitti )."""
+def _uygun_mu(m, olculer, sina):
+    """KÂHİN:  mimar olculer'i girince seçim ölçü istemeden kurulur mu ( _istegi_kucult ).  Seçimin
+    kendisi ( _sec ) küçültmesiz koşar:  "uygun" kararı küçültmeden önce verilir, sonuç sec'inkiyle
+    aynıdır — yerleşimlerin sırası, adayları, uyarlaması, bütçesi.  Ayrı bir tahmin yolu yoktur:
+    mimara söylenen ölçü girilince seçici aynı düzeni bulur.  Döner seçimin "uygun" sonucu ya da
+    None;  sınamaları sina'nın sayısına eklenir ( bütçesi kendinindir ).  Aşamaları ekrana gitmez."""
     m2 = {**m, **olculer}
-    kay = _kaydirma(taslak, m2)
-    ilk = None
-    for ek in ([{"kabin_yana_kaciklik": round(kay)}] if kay is not None else []) + [{}]:
-        if not sina.var():
-            return None
-        v = _istek(taslak, m2, ek)
-        d = sina(v)
-        secilen = dict(ek)
-        if d["bolum"]:
-            v, d, s = _urun_ara(v, d, sina)
-            secilen.update(s)
-        if d["temiz"]:
-            return v, d, secilen
-        ilk = ilk or (v, d, secilen)
-    v, d, secilen = ilk
-    v, d, s, _g = _uyarla(v, d, sina, kilit, yalniz_yerlesim=True)
-    return (v, d, {**secilen, **s}) if d["temiz"] else None
+    onbellek = _UYGUN_ONBELLEGI.get()
+    anahtar = _anahtar(m2)
+    if onbellek is not None and anahtar in onbellek:
+        r = onbellek[anahtar]
+        return None if r is None else copy.deepcopy(r)
+    with asamalar.sessiz():
+        r = _sec(m2, kucult=False)
+    #  Sınamaları seçimin sayısına da ekrandakine de girer ( aşamaları girmez )
+    sina.sayi += r["sinama"]
+    for _ in range(r["sinama"]):
+        asamalar.say()
+    r = r if r["durum"] == "uygun" else None
+    if onbellek is not None:
+        onbellek[anahtar] = copy.deepcopy(r)
+    return r
 
 
-def _taze_kucult(taslak, m, gereken, sina, kilit):
-    """İSTENEN GENİŞLİK TAZE SEÇİMLE KÜÇÜLTÜLÜR ( 10 Ara — kullanıcı:  "seçicinin fazla genişlik
-    istemesini sen düzelt" ):  _kucult bulunan düzeni daraltır;  her denemede en çok bir yerleşim
-    adımı vardır.  Mimar daha dar bir ölçü girince ise seçim baştan kurulur, yerleşim adımları
-    ( AZAMI_ADIM ) yan yana birikir ( _taze_deneme ).  1250 kg MD, 900 kapı, kuyu 1850 × 2400:
-    paketin 2000'inde bulunan düzen ( kapı kaçıklığı 55 ) 1980'e iniyordu;  1920 girilince seçim
-    kabin rayları arasını 1340, kapı kaçıklığını 135 yapıp temiz buluyordu.  Fazla istenen genişlik
-    yerleşimlerin karşılaştırmasını da bozuyordu ( _bedel:  yanda +130, arkada +120 — ağırlık arkaya
-    alınıyordu;  oysa yanda +70 yeter ).
+#  AYNI GİRDİNİN "UYGUN" KARARI BİR KEZ ( _sec_ham'ın bağlamı ):  { girdi ( _anahtar ):  "uygun"
+#  sonucu ya da None ( değil ) }.  En küçüğe inerken ( _istegi_kucult ) aynı ölçüler birkaç yerde
+#  denenir ( iki yerleşim, doğrulama — _tek_seferde );  doğrulamanın seçimi de bulunan "uygun"u
+#  yeniden kurmaz ( _sec ).  Karar belirlenimlidir ( bütçe sınama sayısı — saat değil ).
+_UYGUN_ONBELLEGI = contextvars.ContextVar("avan_secici_uygun", default=None)
 
-    Önce isteğin bir adım ( KUCULTME_ADIMI ) altı denenir;  tutmazsa istek kalır ( çoğu seçimde
-    tek deneme ).  Tutarsa aşağı doğru adım ikiye katlanarak ( 1 , 2 , 4 … ) inilir, tutmayan ilk
-    ölçüyle son tutan arası ikiye bölünür:  fark çoğunlukla birkaç adımdır ( kullanıcının kuyusu,
-    1800 × 2700:  2020 → 2000 — mimarınkinden ikiye bölmek altı deneme, böyle dört;  deneme
-    3 – 13 sn ).  Bulunan ölçüde seçim
-    ölçü istemeden temizdir — mimar onu girince seçici aynı düzeni bulur ( _tek_seferde ).  İstekte
-    genişlik yoksa ya da küçülmezse None;  yoksa ( istek , durum , seçilenler , gereken )."""
-    g = next((x for x in gereken if x["anahtar"] == "kuyu_genisligi" and _sayili(x["eski"])), None)
-    if g is None:
-        return None
-    alt, ust = _sayi(g["eski"]), _sayi(g["yeni"])
-    #  alt + k · adım ( k < n ) isteğin altında kalır
-    n = int(-(-(ust - alt) // KUCULTME_ADIMI))
-    #  Tek istekte mimarın ölçüsü ( k = 0 ) denendi:  _sec.yerlesim'in ilk adımlarında temiz değildi
-    obur = {
-        x["anahtar"]: x["yeni"] if isinstance(x["yeni"], str) else int(round(_sayi(x["yeni"])))
-        for x in gereken
-        if x is not g
+
+@contextlib.contextmanager
+def _uygun_onbellegi():
+    if _UYGUN_ONBELLEGI.get() is not None:
+        yield
+        return
+    token = _UYGUN_ONBELLEGI.set({})
+    try:
+        yield
+    finally:
+        _UYGUN_ONBELLEGI.reset(token)
+
+
+def _istek_olculeri(gereken):
+    """Bir isteğin ölçüleri, mimarın formundaki yazımıyla ( kot metin, uzunluk tam sayı mm )."""
+    return {
+        g["anahtar"]: g["yeni"] if isinstance(g["yeni"], str) else int(round(_sayi(g["yeni"])))
+        for g in gereken
     }
-    dusuk = -1 if obur else 0
-    if n - 1 <= dusuk:
-        return None
 
-    def dene(k):
-        return _taze_deneme(taslak, m, {**obur, "kuyu_genisligi": int(alt + k * KUCULTME_ADIMI)}, sina, kilit)
 
-    yuksek, bulunan = n - 1, dene(n - 1)
-    if bulunan is None:
-        return None
-    fark = 1
-    while yuksek - fark > dusuk:
-        k = yuksek - fark
-        sonuc = dene(k)
-        if sonuc is None:
-            dusuk = k
-            break
-        yuksek, bulunan, fark = k, sonuc, fark * 2
-    while yuksek - dusuk > 1:
-        k = (dusuk + yuksek) // 2
-        sonuc = dene(k)
-        if sonuc is None:
-            dusuk = k
+def _istegi_kucult(m, alanlar_, sina):
+    """İSTENEN HER ÖLÇÜ EN KÜÇÜĞE ( 10 Ara — kullanıcı:  "problemi kökten çözelim, aksi takdirde bir
+    yeri düzeltirken bir yeri bozuyoruz" ):  bir yerleşimin "gereken" sonucunun ölçüleri ( kuyu
+    genişliği, derinliği, makine dairesi, kotlar ) teker teker, öbürleri istenen değerinde dururken,
+    mimar girince seçimin ÖLÇÜ İSTEMEDEN kurulduğu ( _uygun_mu ) en küçük değere indirilir.  Bulunan
+    ölçüde seçim "uygun" der, bir adım ( KUCULTME_ADIMI;  kot 0,01 m ) eksiğinde demez — dar taramanın
+    G2'si tanımı gereği tutar ( araclar/avan_tarama ).  İstek, seçimler ve açık bölümler o seçiminkidir
+    ( mimarın göreceği düzen );  ağırlık başka yere geçtiyse yerleşimin adı da ( _yerlesim ).
+
+    Neden:  küçültme ( _kucult ) bulunan düzeni daraltır, her denemede en çok bir yerleşim adımı atar;
+    mimar daha küçük ölçü girince ise seçim baştan kurulur, adımlar birikir, başka yerleşimden de
+    geçebilir.  İki yol ayrıydı, istek gerçekte gerekenden büyük çıkıyordu:  1250 kg MD, 900 kapı,
+    1850 × 2400'de yanda 1980 istendi, 1920 yetiyordu ( arka +120 yandaki +130'a yeğlendi — oysa yan
+    +70 );  #208'in dar taramasında 17 istek 10 mm fazlaydı ( G2 ).  _kucult kalır:  hızlı ilk sınır.
+
+    Arama:  isteğin bir adım altı;  tutmazsa ölçü kalır ( çoğu seçimde tek deneme ).  Tutarsa aşağı
+    adım ikiye katlanarak ( 1 , 2 , 4 … ) inilir, tutmayan ilk değerle son tutan arası ikiye bölünür
+    ( fark çoğunlukla birkaç adım;  deneme seçimin kendisi kadar sürer ).  Mimarın değerine inen ölçü
+    istenmez.  Mimarın kendi ölçüleri ( yalnız bu ölçü isteniyorsa ) denenmez:  sonuç zaten "gereken"di.
+    Sırası _kucult'unki:  derinlik, genişlik, öbürleri, en son kotlar."""
+    gereken = alanlar_["gereken"]
+    olculer = _istek_olculeri(gereken)
+    bulunan = None
+    for g in sorted(
+        gereken,
+        key=lambda g: (
+            g["anahtar"] != "kuyu_derinligi",
+            g["anahtar"] != "kuyu_genisligi",
+            g["anahtar"] in KOTLAR,
+        ),
+    ):
+        k_ = g["anahtar"]
+        kot = k_ in KOTLAR
+        if not (_sayili(g["eski"]) and _sayili(g["yeni"])) or (kot and k_ not in KUCULEN_KOT):
+            continue
+        alt, ust = (round(_sayi(g[x]) * 1000) if kot else _sayi(g[x]) for x in ("eski", "yeni"))
+        yon = -1 if ust < alt else 1
+        n = int(-(-(yon * (ust - alt)) // KUCULTME_ADIMI))
+        #  Öbür ölçüler mimarınkiyse k = 0 mimarın kendi kuyusu:  "uygun" değildi
+        dusuk = 0 if all(x == k_ for x in olculer) else -1
+        if n - 1 <= dusuk:
+            continue
+
+        def deger(k, alt=alt, yon=yon, kot=kot):
+            x = _adimdaki(alt, yon, k, kot)
+            return x if kot else int(round(x))
+
+        def dene(k, k_=k_, deger=deger):
+            return _uygun_mu(m, {**olculer, k_: deger(k)}, sina)
+
+        yuksek, son = n - 1, dene(n - 1)
+        if son is None:
+            continue
+        fark = 1
+        while yuksek - fark > dusuk:
+            k = yuksek - fark
+            r = dene(k)
+            if r is None:
+                dusuk = k
+                break
+            yuksek, son, fark = k, r, fark * 2
+        while yuksek - dusuk > 1:
+            k = (dusuk + yuksek) // 2
+            r = dene(k)
+            if r is None:
+                dusuk = k
+            else:
+                yuksek, son = k, r
+        bulunan = son
+        if yuksek == 0:
+            olculer.pop(k_)
         else:
-            yuksek, bulunan = k, sonuc
-    v, d, secilen = bulunan
-    yeni = [x for x in gereken if x is not g]
-    if yuksek > 0:
-        yeni.insert(gereken.index(g), {**g, "yeni": float(alt + yuksek * KUCULTME_ADIMI)})
-    return v, d, secilen, yeni
+            olculer[k_] = deger(yuksek)
+            g["yeni"] = deger(yuksek) if kot else float(deger(yuksek))
+    if bulunan is None:
+        return
+    alanlar_.update(
+        gereken=[g for g in gereken if g["anahtar"] in olculer],
+        istek=bulunan["istek"],
+        secimler=bulunan.get("secimler") or {},
+        acik_bolumler=bulunan.get("acik_bolumler") or [],
+    )
+    yeri = bulunan["istek"]["asansorler"][0].get("agirlik_yeri")
+    alanlar_["_yerlesim"] = "ağırlık arkada" if yeri == "Arka" else "ağırlık yanda"
 
 
-def _taze_sonra(taslak, m, gereken, sina, kilit):
-    """_taze_kucult SONRAYA BIRAKILIR ( _sec.yerlesim ):  döner f ( alanlar ) — _yerlesimler ölçü
-    isteyen yerleşimin sonucuyla çağırır;  istek, seçimler, açık bölümler ve gereken taze seçimle
-    güncellenir.  Öbür yerleşim uygunsa bu yerleşimin isteği kullanılmaz, çağrılmaz:  taze
-    denemeler pahalı ( her biri 3 – 13 sn ), kullanıcının kuyusunda ( 800 kg MRL, 1800 × 2700 ) arka
-    yerleşimin doğrulamasında ( _tek_seferde ) yan boşuna küçültülüyordu — seçim 148 sn'den 221'e
-    çıkıyordu, böyle 183.  Bütçe bırakıldığı andaki gibi ( öbür yerleşim kendi bütçesiyle
-    denendi — _yerlesimler )."""
-    kalan = sina.kalan
-
-    def tazele(alanlar_):
-        sina.kalan = kalan
-        asamalar.asama("kucultme")
-        taze = _taze_kucult(taslak, m, alanlar_["gereken"], sina, kilit)
-        if taze is None:
-            return
-        v, d, secilen, gereken_ = taze
-        if d["bolum"]:
-            v, d, s = _urun_ara(v, d, sina)
-            secilen.update(s)
-        alanlar_.update(istek=v, secimler=secilen, acik_bolumler=d["bolum"], gereken=gereken_)
-
-    return tazele
-
-
-def _tazele(alanlar_):
-    """Ölçü isteyen yerleşimin bekleyen taze küçültmesi ( _taze_sonra ) — varsa;  anahtar atılır."""
-    f = alanlar_.pop("_taze", None)
+def _kucultmeyi_bitir(alanlar_):
+    """Ölçü isteyen yerleşimin bekleyen küçültmesi ( _sec.yerlesim bırakır — _istegi_kucult ):
+    _yerlesimler karşılaştırmadan önce çağırır, öbür yerleşim uygunsa çağırmaz ( istek kullanılmaz,
+    denemeler pahalı ).  Varsa yapılır, anahtar atılır."""
+    f = alanlar_.pop("_kucult", None)
     if f is not None:
         f(alanlar_)
 
@@ -982,7 +1009,7 @@ def _sec_ham(m):
     """sec — koruma ve sonuç önbelleği olmadan ( aramanın içinde aynı adayın sınaması bir kez
     hesaplanır — care_uclari.sinama_onbellegi )."""
     kapisiz, kapi = _kapisi_ayri(m)
-    with care_uclari.sinama_onbellegi():
+    with care_uclari.sinama_onbellegi(), _uygun_onbellegi():
         r = _sec_kapisiz(kapisiz)
     return _kapiyi_tasi(r, kapi) if kapi else r
 
@@ -1685,10 +1712,25 @@ def aranacak_mi(m):
     return not kapi or _ONBELLEK.al(_anahtar(kapisiz)) is None
 
 
-def _sec(m, taban=None, sinir=None):
+def _sec(m, taban=None, sinir=None, kucult=True):
+    """_sec_ic — "uygun" kararı önbellekten ( _UYGUN_ONBELLEGI:  bulunan "uygun" yeniden kurulmaz )."""
+    onbellek = _UYGUN_ONBELLEGI.get()
+    if onbellek is None:
+        return _sec_ic(m, taban, sinir, kucult)
+    anahtar = _anahtar(m)
+    if onbellek.get(anahtar) is not None:
+        return {**copy.deepcopy(onbellek[anahtar]), "sinama": 0, "sure": 0.0}
+    r = _sec_ic(m, taban, sinir, kucult)
+    if r["durum"] in ("uygun", "gereken", "sigmaz"):
+        onbellek[anahtar] = copy.deepcopy(r) if r["durum"] == "uygun" else None
+    return r
+
+
+def _sec_ic(m, taban=None, sinir=None, kucult=True):
     """sec'in bir denemesi:  m'nin beyanı ( varsa ) değiştirilmeden.  taban:  yerleşimler
     karşılaştırılırken isteğin ölçüldüğü mimari ( _tek_seferde — mimarın ilk ölçüleri );  yoksa m.
-    sinir:  geçilmesi gereken istek ( _bedel — _obur_kapilarla;  _sinirla_kucult )."""
+    sinir:  geçilmesi gereken istek ( _bedel — _obur_kapilarla;  _sinirla_kucult ).  kucult False:
+    istenen ölçüler küçültülmez ( _uygun_mu — yalnız "uygun" mu sorulur;  karar aynıdır )."""
     t0 = time.monotonic()
     sina = _Sinayici()
 
@@ -1712,7 +1754,7 @@ def _sec(m, taban=None, sinir=None):
     sina.oda = _oda_kurali(taslak, m)
     sina.ayar = ayarlar(m)
 
-    def yerlesim(adaylar, kucult=True):
+    def yerlesim(adaylar, kucult=kucult):
         """Adayları sırayla dener:  olduğu gibi temiz olan → uyarlananlar.  Döner
         ( "uygun" | "gereken" | "sigmaz" , sonucun alanları ).  kucult:  mimardan istenecek ölçüler
         en küçüğe indirilir ( _kucult ) — "gereken"i kullanılmayacak yerleşimde gereksiz."""
@@ -1761,7 +1803,7 @@ def _sec(m, taban=None, sinir=None):
                 gereken = [x for x in once if x["anahtar"] not in {g["anahtar"] for g in gereken}] + gereken
                 if d2["temiz"]:
                     secilen = {**secilen, **s}
-                    taze = None
+                    bekleyen = None
                     if gereken and kucult:
                         asamalar.asama("kucultme")
                         v2, d2, gereken = _sinirla_kucult(v2, d2, gereken, sina, taslak, kilit, sinir)
@@ -1769,10 +1811,12 @@ def _sec(m, taban=None, sinir=None):
                             k: x if v2["asansorler"][0].get(k) is None else v2["asansorler"][0][k]
                             for k, x in secilen.items()
                         }
-                        #  Ağırlık arkaya alınmadıysa istenen genişlik taze seçimle de küçültülür:  öbür
-                        #  yerleşim uygun çıkmazsa ( _yerlesimler — bu istek ancak o zaman kullanılır )
-                        if ek.get("agirlik_yeri") != "Arka":
-                            taze = _taze_sonra(taslak, m, gereken, sina, kilit)
+
+                        #  Sonra seçimin kendisiyle en küçüğe ( _istegi_kucult ) — öbür yerleşim uygun
+                        #  çıkmazsa ( _yerlesimler:  bu istek ancak o zaman kullanılır )
+                        def bekleyen(alanlar_):
+                            _istegi_kucult(m, alanlar_, sina)
+
                     #  Uyarlama yerleşimi değiştirdi:  ürün bölümleri bir kez daha aranır ( sıkı )
                     if d2["bolum"]:
                         v2, d2, s = _urun_ara(v2, d2, sina)
@@ -1783,7 +1827,7 @@ def _sec(m, taban=None, sinir=None):
                     #  Mimarın ölçülerindeki sorunlar ( ilk aday ):  bu yerleşim kullanılmazsa
                     #  "denenen"de söylenir
                     return "gereken", dict(
-                        gereken=gereken, _mimarda=_nedenler(kalan[0][1]), _taze=taze, **ortak
+                        gereken=gereken, _mimarda=_nedenler(kalan[0][1]), _kucult=bekleyen, **ortak
                     )
                 #  GERÇEK ENGEL ( 4 Ara, gece B/155 ):  mimarın kuyusunda, seçicinin kendi adımları
                 #  ( ray arası, ağırlık derinliği … ) denendikten sonra kalan sorun.  Sığmayan yerleşim
@@ -1836,11 +1880,13 @@ def _yerlesimler(sira, yerlesim, sina, m=None, taban=None):
         sina.kalan = AZAMI_SINAMA
         asamalar.asama("yerlesim", ikinci)
         durum_2, alanlar_2 = yerlesim(adaylar)
-        #  Ölçü isteyenin taze küçültmesi ( _taze_sonra ) karşılaştırmadan önce — öbürü uygunsa
-        #  istek kullanılmaz, yapılmaz
+        #  Ölçü isteyenin en küçüğe inmesi ( _istegi_kucult ) karşılaştırmadan önce — öbürü uygunsa
+        #  istek kullanılmaz, yapılmaz.  Ağırlık başka yere geçtiyse yerleşimin adı da
         if durum_2 != "uygun":
-            _tazele(alanlar_)
-            _tazele(alanlar_2)
+            _kucultmeyi_bitir(alanlar_)
+            _kucultmeyi_bitir(alanlar_2)
+            ad = alanlar_.pop("_yerlesim", ad)
+            ikinci = alanlar_2.pop("_yerlesim", ikinci)
         if durum_2 == "uygun" or (
             durum_2 == "gereken"
             and (
@@ -1858,7 +1904,8 @@ def _yerlesimler(sira, yerlesim, sina, m=None, taban=None):
         if durum != "uygun" and durum_2 == "gereken":
             secenek.append({"yerlesim": ikinci, "gereken": alanlar_2["gereken"]})
     else:
-        _tazele(alanlar_)
+        _kucultmeyi_bitir(alanlar_)
+        ad = alanlar_.pop("_yerlesim", ad)
     if durum != "uygun":
         #  SIĞMAZ SONUCUNUN SEBEBİ ( 4 Ara ):  ekranın kırmızı kutusu ( "Bu kuyuya asansör sığmıyor
         #  — Sebepler" ) ve paketin notu ilk adayın ham sorunlarını söylüyordu — seçicinin kendi
@@ -1874,7 +1921,7 @@ def _yerlesimler(sira, yerlesim, sina, m=None, taban=None):
         alanlar_.update(yerlesim=ad, denenen=denenen, secenek=secenek, _nedenler=nedenler)
     alanlar_.pop("_mimarda", None)
     alanlar_.pop("_engel", None)
-    alanlar_.pop("_taze", None)
+    alanlar_.pop("_kucult", None)
     return durum, alanlar_
 
 
