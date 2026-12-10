@@ -800,6 +800,82 @@ def _sinirla_kucult(v, d, gereken, sina, taslak, kilit, sinir):
     return (v, d, gereken) if sonuc[2] is None else sonuc
 
 
+def _taze_deneme(taslak, m, olculer, sina, kilit):
+    """Mimar olculer'i girince seçimin ölçü istemeden vardığı yer ( _sec.yerlesim'in ilk adımları,
+    ağırlık arkaya alınmamış yerleşimde ):  adaylar olduğu gibi ( kabin ağırlığın yanına kaydırılmış,
+    paketteki gibi ), temiz değilse ilkinde yerleşim adımları ( kaçıklıklar, ray arası ).  Kuyu
+    m'ninki, olculer'le değişmiş.  Döner ( istek , durum , seçilenler ) ya da None:  temiz değil
+    ( ya da sınama bütçesi bitti )."""
+    m2 = {**m, **olculer}
+    kay = _kaydirma(taslak, m2)
+    ilk = None
+    for ek in ([{"kabin_yana_kaciklik": round(kay)}] if kay is not None else []) + [{}]:
+        if not sina.var():
+            return None
+        v = _istek(taslak, m2, ek)
+        d = sina(v)
+        secilen = dict(ek)
+        if d["bolum"]:
+            v, d, s = _urun_ara(v, d, sina)
+            secilen.update(s)
+        if d["temiz"]:
+            return v, d, secilen
+        ilk = ilk or (v, d, secilen)
+    v, d, secilen = ilk
+    v, d, s, _g = _uyarla(v, d, sina, kilit, yalniz_yerlesim=True)
+    return (v, d, {**secilen, **s}) if d["temiz"] else None
+
+
+def _taze_kucult(taslak, m, gereken, sina, kilit):
+    """İSTENEN GENİŞLİK TAZE SEÇİMLE KÜÇÜLTÜLÜR ( 10 Ara — kullanıcı:  "seçicinin fazla genişlik
+    istemesini sen düzelt" ):  _kucult bulunan düzeni daraltır;  her denemede en çok bir yerleşim
+    adımı vardır.  Mimar daha dar bir ölçü girince ise seçim baştan kurulur, yerleşim adımları
+    ( AZAMI_ADIM ) yan yana birikir ( _taze_deneme ).  1250 kg MD, 900 kapı, kuyu 1850 × 2400:
+    paketin 2000'inde bulunan düzen ( kapı kaçıklığı 55 ) 1980'e iniyordu;  1920 girilince seçim
+    kabin rayları arasını 1340, kapı kaçıklığını 135 yapıp temiz buluyordu.  Fazla istenen genişlik
+    yerleşimlerin karşılaştırmasını da bozuyordu ( _bedel:  yanda +130, arkada +120 — ağırlık arkaya
+    alınıyordu;  oysa yanda +70 yeter ).
+
+    Önce isteğin bir adım ( KUCULTME_ADIMI ) altı denenir;  tutmazsa istek kalır ( çoğu seçimde
+    tek deneme ).  Tutarsa mimarınki ile arasında ikiye bölünür;  bulunan ölçüde seçim ölçü
+    istemeden temizdir — mimar onu girince seçici aynı düzeni bulur ( _tek_seferde ).  İstekte
+    genişlik yoksa ya da küçülmezse None;  yoksa ( istek , durum , seçilenler , gereken )."""
+    g = next((x for x in gereken if x["anahtar"] == "kuyu_genisligi" and _sayili(x["eski"])), None)
+    if g is None:
+        return None
+    alt, ust = _sayi(g["eski"]), _sayi(g["yeni"])
+    #  alt + k · adım ( k < n ) isteğin altında kalır
+    n = int(-(-(ust - alt) // KUCULTME_ADIMI))
+    #  Tek istekte mimarın ölçüsü ( k = 0 ) denendi:  _sec.yerlesim'in ilk adımlarında temiz değildi
+    obur = {
+        x["anahtar"]: x["yeni"] if isinstance(x["yeni"], str) else int(round(_sayi(x["yeni"])))
+        for x in gereken
+        if x is not g
+    }
+    dusuk = -1 if obur else 0
+    if n - 1 <= dusuk:
+        return None
+
+    def dene(k):
+        return _taze_deneme(taslak, m, {**obur, "kuyu_genisligi": int(alt + k * KUCULTME_ADIMI)}, sina, kilit)
+
+    yuksek, bulunan = n - 1, dene(n - 1)
+    if bulunan is None:
+        return None
+    while yuksek - dusuk > 1:
+        k = (dusuk + yuksek) // 2
+        sonuc = dene(k)
+        if sonuc is None:
+            dusuk = k
+        else:
+            yuksek, bulunan = k, sonuc
+    v, d, secilen = bulunan
+    yeni = [x for x in gereken if x is not g]
+    if yuksek > 0:
+        yeni.insert(gereken.index(g), {**g, "yeni": float(alt + yuksek * KUCULTME_ADIMI)})
+    return v, d, secilen, yeni
+
+
 def _adimdaki(alt, yon, k, kot):
     """Küçültmenin k. adımındaki değer:  alt + yon · k · KUCULTME_ADIMI;  kot ( mm ) formun yazımıyla."""
     x = alt + yon * k * KUCULTME_ADIMI
@@ -1649,6 +1725,11 @@ def _sec(m, taban=None, sinir=None):
                             k: x if v2["asansorler"][0].get(k) is None else v2["asansorler"][0][k]
                             for k, x in secilen.items()
                         }
+                        #  Ağırlık arkaya alınmadıysa istenen genişlik taze seçimle de küçültülür
+                        if ek.get("agirlik_yeri") != "Arka":
+                            taze = _taze_kucult(taslak, m, gereken, sina, kilit)
+                            if taze is not None:
+                                v2, d2, secilen, gereken = taze
                     #  Uyarlama yerleşimi değiştirdi:  ürün bölümleri bir kez daha aranır ( sıkı )
                     if d2["bolum"]:
                         v2, d2, s = _urun_ara(v2, d2, sina)

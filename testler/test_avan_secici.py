@@ -863,11 +863,13 @@ class AvanSecici(unittest.TestCase):
         eski kodla sınandı );  merdiven çizime engel değil ( cikti/devir/MERDIVEN_PLANI.md ),
         paketin kuyusu yeter.  Tek seferde yetme 150 mm dar kuyuda sınanır ( 1900 istenir ).
 
-        10 Ara ( kullanıcı onayı ):  taslağın kat kapısı duvar boşluğunda ( kabin 60 mm önde ),
-        ağırlık arkadaki yerleşim ucuzladı:  arkada derinlik 2.520 ( +120 ), yanda genişlik 1.980
-        ( +130 ) — seçici azını ister, genişlik seçenekte kalır.  Yanda 1.920 de yetiyor:  seçici
-        genişliği fazla istiyor ( main'de de böyleydi;  ayrı iş ) — o düzelince yine genişlik
-        istenir."""
+        10 Ara:  taslağın kat kapısı duvar boşluğunda ( kabin 60 mm önde ), ağırlık arkadaki
+        yerleşim ucuzladı:  arkada derinlik 2.520 ( +120 ), yanda genişlik 1.980 ( +130 ) isteniyor,
+        seçici arkayı seçiyordu.  Oysa yanda 1.920 yetiyordu:  küçültme paketin kuyusunda bulunan
+        düzeni daraltıyor, her denemede en çok bir yerleşim adımı atıyordu ( 1.920'nin düzeni iki
+        adım:  kabin rayları arası ve kapı kaçıklığı ).  İstenen genişlik artık taze seçimle de
+        küçültülür ( avan_secici._taze_kucult — kullanıcı:  "seçicinin fazla genişlik istemesini
+        sen düzelt" ):  yanda 1.920 istenir, arka seçenekte;  bir adım eksiği kurulmaz."""
         t = PAKETLER[(1250, False)]
         m = mimari(t, kat_kapisi_tipi="Teleskopik Sol", kapi_genisligi=900)
         r = avan_secici.sec(m)
@@ -875,14 +877,17 @@ class AvanSecici(unittest.TestCase):
         m = {**m, "kuyu_genisligi": int(t["asansor"]["kuyu_genisligi"]) - 150}
         r = avan_secici.sec(m)
         self.assertEqual(r["durum"], "gereken", r)
-        self.assertEqual([g["anahtar"] for g in r["gereken"]], ["kuyu_derinligi"])
-        self.assertEqual([[g["anahtar"] for g in s["gereken"]] for s in r["secenek"]], [["kuyu_genisligi"]])
+        self.assertEqual([g["anahtar"] for g in r["gereken"]], ["kuyu_genisligi"])
+        self.assertEqual([[g["anahtar"] for g in s["gereken"]] for s in r["secenek"]], [["kuyu_derinligi"]])
         (g,) = r["gereken"]
-        self.assertEqual(g["eski"], str(m["kuyu_derinligi"]))
+        self.assertEqual(g["eski"], str(m["kuyu_genisligi"]))
         self.temiz(r)
-        r2 = avan_secici.sec({**m, "kuyu_derinligi": int(g["yeni"])})
+        r2 = avan_secici.sec({**m, "kuyu_genisligi": int(g["yeni"])})
         self.assertEqual(r2["durum"], "uygun", r2)
         self.temiz(r2)
+        #  Bir adım eksiği kurulmaz ( dar eksenin G2'si — araclar/avan_tarama )
+        r3 = avan_secici.sec({**m, "kuyu_genisligi": int(g["yeni"]) - avan_secici.KUCULTME_ADIMI})
+        self.assertNotEqual(r3["durum"], "uygun", r3)
 
     @yavas("2,5 dk")
     def test_kucultme_mimarin_olcusunu_de_dener(self):
