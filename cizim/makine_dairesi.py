@@ -1428,11 +1428,17 @@ def _alanlar(e, Y):
                 #  YEDEĞİN YAZISI PARÇA KENARINDA ( 7 Ara gece A/1161, A/2755 ):  çalışma alanı odanın
                 #  arka köşesinde, panonun önünde;  tabliyenin kenarı alanın 150 – 160 mm önünde — yedek
                 #  yer "700"ü tabliyenin kenarına yazıyordu.  Dışarıda daha uzakta boş yer varsa orası
+                #  UZAKTA DA YER YOKSA YAKINDA ( 10 Ara gece A/43 — 2000 kg MD, ağırlık arkada ):  tabliyenin
+                #  kenarı alanın 150 mm önünde, alanın içinde kot farkı notu, uzaktaki yerler makine
+                #  şasesinde ya da odanın dışında — "700" yine tabliyenin kenarındaydı.  Ara yarıya
+                #  inince yazı kenarla alanın arasına sığar.
                 if E.yazisi_kusurlu(olcu):
-                    uzak = (
-                        _alan_olcusu(alan, yon, t, kural, n * ALAN_OLCU_ARASI) for n in (2, 3) for t in yanlar
+                    yerler = (
+                        _alan_olcusu(alan, yon, t, kural, n * ALAN_OLCU_ARASI)
+                        for n in (2, 3, 0.5)
+                        for t in yanlar
                     )
-                    olcu = next((o for o in uzak if bos(o)), olcu)
+                    olcu = next((o for o in yerler if bos(o)), olcu)
                 disarida = disarida and olcu["kot"] != adaylar[0]["kot"]
             e.append(olcu)
             E.ekle(olcu)

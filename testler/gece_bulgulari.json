@@ -1261,5 +1261,54 @@
    }
   ],
   "tanim": "1000-md|g-60|d+10|n11|h3900|v2|dip1270|ust3680 — 9 Ara ( tohum 2026120911 ):  çare bulucu paten arasını 3.700'den 2.990'a kısaltıyordu, karşı ağırlık dolgusu sığmıyordu ( en az 3.610 );  1.990 'uygun', 2.090 'kuyu dibi -1,50 gerekir' ( G3 )"
+ },
+ {
+  "kimlik": "A/43@2026121011",
+  "tur": "cizim",
+  "veri": {
+   "asansorler": [
+    {
+     "beyan_yuku": 2000,
+     "kabin_genisligi": 1500,
+     "kabin_derinligi": 2700,
+     "kapi_genisligi": 1300,
+     "kuyu_genisligi": 2450,
+     "kuyu_derinligi": 3400,
+     "agirlik_yeri": "Arka",
+     "aski_duzeni": "Kabin üstü",
+     "kat_kapisi_tipi": "Otomatik Merkezi 4 Kanat",
+     "son_kat_yuksekligi": 5000,
+     "reg_gergi_agirligi": 92.23,
+     "tahrik_kasnak_capi": 260,
+     "kuyu_dibi": 2140
+    }
+   ],
+   "proje_geneli": {
+    "mk_yok": false,
+    "mk_uzunluk": 4450,
+    "mk_genislik": 2700
+   },
+   "sabitler": {},
+   "asansor": 0
+  },
+  "tanim": "ana|2000 Arka MD {'aski_duzeni': 'Kabin üstü'}  [('reg_gergi_agirligi', 92.23), ('tahrik_kasnak_capi', 260), ('mk_uzunluk', 4450), ('kuyu_dibi', 2140)] — 10 Ara ( tohum 2026121011 ):  makine dairesinde çalışma alanının '700' ölçüsü tabliyenin kenarında ( D4 );  uzakta yer yoksa ölçü alana yakın",
+  "degisen": [
+   [
+    "reg_gergi_agirligi",
+    92.23
+   ],
+   [
+    "tahrik_kasnak_capi",
+    260
+   ],
+   [
+    "mk_uzunluk",
+    4450
+   ],
+   [
+    "kuyu_dibi",
+    2140
+   ]
+  ]
  }
 ]
