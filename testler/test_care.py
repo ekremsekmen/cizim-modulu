@@ -783,6 +783,19 @@ class KarsiAgirlikDolgusu(unittest.TestCase):
         self.assertLessEqual(d["Hd"], d["Hc"])
         self.assertGreater(d["Hd"] * d["D"] / (d["D"] - avan_secici.DOLGU_ADIMI), d["Hc"])
 
+    def test_secici_yalniz_kot_isteniyorsa_ince_agirlikla_aramaz(self):
+        """Ağırlığın kalınlığı planda yer kaplar:  sonuç yalnız kot istiyorsa ikinci arama yapılmaz
+        ( uçtan uca testin vakası, 630 kg kuyu tavanı +33,40:  37 sn sürüp +33,92 yerine +33,91
+        buluyordu, istek CI'da 120 sn'yi aştı )."""
+        r = {
+            "durum": "gereken",
+            "gereken": [{"anahtar": "kuyu_tavani_kotu", "eski": "+33,40", "yeni": "+33,92"}],
+            "sinama": 5,
+        }
+        m = {"beyan_yuku": "630", "mk_yok": True}
+        with mock.patch.object(avan_secici, "_sec", side_effect=AssertionError("aranmamalı")):
+            self.assertIs(avan_secici._ince_agirlikla(m, r, 0.0), r)
+
 
 if __name__ == "__main__":
     unittest.main()

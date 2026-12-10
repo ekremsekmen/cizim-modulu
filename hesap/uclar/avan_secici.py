@@ -1275,9 +1275,9 @@ def _sec_kapisiz(m):
 #  427 – 2.222 mm sığmıyordu.  İnceltme atılınca kuyu genişletiliyordu ( 1600 kg MRL, kuyu 2150:
 #  2290 istendi ).  Oysa ağırlık dolgunun sığdığı en ince kalınlığa ( 200 ) indirilip kabin rayları
 #  arası daraltılınca 2150'ye sığıyor.  İki adım birlikte gerekiyor, çare bulucu her adımda tek ölçü
-#  değiştirir.  Dolgu bir inceltmeyi durdurduysa ( care_uclari.dolgunun_durdurdugu ) ve sonuç ölçü
-#  istiyorsa seçim ağırlık o kalınlığa sabitlenerek bir kez daha yapılır ( _ince_agirlikla ).
-#  Kalınlık bu adıma yukarı yuvarlanır ( 1600 kg MRL:  198 → 200 ).
+#  değiştirir.  Dolgu bir inceltmeyi durdurduysa ( care_uclari.dolgunun_durdurdugu ) ve sonuç kuyunun
+#  planından ölçü istiyorsa seçim ağırlık o kalınlığa sabitlenerek bir kez daha yapılır
+#  ( _ince_agirlikla ).  Kalınlık bu adıma yukarı yuvarlanır ( 1600 kg MRL:  198 → 200 ).
 DOLGU_ADIMI = 10
 
 
@@ -1290,8 +1290,12 @@ def _ince_agirlikla(m, r, t0):
 
     Sınır PAKETİN kalınlığıyla karşılaştırılır, r'ninkiyle değil:  arama ağırlığı küçültmede
     sınıra dek inceltmiş olabilir ( 2500 kg makine daireli, kuyu 2550 × 3050:  300 → 270, derinlik
-    3450 istendi );  baştan sınırda başlayan arama başka yoldan gider ( 3380 yetiyor )."""
-    if "agirlik_derinligi" in ayarlar(m):
+    3450 istendi );  baştan sınırda başlayan arama başka yoldan gider ( 3380 yetiyor ).
+
+    YALNIZ PLANIN ÖLÇÜSÜ İSTENİYORSA ( KUCULEN ):  ağırlığın kalınlığı planda yer kaplar.  Yalnız kot
+    isteniyorsa aranmaz ( 10 Ara — uçtan uca testin vakası, 630 kg MRL, kuyu tavanı +33,40:  ikinci
+    arama 37 sn sürüp +33,92 yerine +33,91 buldu, istek CI'da 120 sn'yi aştı )."""
+    if "agirlik_derinligi" in ayarlar(m) or not any(g["anahtar"] in KUCULEN for g in r["gereken"]):
         return r
     sinir = _dolgu_siniri(r["istek"])
     if sinir is None:
