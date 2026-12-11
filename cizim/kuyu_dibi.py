@@ -1161,7 +1161,7 @@ def _siginma_yeri(g, S, taban, tip, kabin, perde, ag_yan, engel, hata):
         adaylar = [
             (round(k[1], 3), abs((k[0] + k[2]) / 2.0 - kx), k)
             for w, h in {SIGINMA[tip], SIGINMA[tip][::-1]}
-            for k in geometri.yer_adaylari(bolge_, w, h, engeller, kenar)
+            for k in geometri.en_alt_yer_adaylari(bolge_, w, h, engeller, kenar)
         ]
         if adaylar:
             break

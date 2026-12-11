@@ -28,8 +28,18 @@ GÜVENLİK ( deneyle bulunan üç tuzak ):
   -  Sorunlu çizim kipi ( cizim/sorunlu.py ) anahtara girer:  kip açıkken
      yerleşimler denetim hatasında durmaz, sonuçları kapalıdakinden farklıdır.
 Önbellek yalnız `etkin` bloğunun içinde yaşar:  istekler ve kullanıcılar arası
-hiçbir şey paylaşılmaz."""
+hiçbir şey paylaşılmaz.
 
+UZUN ARAMA ( 11 Ara ):  avan seçicisi ve çare bulucu bir istekte binlerce sınama
+yapar;  her sınama kendi bloğunu açınca bir sınamanın kurduğu yerleşim sonrakine
+kalmıyordu — seçimdeki kurulumların %40'ı daha önceki bir sınamada aynen kurulmuştu
+( 1250 kg teleskopik kapı:  16.460 kurulumun 6.603'ü ).  Arama bütün sınamalarını
+tek blokta açar ( care_uclari.sinama_onbellegi ):  bloğa bayt sınırı verilir, aşılınca
+en uzun süredir istenmeyen sonuç atılır ( tekrarlar yakındır:  yarısı 11 kurulum
+sonra — sınır belleği tutar, isabeti kaçırmaz ).  Atılan sonuç istenirse baştan
+kurulur:  sınır yalnız süreyi değiştirir, sonucu değil."""
+
+import collections
 import contextlib
 import contextvars
 import functools
@@ -73,6 +83,39 @@ def _izi_ac(x):
     if isinstance(x, (list, tuple)):
         return [_izi_ac(v) for v in x]
     return x
+
+
+class _Depo:
+    """Bloğun sonuçları:  anahtar → pickle baytı ( None:  paketlenemeyen — her seferinde
+    kurulur ).  sinir ( bayt;  anahtarlar dahil ) verilmişse aşılınca en uzun süredir
+    istenmeyenler atılır;  yoksa blok bitene dek hepsi kalır ( tek istek )."""
+
+    def __init__(self, sinir=None):
+        self.sinir = sinir
+        self.boy = 0
+        self.d = collections.OrderedDict()
+
+    def al(self, anahtar, yok=None):
+        if anahtar not in self.d:
+            return yok
+        if self.sinir is not None:
+            self.d.move_to_end(anahtar)
+        return self.d[anahtar]
+
+    def koy(self, anahtar, bayt):
+        if anahtar in self.d:
+            return
+        self.d[anahtar] = bayt
+        self.boy += len(anahtar) + len(bayt or b"")
+        while self.sinir is not None and self.boy > self.sinir and len(self.d) > 1:
+            a, b = self.d.popitem(last=False)
+            self.boy -= len(a) + len(b or b"")
+
+    def __len__(self):
+        return len(self.d)
+
+
+_YOK = object()
 
 
 def _anahtar(ad, a, k):
@@ -124,30 +167,32 @@ def sakla(f):
             anahtar = _anahtar(onek, a_, k_)
         if anahtar is None:
             return f(*a, **k)
-        if anahtar not in d:
+        sakli = d.al(anahtar, _YOK)
+        if sakli is _YOK:
             sonuc = f(*a, **k)
             try:
-                d[anahtar] = pickle.dumps(sonuc, protocol=pickle.HIGHEST_PROTOCOL)
+                sakli = pickle.dumps(sonuc, protocol=pickle.HIGHEST_PROTOCOL)
             except (pickle.PicklingError, TypeError, AttributeError):
-                d[anahtar] = None
-            return sonuc if d[anahtar] is None else pickle.loads(d[anahtar])
-        if d[anahtar] is None:
+                sakli = None
+            d.koy(anahtar, sakli)
+            return sonuc if sakli is None else pickle.loads(sakli)
+        if sakli is None:
             return f(*a, **k)
         if DENETIM:
-            _denetle(ad, d[anahtar], f(*a, **k))
-        return pickle.loads(d[anahtar])
+            _denetle(ad, sakli, f(*a, **k))
+        return pickle.loads(sakli)
 
     return sarili
 
 
 @contextlib.contextmanager
-def etkin():
+def etkin(sinir=None):
     """Bloğun içindeki çağrılar önbelleği paylaşır;  iç içe bloklar dıştakini
-    kullanır."""
+    kullanır.  sinir:  bayt bütçesi ( uzun arama — yukarıdaki not )."""
     if _ETKIN.get() is not None:
         yield
         return
-    belirtec = _ETKIN.set({})
+    belirtec = _ETKIN.set(_Depo(sinir))
     try:
         yield
     finally:

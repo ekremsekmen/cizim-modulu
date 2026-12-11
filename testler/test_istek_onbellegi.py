@@ -123,6 +123,56 @@ class Kurallar(_Sayan):
         self.assertEqual(s.n, 2)
 
 
+class Sinirli(_Sayan):
+    """UZUN ARAMA ( 11 Ara ):  bayt sınırlı blok en uzun süredir istenmeyeni atar;  atılan
+    baştan kurulur — sonuç aynı, yalnız süre."""
+
+    def test_sinir_asilinca_en_eskisi_atilir_istenen_kalir(self):
+        s = _Sayac()
+        with istek_onbellegi.etkin(sinir=1):
+            s.kur({"a": 1})
+            s.kur({"a": 2})  # sınır 1 bayt:  {"a": 1} atılır
+            r = s.kur({"a": 1})
+        self.assertEqual(s.n, 3)
+        self.assertEqual(r, {"liste": [{"a": 1}], "ek": None})
+        s = _Sayac()
+        with istek_onbellegi.etkin(sinir=10**6):
+            for i in (1, 2, 1, 2):
+                s.kur({"a": i})
+        self.assertEqual(s.n, 2)
+
+    def test_son_istenen_tutulur(self):
+        """Sınıra iki sonuç sığıyorsa:  yeniden istenen tazelenir, atılan ondan önceki."""
+        s = _Sayac()
+        with istek_onbellegi.etkin(sinir=10**6):
+            depo = istek_onbellegi._ETKIN.get()
+            s.kur({"a": 1})
+            boy = depo.boy
+        with istek_onbellegi.etkin(sinir=2 * boy + 1):
+            s.kur({"a": 1})
+            s.kur({"a": 2})
+            s.kur({"a": 1})  # isabet:  en yeni olur
+            s.kur({"a": 3})  # {"a": 2} atılır
+            n = s.n
+            s.kur({"a": 1})
+            self.assertEqual(s.n, n)
+            s.kur({"a": 2})
+            self.assertEqual(s.n, n + 1)
+
+    def test_secim_sinamalari_yerlesimi_paylasir(self):
+        """care_uclari.sinama_onbellegi bütün sınamalarına sınırlı tek blok açar;  iç içe
+        etkin() bloğu ( _girdi_durumu ) onu kullanır."""
+        s = _Sayac()
+        with care_uclari.sinama_onbellegi():
+            depo = istek_onbellegi._ETKIN.get()
+            self.assertEqual(depo.sinir, care_uclari.YERLESIM_ONBELLEGI_SINIRI)
+            for _ in range(2):
+                with istek_onbellegi.etkin():
+                    s.kur({"a": 1})
+        self.assertEqual(s.n, 1)
+        self.assertIsNone(istek_onbellegi._ETKIN.get())
+
+
 class _Yerlesim:
     """Yerleşimlerin imzası:  ( g , cizim_sabitleri ) — sabitler g'den ya da ayrı."""
 

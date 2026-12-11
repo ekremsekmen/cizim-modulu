@@ -298,17 +298,23 @@ def kimlik(metin):
 #  sayısı ) önbellekten gelende de düşer — arama aynı yoldan aynı sonuca varır, yalnız süre kısalır.
 #  Bağlam bir seçimle sınırlı ( avan_secici._sec_ham ):  kod / ofis sabiti değişse de eskimez.
 _SINAMA_ONBELLEGI = contextvars.ContextVar("care_sinama_onbellegi", default=None)
+#  Sınamalar yerleşimleri de paylaşır ( istek_onbellegi — UZUN ARAMA ):  bayt sınırı.  Seçimin
+#  tekrarları yakın ( %99'u 500 kurulum içinde;  kurulum ortalama 32 KB ), 64 MB isabetlerin
+#  hepsini tutar.
+YERLESIM_ONBELLEGI_SINIRI = 64 * 2**20
 
 
 @contextlib.contextmanager
 def sinama_onbellegi():
-    """Bu bağlamdaki girdi_durumu sonuçları saklanır ( iç içe bağlam dıştakini kullanır )."""
+    """Bu bağlamdaki girdi_durumu sonuçları saklanır ( iç içe bağlam dıştakini kullanır );  çizim
+    yerleşimleri de bütün sınamalar arasında ( istek_onbellegi.etkin — sınırlı )."""
     if _SINAMA_ONBELLEGI.get() is not None:
         yield
         return
     token = _SINAMA_ONBELLEGI.set({})
     try:
-        yield
+        with istek_onbellegi.etkin(YERLESIM_ONBELLEGI_SINIRI):
+            yield
     finally:
         _SINAMA_ONBELLEGI.reset(token)
 

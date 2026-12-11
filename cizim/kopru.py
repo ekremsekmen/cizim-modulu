@@ -37,6 +37,7 @@ from cizim import geometri
 from cizim import avan_kipi
 from cizim import hesap_isareti
 from cizim import izli
+from cizim import istek_onbellegi
 from cizim import dusey
 from cizim import katlar
 from cizim import sabitler
@@ -1209,7 +1210,21 @@ def _regulator_yeri(g, kaciklik_serbest=True, yan_serbest=False):
     ( 12495-18:  sağ ray duvara 50 mm, eski 160'lık gergi ağırlığı duvara 7,5
     kalıyordu;  82'lik ağırlıkla sağ rayın önüne, −280'e iner ).
     Hiçbiri çarpmaktan kurtulmuyorsa varsayılan kalır ( çizim hatayı söyler )."""
+    kd = g["kuyu_dibi"]
+    kd["regulator_kaciklik"], kd["regulator_yan"] = _regulator_secimi(
+        g, kaciklik_serbest=kaciklik_serbest, yan_serbest=yan_serbest
+    )
 
+
+@istek_onbellegi.sakla
+def _regulator_secimi(g, kaciklik_serbest, yan_serbest):
+    """_regulator_yeri'nin bulduğu ( kaçıklık , yan ).  Girdinin içeriğiyle saklanır
+    ( istek_onbellegi ):  çizim girdisi bir sınamada birkaç kez kurulur ( hesabın
+    varsayılanları, çizimden gelen değerler, kurtarma, çizim ), her seferinde
+    adaylar baştan deneniyordu — her aday bir kuyu dibi ve kuyu üstü / makine
+    dairesi yerleşimi:  avan seçicisinde yerleşim isteklerinin yarısı ( 11 Ara ölçümü,
+    2000 kg makine daireli:  37.920'nin 18.720'si ).  Adayları denerken g'yi yerinde
+    değiştirir;  çağıran sonucu yazar ( önbellekten gelince g değişmemiştir )."""
     kd = g["kuyu_dibi"]
     ilk, ilk_yan = kd["regulator_kaciklik"], kd["regulator_yan"]
 
@@ -1243,8 +1258,8 @@ def _regulator_yeri(g, kaciklik_serbest=True, yan_serbest=False):
     for yan in yanlar:
         for c in kaciklar:
             if not carpisma(c, yan):
-                return
-    kd["regulator_kaciklik"], kd["regulator_yan"] = ilk, ilk_yan
+                return c, yan
+    return ilk, ilk_yan
 
 
 #  HESABIN ÇİZİMDEN TÜRETİLEN GİRDİLERİ:  hesapta BOŞ bırakılırsa değeri
