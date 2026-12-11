@@ -299,9 +299,11 @@ def kimlik(metin):
 #  Bağlam bir seçimle sınırlı ( avan_secici._sec_ham ):  kod / ofis sabiti değişse de eskimez.
 _SINAMA_ONBELLEGI = contextvars.ContextVar("care_sinama_onbellegi", default=None)
 #  Sınamalar yerleşimleri de paylaşır ( istek_onbellegi — UZUN ARAMA ):  bayt sınırı.  Seçimin
-#  tekrarları yakın ( %99'u 500 kurulum içinde;  kurulum ortalama 32 KB ), 64 MB isabetlerin
-#  hepsini tutar.
-YERLESIM_ONBELLEGI_SINIRI = 64 * 2**20
+#  tekrarları yakın ( %99'u 500 kurulum içinde;  kurulum ortalama 32 KB ).  Sunucuda her seçim
+#  kendi bloğunu açar:  aynı anda birkaç seçim belleği toplar.  11 Ara ölçümü ( en yavaş iki seçim,
+#  süre / en yüksek bellek ):  sınırsız önce 228 sn / 124 MB;  64 MB:  100 sn / 211 MB, 86 sn /
+#  198 MB;  16 MB:  101 sn / 145 MB, 88 sn / 144 MB — 16 MB hızın hepsini fazladan ~20 MB'la verir.
+YERLESIM_ONBELLEGI_SINIRI = 16 * 2**20
 
 
 @contextlib.contextmanager
