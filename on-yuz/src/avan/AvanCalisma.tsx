@@ -2436,6 +2436,12 @@ function CizimSonucu({
             </div>
           ))}
         </div>
+        {r.yarim === "sure" && (
+          <p role="status" data-yarim className="mt-2 text-[12.5px] text-metin-2">
+            <Info className="mr-1 inline size-3.5 align-[-2px]" />
+            Daha küçük ölçü aranırken güvenlik süresi doldu:  bu ölçüler doğrulandı ve yeter, ama daha küçüğü de olabilir.
+          </p>
+        )}
         <DenenenYerlesim r={r} />
         {kapiEk}
       </CizimIletisi>

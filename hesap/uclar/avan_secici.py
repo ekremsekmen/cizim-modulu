@@ -1078,6 +1078,10 @@ def _anahtar(m):
 
 #  Sunucu bağlamı ( korumali ):  None değilse seçici korumalı çalışır;  değer iptal sorgusu
 _SUNUCU = contextvars.ContextVar("avan_secici_sunucu", default=None)
+#  SÜRE DOLUNCA DOĞRULANMIŞ SONUÇ ( 11 Ara — kullanıcı:  "süre dolunca elde olan doğru cevap verilsin" ):
+#  korumalı aramada ( _korumali_sec ) liste;  _sec_kapisiz doğrulanmış "gereken"i koyar ( _dogrulanmisi_tut ).
+#  Sonraki adımlar ( kartın beyanı, ince ağırlık ) yalnız iyileştirir:  süre orada dolarsa bu döner
+_DOGRULANMIS = contextvars.ContextVar("avan_secici_dogrulanmis", default=None)
 
 
 @contextlib.contextmanager
@@ -1095,7 +1099,11 @@ def _korumali_sec(m, iptal):
     """SUNUCUNUN SEÇİCİSİ:  arama + güvenlik süresi + iptal + önbellek.
 
       · Güvenlik süresi ( GUVENLIK_SURESI ) ya da iptal ( iptal() True — ekran isteği bıraktı )
-        aramayı keser:  yanıt { durum:  "tamamlanmadi" , neden , hata } — sığmaz demez.
+        aramayı keser:  yanıt { durum:  "tamamlanmadi" , neden , hata } — sığmaz demez.  DOĞRULANMIŞ
+        İSTEK BULUNMUŞSA ( 11 Ara ):  süre iyileştirmede ( kartın beyanı, ince ağırlık ) dolduysa o
+        "gereken" döner, yarim "sure" ile — saklanmaz ( _dogrulanmisi_tut ).  2500 kg makine daireli,
+        kuyu 2490 × 3160:  129. saniyede derinlik 3340 doğrulanmıştı, ince ağırlık 3290'ı arıyordu;
+        240. saniyede "tamamlanmadı — yeniden deneyin" deniyordu ( her denemede aynısı ).
       · ÖNBELLEK:  bütçe saat değil sınama sayısı olduğu için aynı girdinin sonucu hep aynıdır;
         son ONBELLEK_BOYU sonuç saklanır ( geri al, aynı kuyuya dönüş, paketi indirme anında ).
         Yarıda kalan sonuç saklanmaz.  Dönen sonuç kopyadır ( çağıran değiştirebilir ).  Bellekte
@@ -1119,21 +1127,29 @@ def _korumali_sec(m, iptal):
         if r["durum"] == "tamamlanmadi":
             return r
         r = _kapiyi_tasi(r, kapi)
-        _ONBELLEK.koy(anahtar, r)
+        if not r.get("yarim"):
+            _ONBELLEK.koy(anahtar, r)
         return r
     t0 = time.monotonic()
     token = _KORUMA.set((float("inf") if SAATSIZ else t0 + GUVENLIK_SURESI, iptal))
+    dogrulanmis = []
+    token_2 = _DOGRULANMIS.set(dogrulanmis)
     try:
         r = _sec_ham(m)
     except Kesildi as e:
+        sure = round(time.monotonic() - t0, 2)
+        #  Doğrulanmış istek bulunmuştu ( iyileştirilirken süre doldu ):  o döner, saklanmaz
+        if e.neden == "sure" and dogrulanmis:
+            return {**dogrulanmis[0], "yarim": "sure", "sure": sure}
         return {
             "durum": "tamamlanmadi",
             "neden": e.neden,
             "hata": TAMAMLANMADI[e.neden],
             "sinama": 0,
-            "sure": round(time.monotonic() - t0, 2),
+            "sure": sure,
         }
     finally:
+        _DOGRULANMIS.reset(token_2)
         _KORUMA.reset(token)
     _ONBELLEK.koy(anahtar, r)
     return r
@@ -1157,7 +1173,7 @@ def _korumali_kapi_aramasi(m, anahtar, iptal):
     finally:
         _KORUMA.reset(token)
     r = _kapiyi_tasi(r, kapi) if kapi else r
-    if r.get("kapi_aramasi") != "yarim":
+    if r.get("kapi_aramasi") != "yarim" and not r.get("yarim"):
         _ONBELLEK.koy(anahtar, r)
     return r
 
@@ -1412,6 +1428,7 @@ def _sec_kapisiz(m):
         if r["durum"] == "gereken":
             r = _tek_seferde(m, r, t0)
     r.pop("_nedenler", None)
+    _dogrulanmisi_tut(r)
     beyanli = _beyanla(m, r, t0)
     if beyanli is not None:
         return beyanli
@@ -1419,6 +1436,15 @@ def _sec_kapisiz(m):
     if r["durum"] == "gereken" and "agirlik_derinligi" in durdurulan:
         r = _ince_agirlikla(m, r, t0)
     return r
+
+
+def _dogrulanmisi_tut(r):
+    """Korumalı aramada ( _DOGRULANMIS ) doğrulanmış "gereken"in kopyası tutulur:  sonraki adımlar
+    ( _beyanla, _ince_agirlikla ) iyileştirmedir, süre orada dolarsa _korumali_sec bunu döndürür
+    ( "yarim" ).  "sığmaz" tutulmaz:  kartın beyanı aranmadan sığmaz denmez."""
+    tutucu = _DOGRULANMIS.get()
+    if tutucu is not None and r["durum"] == "gereken":
+        tutucu[:] = [copy.deepcopy(r)]
 
 
 def _beyanla(m, r, t0):
