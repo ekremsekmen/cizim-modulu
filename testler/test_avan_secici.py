@@ -1369,6 +1369,54 @@ class KorumaliSecici(unittest.TestCase):
         with avan_secici.korumali():
             self.assertEqual(avan_secici.sec(self.m)["durum"], "uygun")
 
+    def test_sure_dolunca_dogrulanmis_istek(self):
+        """11 Ara ( kullanıcı:  "süre dolunca elde olan doğru cevap verilsin" ):  doğrulanmış "gereken"
+        bulunduktan sonra iyileştirmede ( kartın beyanı, ince ağırlık ) süre dolarsa o döner, yarim
+        "sure" ile — saklanmaz.  Doğrulanmadan önce dolarsa ya da istek bırakıldıysa "tamamlanmadi"
+        ( sahte seçim — hızlı )."""
+        gereken = {
+            "durum": "gereken",
+            "sinama": 5,
+            "gereken": [{"anahtar": "kuyu_derinligi", "eski": "3160", "yeni": 3340.0}],
+            "istek": "istek",
+        }
+
+        def kes(neden):
+            def f(*_a, **_k):
+                raise avan_secici.Kesildi(neden)
+
+            return f
+
+        def sec(m, iyilestirme, tek=lambda m, r, t0: {**r, "dogrulandi": True}):
+            with (
+                mock.patch.object(avan_secici, "_sec", return_value=copy.deepcopy(gereken)),
+                mock.patch.object(avan_secici, "_tek_seferde", side_effect=tek),
+                mock.patch.object(avan_secici, "_beyanla", side_effect=iyilestirme),
+                avan_secici.korumali(),
+            ):
+                return avan_secici.sec(m)
+
+        for ad, m in (("kapısız", self.m), ("kapılı", {**self.m, "ayar": {"md_kapi_konum": 900}})):
+            with self.subTest(ad):
+                avan_secici._ONBELLEK.clear()
+                r = sec(m, kes("sure"))
+                self.assertEqual((r["durum"], r["yarim"], r["dogrulandi"]), ("gereken", "sure", True), r)
+                self.assertEqual(r["gereken"], gereken["gereken"])
+                self.assertEqual(len(avan_secici._ONBELLEK), 0)
+        with self.subTest("doğrulanmadan önce"):
+            r = sec(self.m, kes("sure"), tek=kes("sure"))
+            self.assertEqual((r["durum"], r["neden"]), ("tamamlanmadi", "sure"), r)
+        with self.subTest("istek bırakıldı"):
+            r = sec(self.m, kes("iptal"))
+            self.assertEqual((r["durum"], r["neden"]), ("tamamlanmadi", "iptal"), r)
+        with self.subTest("bağlam dışında ( tarama ) tutulmaz"):
+            self.assertIsNone(avan_secici._DOGRULANMIS.get())
+        with self.subTest("tamamlanınca yarim yok, saklanır"):
+            avan_secici._ONBELLEK.clear()
+            r = sec(self.m, lambda m, r, t0: None)
+            self.assertNotIn("yarim", r)
+            self.assertEqual(len(avan_secici._ONBELLEK), 1)
+
     def test_birakilan_istek_durur(self):
         """İptal sorgusu True dönünce arama durur — çare bulucunun içinde de ( _CareButcesi )."""
         sayi = [0]

@@ -302,6 +302,9 @@ export interface AvanCizimYaniti {
        ailede daha iyisi yok;  "yarim" — güvenlik süresi doldu  */
   kapi_aramasi?: "bulundu" | "yok" | "yarim";
   kapi_tipi_secimi?: string;
+  /**  "gereken" doğrulanmış ama daha küçüğü aranırken güvenlik süresi doldu ( 11 Ara — sunucu
+       saklamaz ):  istenen ölçüler yeter, en küçüğü olmayabilir  */
+  yarim?: "sure";
   cizim?: CizimYanit;
   /**  "uygun"da seçicinin kurduğu uygulama isteği — tıklanan ölçünün kaynağı bununla sorulur  */
   istek?: UygulamaIstegi;
