@@ -95,7 +95,7 @@
   "gereken": [
    [
     "kuyu_genisligi",
-    2060.0
+    1900.0
    ]
   ],
   "yeniden": "uygun"
@@ -110,7 +110,7 @@
   "gereken": [
    [
     "kuyu_genisligi",
-    2060.0
+    1900.0
    ]
   ],
   "yeniden": "uygun"
@@ -121,7 +121,7 @@
   "gereken": [
    [
     "kuyu_genisligi",
-    1910.0
+    1750.0
    ]
   ],
   "yeniden": "uygun"
@@ -132,7 +132,7 @@
   "gereken": [
    [
     "kuyu_genisligi",
-    1910.0
+    1750.0
    ]
   ],
   "yeniden": "uygun"
@@ -143,29 +143,29 @@
   "gereken": [
    [
     "kuyu_genisligi",
-    1910.0
+    1750.0
    ]
   ],
   "yeniden": "uygun"
  },
  "dar|1250-md|g-500|d+500|k+0": {
-  "agirlik": "Sağ",
+  "agirlik": "Arka",
   "durum": "gereken",
   "gereken": [
    [
     "kuyu_genisligi",
-    1920.0
+    1750.0
    ]
   ],
   "yeniden": "uygun"
  },
  "dar|1250-md|g-500|d+850|k+0": {
-  "agirlik": "Sağ",
+  "agirlik": "Arka",
   "durum": "gereken",
   "gereken": [
    [
     "kuyu_genisligi",
-    1920.0
+    1750.0
    ]
   ],
   "yeniden": "uygun"
@@ -176,7 +176,7 @@
   "gereken": [
    [
     "kuyu_genisligi",
-    1960.0
+    1750.0
    ]
   ],
   "yeniden": "uygun"
@@ -186,12 +186,12 @@
   "durum": "uygun"
  },
  "dar|1250|g-150|d+500|k+100": {
-  "agirlik": "Sağ",
+  "agirlik": "Arka",
   "durum": "gereken",
   "gereken": [
    [
     "kuyu_genisligi",
-    2060.0
+    1900.0
    ]
   ],
   "yeniden": "uygun"
@@ -201,12 +201,12 @@
   "durum": "uygun"
  },
  "dar|1250|g-250|d+500|k+100": {
-  "agirlik": "Sağ",
+  "agirlik": "Arka",
   "durum": "gereken",
   "gereken": [
    [
     "kuyu_genisligi",
-    2060.0
+    1900.0
    ]
   ],
   "yeniden": "uygun"
@@ -217,7 +217,7 @@
   "gereken": [
    [
     "kuyu_genisligi",
-    1910.0
+    1750.0
    ]
   ],
   "yeniden": "uygun"
@@ -228,29 +228,29 @@
   "gereken": [
    [
     "kuyu_genisligi",
-    1910.0
+    1750.0
    ]
   ],
   "yeniden": "uygun"
  },
  "dar|1250|g-500|d+500|k+0": {
-  "agirlik": "Sağ",
+  "agirlik": "Arka",
   "durum": "gereken",
   "gereken": [
    [
     "kuyu_genisligi",
-    1920.0
+    1750.0
    ]
   ],
   "yeniden": "uygun"
  },
  "dar|1250|g-500|d+850|k+0": {
-  "agirlik": "Sağ",
+  "agirlik": "Arka",
   "durum": "gereken",
   "gereken": [
    [
     "kuyu_genisligi",
-    1920.0
+    1750.0
    ]
   ],
   "yeniden": "uygun"
@@ -289,7 +289,7 @@
   "gereken": [
    [
     "kuyu_genisligi",
-    1720.0
+    1710.0
    ]
   ],
   "yeniden": "uygun"
@@ -300,7 +300,7 @@
   "gereken": [
    [
     "kuyu_genisligi",
-    1720.0
+    1710.0
    ]
   ],
   "yeniden": "uygun"
@@ -311,7 +311,7 @@
   "gereken": [
    [
     "kuyu_genisligi",
-    1720.0
+    1710.0
    ]
   ],
   "yeniden": "uygun"
