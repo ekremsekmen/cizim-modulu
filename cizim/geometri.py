@@ -15,6 +15,7 @@ başlıyor, sol rayın yüzü 405'te bitiyor → 1550 = DBG. )  Ray, bu yüzden
 DUVARA DOĞRU kendi yüksekliği ( h ) kadar uzanır.
 """
 
+import bisect
 import collections
 import contextlib
 import contextvars
@@ -70,6 +71,28 @@ def yer_adaylari(bolge, w, h, engeller, kenar=False, adim=25.0):
     ama yeterli bir boşluğu kaçırmasın ( 507 mm'lik banda 500'lük alan
     ızgarada ya şeride 1 mm değiyor ya bölgeden taşıyordu ).  Ekleme yalnız
     ızgara yer bulamayınca istenir:  bulunan yerler değişmesin."""
+    return [k for _y, satir in _yer_satirlari(bolge, w, h, engeller, kenar, adim) for k in satir]
+
+
+def en_alt_yer_adaylari(bolge, w, h, engeller, kenar=False, adim=25.0):
+    """yer_adaylari'nın en alt satırları — y'si ( binde bire yuvarlanmış ) en küçük
+    olanlar, aynı sırayla.  Sığınma alanları ( kuyu dibi, kabin üstü ) adayların en
+    küçüğünü ( yuvarlanmış y , eksene uzaklık , kutu ) seçer:  en küçük hep bu
+    satırlardadır, üstteki satırlar kurulmaz ( 11 Ara — seçicinin süresinin onda biri
+    bütün adayları kurmaktı )."""
+    sonuc, en = [], None
+    for y, satir in _yer_satirlari(bolge, w, h, engeller, kenar, adim):
+        r = round(y, 3)
+        if en is not None and r != en:
+            break
+        if satir:
+            sonuc += satir
+            en = r
+    return sonuc
+
+
+def _yer_satirlari(bolge, w, h, engeller, kenar, adim):
+    """yer_adaylari'nın satırları alttan üste:  ( y , [ kutu ] )."""
     x0, y0, x1, y1 = bolge
 
     def konumlar(a0, a1, boy, yasla):
@@ -80,12 +103,25 @@ def yer_adaylari(bolge, w, h, engeller, kenar=False, adim=25.0):
 
     xs = konumlar(x0, x1, w, [p[2] for p in engeller] + [p[0] - w for p in engeller])
     ys = konumlar(y0, y1, h, [p[3] for p in engeller] + [p[1] - h for p in engeller])
-    return [
-        (x, y, x + w, y + h)
-        for y in ys
-        for x in xs
-        if not any(x < p[2] and p[0] < x + w and y < p[3] and p[1] < y + h for p in engeller)
-    ]
+    #  Bir engelle örtüşme  x < p2  ve  p0 < x + w :  xs sıralı ( x + w de — toplama
+    #  sırayı bozmaz ), örtüşen konumlar bitişik bir dilimdir;  sınırları ikili
+    #  aramayla bulunur, koşul aynen budur.  Eskiden her konum her engelle tek tek
+    #  sınanıyordu ( seçicinin süresinin beşte biri — 11 Ara ölçümü );  sonuç,
+    #  sırası dahil aynı ( testler/test_geometri_yer_adaylari:  kaba aramayla ).
+    xw, yh = [x + w for x in xs], [y + h for y in ys]
+    dilimler = []
+    for p in engeller:
+        i0, i1 = bisect.bisect_right(xw, p[0]), bisect.bisect_left(xs, p[2])
+        j0, j1 = bisect.bisect_right(yh, p[1]), bisect.bisect_left(ys, p[3])
+        if i0 < i1 and j0 < j1:
+            dilimler.append((j0, j1, i0, i1))
+    bos = bytes(len(xs))
+    for j, y in enumerate(ys):
+        kapali = bytearray(bos)
+        for j0, j1, i0, i1 in dilimler:
+            if j0 <= j < j1:
+                kapali[i0:i1] = b"\x01" * (i1 - i0)
+        yield y, [(x, y, xw[i], yh[j]) for i, x in enumerate(xs) if not kapali[i]]
 
 
 #  Ölçü yazısının üstüne düşmemesi gereken parçalar

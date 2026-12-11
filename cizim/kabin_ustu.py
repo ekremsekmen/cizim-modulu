@@ -676,7 +676,7 @@ def _siginma_yeri(S, tip, tavan, ic, engeller, hata, alcaklar=frozenset()):
         return [
             (round(k[1], 3), abs((k[0] + k[2]) / 2.0 - kx), k)
             for w, h in {SIGINMA[tip], SIGINMA[tip][::-1]}
-            for k in geometri.yer_adaylari(ic, w, h, engel, kenar)
+            for k in geometri.en_alt_yer_adaylari(ic, w, h, engel, kenar)
         ]
 
     for kenar in (False, True):
