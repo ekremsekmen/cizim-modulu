@@ -800,6 +800,24 @@ def _sinirla_kucult(v, d, gereken, sina, taslak, kilit, sinir):
     return (v, d, gereken) if sonuc[2] is None else sonuc
 
 
+def _yerlesimde_kucult(m, bulunan, sina, taslak, kilit, sinir):
+    """Bir yerleşimin "gereken" sonucunun ilk küçültmesi ( _sec.yerlesim ):  hızlı sınır
+    ( _sinirla_kucult ), seçimler küçülen isteğe göre;  sonra seçimin kendisiyle en küçüğe
+    ( _istegi_kucult ) — BEKLER:  öbür yerleşim uygun çıkmazsa yapılır ( _yerlesimler:  bu istek
+    ancak o zaman kullanılır ).  bulunan:  ( istek , durum , gereken , seçilenler ).  Döner
+    ( istek , durum , gereken , seçilenler , bekleyen küçültme )."""
+    v, d, gereken, secilen = bulunan
+    asamalar.asama("kucultme")
+    v, d, gereken = _sinirla_kucult(v, d, gereken, sina, taslak, kilit, sinir)
+    a = v["asansorler"][0]
+    secilen = {k: x if a.get(k) is None else a[k] for k, x in secilen.items()}
+
+    def bekleyen(alanlar_):
+        _istegi_kucult(m, alanlar_, sina)
+
+    return v, d, gereken, secilen, bekleyen
+
+
 def _uygun_mu(m, olculer, sina):
     """KÂHİN:  mimar olculer'i girince seçim ölçü istemeden kurulur mu ( _istegi_kucult ).  Seçimin
     kendisi ( _sec ) küçültmesiz koşar:  "uygun" kararı küçültmeden önce verilir, sonuç sec'inkiyle
@@ -1832,18 +1850,9 @@ def _sec_ic(m, taban=None, sinir=None, kucult=True):
                     secilen = {**secilen, **s}
                     bekleyen = None
                     if gereken and kucult:
-                        asamalar.asama("kucultme")
-                        v2, d2, gereken = _sinirla_kucult(v2, d2, gereken, sina, taslak, kilit, sinir)
-                        secilen = {
-                            k: x if v2["asansorler"][0].get(k) is None else v2["asansorler"][0][k]
-                            for k, x in secilen.items()
-                        }
-
-                        #  Sonra seçimin kendisiyle en küçüğe ( _istegi_kucult ) — öbür yerleşim uygun
-                        #  çıkmazsa ( _yerlesimler:  bu istek ancak o zaman kullanılır )
-                        def bekleyen(alanlar_):
-                            _istegi_kucult(m, alanlar_, sina)
-
+                        v2, d2, gereken, secilen, bekleyen = _yerlesimde_kucult(
+                            m, (v2, d2, gereken, secilen), sina, taslak, kilit, sinir
+                        )
                     #  Uyarlama yerleşimi değiştirdi:  ürün bölümleri bir kez daha aranır ( sıkı )
                     if d2["bolum"]:
                         v2, d2, s = _urun_ara(v2, d2, sina)
