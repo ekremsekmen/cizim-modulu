@@ -725,7 +725,8 @@ class AvanSecici(unittest.TestCase):
     def test_yeniden_secimde_denenen_ilkinki(self):
         """İstenen ölçüyle yeniden seçim ( _tek_seferde ) yine ölçü isterse:  denenen ilk seçimdekidir
         ( mimarın ölçüleriyle — _nedenler ), sonucun yerleşimi denenenden ve seçenekten çıkar.
-        Seçenek doğrulanmış sonuçtan pahalıysa doğrulanmaz."""
+        Seçenek doğrulanmış sonuçtan pahalıysa doğrulanmaz.  İkinci yeniden seçim ( büyümüş istekle )
+        "uygun":  istek doğrulandı."""
         ilk = {
             "durum": "gereken",
             "sinama": 1,
@@ -753,15 +754,100 @@ class AvanSecici(unittest.TestCase):
                     "denenen": [{"yerlesim": "başka", "nedenler": ["büyütülmüş ölçüde"]}],
                     "secenek": [{"yerlesim": "başka", "gereken": []}],
                 }
-                with mock.patch.object(avan_secici, "_sec", return_value=copy.deepcopy(ikinci)) as sec:
+                uygun = {"durum": "uygun", "sinama": 1, "istek": "i", "secimler": {}, "acik_bolumler": []}
+                with mock.patch.object(
+                    avan_secici, "_sec", side_effect=[copy.deepcopy(ikinci), uygun]
+                ) as sec:
                     r = avan_secici._tek_seferde({}, copy.deepcopy(ilk), time.monotonic())
+                self.assertEqual(r["durum"], "gereken")
                 self.assertEqual(r["yerlesim"], yerlesim)
                 self.assertEqual([(x["yerlesim"], x["nedenler"]) for x in r["denenen"]], denenen)
                 self.assertEqual([x["yerlesim"] for x in r["secenek"]], secenek)
                 self.assertEqual(r["gereken"][0]["eski"], "1800")
+                self.assertEqual(r["gereken"][0]["yeni"], 1950.0)
                 self.assertNotIn("_nedenler", r)
-                #  Seçenek ( +800 ) sonuçtan ( +150 ) pahalı:  doğrulanmadı ( AZAMI_YENIDEN tur )
-                self.assertEqual(sec.call_count, avan_secici.AZAMI_YENIDEN)
+                #  Seçenek ( +800 ) sonuçtan ( +150 ) pahalı:  doğrulanmadı ( iki tur — ikincisi uygun )
+                self.assertEqual(sec.call_count, 2)
+
+    def test_dogrulanmayan_istek_soylenmez(self):
+        """DOĞRULANMAYAN İSTEK SÖYLENMEZ ( 11 Ara — gece B/51, B/244 ):  istenen ölçülerle yeniden seçim
+        "sığmaz" derse ya da AZAMI_YENIDEN turda yine ölçü isterse istek mimara söylenmez.  Doğrulanan
+        seçenek ( pahalı da olsa ) sonuç olur;  o da doğrulanmazsa "sığmaz" — sebebi yeniden seçimin
+        engeli.  Doğrulanamayan seçenek de söylenmez ( sahte seçim — hızlı )."""
+        ilk = {
+            "durum": "gereken",
+            "sinama": 1,
+            "paket": "630-md",
+            "istek": "yan istek",
+            "gereken": [{"anahtar": "kuyu_genisligi", "eski": "1590", "yeni": 2010.0}],
+            "yerlesim": "ağırlık yanda",
+            "secenek": [
+                {
+                    "yerlesim": "ağırlık arkada",
+                    "gereken": [{"anahtar": "kuyu_derinligi", "eski": "1810", "yeni": 2400.0}],
+                }
+            ],
+            "_nedenler": {"ağırlık yanda": ["yan mimarda"], "ağırlık arkada": ["arka mimarda"]},
+        }
+        m = {"kuyu_genisligi": 1590, "kuyu_derinligi": 1810}
+        sigmaz = {"durum": "sigmaz", "sinama": 1, "nedenler": ["halat aralığı kasnak çapından küçük"]}
+
+        def surunen(m2, taban=None):
+            #  Her turda genişlik 380 mm daha ( halatın inişini düzeltmez )
+            return {
+                "durum": "gereken",
+                "sinama": 1,
+                "yerlesim": "ağırlık yanda",
+                "gereken": [
+                    {
+                        "anahtar": "kuyu_genisligi",
+                        "eski": str(m2["kuyu_genisligi"]),
+                        "yeni": m2["kuyu_genisligi"] + 380.0,
+                        "sebep": "Karşı ağırlık halatı kasnaktan inmeli",
+                    }
+                ],
+            }
+
+        def secim(yan, arka):
+            def sec(m2, taban=None):
+                self.assertEqual(taban, m)
+                return copy.deepcopy(arka if m2["kuyu_derinligi"] != 1810 else yan(m2))
+
+            return sec
+
+        def uygun_arka(m2):
+            return {
+                "durum": "uygun",
+                "sinama": 1,
+                "istek": "arka istek",
+                "secimler": {"s": 1},
+                "acik_bolumler": [],
+            }
+
+        with self.subTest("yan sığmaz, arka doğrulanıyor"):
+            with mock.patch.object(avan_secici, "_sec", side_effect=secim(lambda m2: sigmaz, uygun_arka({}))):
+                r = avan_secici._tek_seferde(m, copy.deepcopy(ilk), time.monotonic())
+            self.assertEqual(r["durum"], "gereken")
+            self.assertEqual((r["yerlesim"], r["istek"]), ("ağırlık arkada", "arka istek"))
+            self.assertEqual([(g["anahtar"], g["yeni"]) for g in r["gereken"]], [("kuyu_derinligi", 2400.0)])
+            #  Doğrulanmayan yan isteği seçenek olarak da söylenmez
+            self.assertEqual(r["secenek"], [])
+            self.assertEqual(r["denenen"], [{"yerlesim": "ağırlık yanda", "nedenler": ["yan mimarda"]}])
+        for ad, yan, sebep in (
+            ("yan sığmaz", lambda m2: sigmaz, ["halat aralığı kasnak çapından küçük"]),
+            ("yan her turda büyüyor", surunen, ["Karşı ağırlık halatı kasnaktan inmeli"]),
+        ):
+            with self.subTest(ad + ", arka da doğrulanmıyor"):
+                with mock.patch.object(avan_secici, "_sec", side_effect=secim(yan, sigmaz)):
+                    r = avan_secici._tek_seferde(m, copy.deepcopy(ilk), time.monotonic())
+                self.assertEqual(r["durum"], "sigmaz")
+                self.assertEqual(
+                    (r["yerlesim"], r["nedenler"], r["paket"]), ("ağırlık yanda", sebep, "630-md")
+                )
+                for k in ("gereken", "istek", "secimler", "_nedenler"):
+                    self.assertNotIn(k, r)
+                self.assertEqual(r["secenek"], [])
+                self.assertEqual(r["denenen"], [{"yerlesim": "ağırlık arkada", "nedenler": ["arka mimarda"]}])
 
     def test_secenek_dogrulaninca_ucuzsa_secilir(self):
         """630 kg 1600 × 1600 ( 27 Kas ):  arka ilk aramada tek ölçü ( derinlik +345 ) görünüp yanın iki

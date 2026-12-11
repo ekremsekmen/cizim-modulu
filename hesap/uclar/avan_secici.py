@@ -1667,41 +1667,80 @@ def _tek_seferde(m, r, t0):
     "kuyu genişliği 2020" isteniyor, 2020 girilince bu kez 2030 isteniyordu ).  Küçültme
     ( _kucult ) temiz bir yerleşim bulur;  ama mimar o ölçüyü girince seçim baştan yapılır ve
     aynı yerleşime varmayabilir.  İstenen ölçülerle seçim burada bir kez daha yapılır ( _dogrula ).
-    Yeniden seçim "sığmaz" derse o ana dek bulunan kalır.
+
+    DOĞRULANMAYAN İSTEK SÖYLENMEZ ( 11 Ara — gece B/51, B/244;  kullanıcı:  "bir yeri düzeltirken bir
+    yeri bozmayalım" ):  yeniden seçim "sığmaz" derse ya da AZAMI_YENIDEN turda yine ölçü isterse
+    istek doğrulanmamıştır.  Doğrulanan seçenek ( öbür yerleşim ) varsa o sonuç olur;  yoksa sonuç
+    "sığmaz" ( _dogrulanmayan ) — _sec_kapisiz kartın beyanını dener.  Eskiden o ana dek bulunan
+    kalıyordu:  630 kg makine daireli 2:1, kuyu 1590 × 1810:  genişlik 2010 ( + kotlar ) istendi,
+    girilince 2:1 kurulmadı ( yeniden seçim "sığmaz";  küçültme bulduğu düzeni seçimleri kilitli
+    daraltıyor, baştan seçim o düzene varmıyor ) ve seçici bu kez "kartta 1:1" dedi.  2250 × 1550'de
+    istek her turda ~380 mm büyüdü ( 2630 → 3010 → 3390 → 3770 — genişlik halatın kasnaktan inişini
+    düzeltmez ).
 
     SEÇENEK DE DOĞRULANIR ( 27 Kas ):  öbür yerleşimin isteği ( secenek ) doğrulanmış seçilenden
-    küçükse o da doğrulanır;  doğrulanmış istekleri küçük olan ( _bedel ) sonuç olur.  İlk aramada
-    630 kg 1600 × 1600'de arka tek ölçü ( derinlik +345 ) görünüp yanın iki ölçüsüne ( +210 ) yeğ
-    tutuluyordu;  doğrulanınca arka genişlik de istedi ( +355 ).
+    küçükse ( seçilen doğrulanmadıysa her zaman ) o da doğrulanır;  doğrulanmış istekleri küçük olan
+    ( _bedel ) sonuç olur.  İlk aramada 630 kg 1600 × 1600'de arka tek ölçü ( derinlik +345 ) görünüp
+    yanın iki ölçüsüne ( +210 ) yeğ tutuluyordu;  doğrulanınca arka genişlik de istedi ( +355 ).
+    Doğrulanamayan seçenek de söylenmez ( secenek'ten düşer ).
 
     DENENEN ve SEÇENEK:  kullanılmayan yerleşimin sorunları ilk seçimdekidir — mimarın bugünkü
     ölçüleriyle ( _nedenler );  sonucun yerleşimi ikisinden de çıkar."""
-    sonuc, _r2 = _dogrula(m, r)
-    secenek = r.get("secenek") or []
+    sonuc, r2 = _dogrula(m, r)
+    dogru = _dogrulandi(r2)
+    secenek, tutmayan = list(r.get("secenek") or []), []
     for x in r.get("secenek") or []:
-        if _bedel(x["gereken"]) >= _bedel(sonuc["gereken"]):
+        if dogru and _bedel(x["gereken"]) >= _bedel(sonuc["gereken"]):
             continue
         aday, a2 = _dogrula(
             m, {**r, "gereken": x["gereken"], "yerlesim": x["yerlesim"], "sinama": sonuc["sinama"]}
         )
         sonuc["sinama"] = aday["sinama"]
-        if a2 is None or a2["durum"] not in ("gereken", "uygun"):
+        if not _dogrulandi(a2):
+            tutmayan.append(x["yerlesim"])
             continue
-        if a2["durum"] == "uygun":
-            #  İstek seçeneğin yerleşimininki:  doğrulayan seçimden — seçimleri ve açık ürün bölümleri
-            #  de onunki ( 30 Kas, gece B/169:  istek arka yerleşimin, açık bölümler yanınkiydi —
-            #  hesapta düşen makine konstrüksiyonu ekranda söylenmiyordu )
-            for k in ("istek", "secimler", "acik_bolumler"):
-                aday[k] = a2[k]
-        if _bedel(aday["gereken"]) < _bedel(sonuc["gereken"]):
-            secenek = [{"yerlesim": sonuc.get("yerlesim"), "gereken": sonuc["gereken"]}]
-            sonuc = aday
+        #  İstek seçeneğin yerleşimininki:  doğrulayan seçimden — seçimleri ve açık ürün bölümleri
+        #  de onunki ( 30 Kas, gece B/169:  istek arka yerleşimin, açık bölümler yanınkiydi —
+        #  hesapta düşen makine konstrüksiyonu ekranda söylenmiyordu )
+        for k in ("istek", "secimler", "acik_bolumler"):
+            aday[k] = a2[k]
+        if not dogru or _bedel(aday["gereken"]) < _bedel(sonuc["gereken"]):
+            secenek = [{"yerlesim": sonuc.get("yerlesim"), "gereken": sonuc["gereken"]}] if dogru else []
+            sonuc, dogru = aday, True
+    if not dogru:
+        sonuc = _dogrulanmayan(r, sonuc, r2)
     yer = sonuc.get("yerlesim")
     nedenler = sonuc.pop("_nedenler", None) or r.get("_nedenler") or {}
     sonuc["denenen"] = [{"yerlesim": k, "nedenler": v} for k, v in nedenler.items() if k != yer and v]
-    sonuc["secenek"] = [x for x in secenek if x["yerlesim"] != yer]
+    sonuc["secenek"] = [x for x in secenek if x["yerlesim"] != yer and x["yerlesim"] not in tutmayan]
     sonuc["sure"] = round(time.monotonic() - t0, 2)
     return sonuc
+
+
+def _dogrulandi(r2):
+    """İstenen ölçülerle son yeniden seçim ( _dogrula ) ölçü istemeden kuruldu mu."""
+    return r2 is not None and r2["durum"] == "uygun"
+
+
+def _dogrulanmayan(r, sonuc, r2):
+    """Doğrulanmayan isteğin yerine "sığmaz" ( _tek_seferde ):  yerleşimi isteğinki;  sebebi istenen
+    ölçülerdeki yeniden seçimin engeli ( "sığmaz"ın nedenleri ya da yine istediği ölçülerin sebepleri ),
+    o yoksa mimarın ölçülerindeki sorunlar ( _nedenler )."""
+    yer = sonuc.get("yerlesim") or r.get("yerlesim")
+    if r2 is not None and r2["durum"] == "sigmaz":
+        sebep = list(r2.get("nedenler") or [])
+    else:
+        sebep = list(dict.fromkeys(g["sebep"] for g in (r2 or {}).get("gereken") or [] if g.get("sebep")))
+    nedenler = r.get("_nedenler") or {}
+    atilan = ("gereken", "istek", "secimler", "acik_bolumler", "secenek", "denenen", "_nedenler")
+    return {
+        **{k: v for k, v in r.items() if k not in atilan},
+        "durum": "sigmaz",
+        "sinama": sonuc["sinama"],
+        "yerlesim": yer,
+        "nedenler": sebep or list(nedenler.get(yer) or []),
+        "_nedenler": nedenler,
+    }
 
 
 def _on_denetim(m):
