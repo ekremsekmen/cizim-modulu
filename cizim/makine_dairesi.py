@@ -1425,14 +1425,23 @@ def _alanlar(e, Y):
                     (o for o in adaylar if not E.hat_dolu(o) and not E.yaziya_biner(o)),
                     next((o for o in adaylar if not E.hat_dolu(o)), adaylar[0]),
                 )
-                #  YEDEĞİN YAZISI PARÇA KENARINDA ( 7 Ara gece A/1161, A/2755 ):  çalışma alanı odanın
-                #  arka köşesinde, panonun önünde;  tabliyenin kenarı alanın 150 – 160 mm önünde — yedek
-                #  yer "700"ü tabliyenin kenarına yazıyordu.  Dışarıda daha uzakta boş yer varsa orası
+                #  YEDEĞİN YAZISI KENARA YAZILMAZ ( kök kural ):  yedeğin yazısı odanın dışında ya da bir
+                #  parçanın kenarındaysa, yazısı kusursuz ve hattı boş bütün yerler — eski yer, iki yan,
+                #  uzakta ( 2, 3 × ara ), yakında ( yarım ara ) — arasından önce boş, sonra hiçbir yazıya
+                #  binmeyen ilki;  hiçbiri yoksa yedek kalır ( tarama "yazı parça kenarında" der, sessiz
+                #  değil ).  Yazısı kusursuz yedek hiç değişmez.  Geçmiş:  7 Ara gece A/1161, A/2755
+                #  ( tabliyenin kenarı alanın 150 – 160 mm önünde, "700" kenarda — uzak yerler eklendi ),
+                #  10 Ara gece A/43 ( 2000 kg MD, ağırlık arkada:  uzak yerler makine şasesinde ya da
+                #  odanın dışında, içeride kot farkı notu — "700" yine kenarda;  yakın yer eklendi,
+                #  aynı kusur üçüncü kez çıkmasın diye seçim tek kurala bağlandı ).
                 if E.yazisi_kusurlu(olcu):
-                    uzak = (
-                        _alan_olcusu(alan, yon, t, kural, n * ALAN_OLCU_ARASI) for n in (2, 3) for t in yanlar
-                    )
-                    olcu = next((o for o in uzak if bos(o)), olcu)
+                    yerler = adaylar + [
+                        _alan_olcusu(alan, yon, t, kural, n * ALAN_OLCU_ARASI)
+                        for n in (2, 3, 0.5)
+                        for t in yanlar
+                    ]
+                    temiz = [o for o in yerler if not E.yazisi_kusurlu(o) and not E.hat_dolu(o)]
+                    olcu = min(temiz, key=lambda o: (not bos(o), E.yaziya_biner(o)), default=olcu)
                 disarida = disarida and olcu["kot"] != adaylar[0]["kot"]
             e.append(olcu)
             E.ekle(olcu)

@@ -206,20 +206,66 @@ class AlanOlcusuTabliyeKenarinda(unittest.TestCase):
         "asansor": 0,
     }
 
-    def test_yazi_tabliye_kenarina_binmez(self):
+    #  10 Ara ( gece A/43@2026121011 ):  2000 kg MD, ağırlık arkada;  tabliyenin kenarı yine alanın
+    #  150 mm önünde, ama alanın içinde kot farkı notu, uzaktaki yerler makine şasesinde ya da odanın
+    #  dışında — "700" tabliyenin kenarındaydı.  Ölçü alana yakın ( ara yarım ), yazısı kenarla alanın
+    #  arasında.
+    VERI_YAKIN = {
+        "asansorler": [
+            {
+                "beyan_yuku": 2000,
+                "kabin_genisligi": 1500,
+                "kabin_derinligi": 2700,
+                "kapi_genisligi": 1300,
+                "kuyu_genisligi": 2450,
+                "kuyu_derinligi": 3400,
+                "agirlik_yeri": "Arka",
+                "aski_duzeni": "Kabin üstü",
+                "kat_kapisi_tipi": "Otomatik Merkezi 4 Kanat",
+                "son_kat_yuksekligi": 5000,
+                "reg_gergi_agirligi": 92.23,
+                "tahrik_kasnak_capi": 260,
+                "kuyu_dibi": 2140,
+            }
+        ],
+        "proje_geneli": {"mk_yok": False, "mk_uzunluk": 4450, "mk_genislik": 2700},
+        "sabitler": {},
+        "asansor": 0,
+    }
+
+    def _ciz(self, veri):
         import copy
 
-        from araclar import tarama
         from uclar import cizim_uclari, uygulama_istegi
 
-        v = copy.deepcopy(self.VERI)
+        v = copy.deepcopy(veri)
         asansorler, ortak = uygulama_istegi.asansor_girdileri(v)
         g, _ = cizim_uclari.girdiler(v, asansorler, ortak, None, "TARAMA")[0]
-        e = cizimler.CIZIMLER["makine_dairesi"][1](g)
-        self.assertEqual(tarama._cizim_sorunlari("makine_dairesi", e, 20), [])
+        return g, cizimler.CIZIMLER["makine_dairesi"][1](g)
+
+    def _calisma_olcusu(self, g, e):
+        """Çalışma alanının eni ve ölçüsü ( alanın enini gösterir )."""
         calisma = makine_dairesi.yerlesim(g)["calisma"]
         olcu = next(x for x in e if x["tip"] == "olcu" and x.get("metin") == f"{calisma[2] - calisma[0]:g}")
         self.assertEqual((olcu["a"][0], olcu["b"][0]), (calisma[0], calisma[2]))
+        return calisma, olcu
+
+    def test_yazi_tabliye_kenarina_binmez(self):
+        from araclar import tarama
+
+        g, e = self._ciz(self.VERI)
+        self.assertEqual(tarama._cizim_sorunlari("makine_dairesi", e, 20), [])
+        calisma, olcu = self._calisma_olcusu(g, e)
+        self.assertLess(olcu["kot"], calisma[1])
+
+    def test_uzakta_yer_yoksa_yazi_kenarla_alanin_arasinda(self):
+        from araclar import tarama
+
+        g, e = self._ciz(self.VERI_YAKIN)
+        self.assertEqual(tarama._cizim_sorunlari("makine_dairesi", e, 20), [])
+        calisma, olcu = self._calisma_olcusu(g, e)
+        kenar = makine_dairesi.yerlesim(g)["tabliye"]["izi"][3]
+        self.assertLess(kenar, olcu["yazi"]["y"])
         self.assertLess(olcu["kot"], calisma[1])
 
 
