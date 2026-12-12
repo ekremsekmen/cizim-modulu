@@ -30,6 +30,7 @@ RAPOR ( bulgu değil ):  G2 ( istenenin 10 mm eksiği de kuruluyor ), katman ba�
 ret sınıfları, en yavaş düzenler.
 
     .venv/bin/python -m araclar.gece [--tohum T] [--sayi A=3000,B=250,C=300] [--parca 1/2] [--isci N]
+                                     [--butce DK]
     .venv/bin/python -m araclar.gece --tohum T --duzen A/137      tek düzeni aynen kurar, ayrıntıyla
     .venv/bin/python -m araclar.gece --regresyon                  testler/gece_bulgulari.json
 
@@ -451,7 +452,14 @@ def denetle_avan(d):
     return bulgu + _yakalananlari_al(), bilgi
 
 
-def _isci_kur():
+#  İşçinin başladığı düzenler ( kimlik → başlangıç, time.time ) — süre bütçesi dolunca hangileri
+#  yarıda kaldı ( tara );  işçide _isci_kur kurar, ana süreçte yok
+_BASLAYAN = None
+
+
+def _isci_kur(baslayan=None):
+    global _BASLAYAN
+    _BASLAYAN = baslayan
     avan_secici.SAATSIZ = True
     kur_yakalayicilar()
 
@@ -459,6 +467,8 @@ def _isci_kur():
 def calistir(d):
     """Bir düzenin sonucu ( işçi süreçte ):  { kimlik , tanim , durum , bulgu , ... , sure }."""
     t0 = time.monotonic()
+    if _BASLAYAN is not None:
+        _BASLAYAN[d["kimlik"]] = time.time()
     try:
         bulgu, bilgi = denetle_avan(d) if d["tur"] == "avan" else denetle_cizim(d)
     except Exception:  # noqa: BLE001 — denetimin kendisi çöktü:  bulgudur
@@ -491,8 +501,20 @@ def bilinen_mi(kural, ileti, bilinen):
     return any(b["kural"] == kural and b["icerir"] in ileti for b in bilinen)
 
 
-def ozet(tohum, sonuclar, bilinen):
-    """Raporun metni ( Markdown ) ve yeni bulgu sayısı."""
+def _sure_metni(sn):
+    return f"{sn:.0f} sn" if sn < 120 else f"{sn / 60:.0f} dk"
+
+
+def _surenler(baslayan, sonuclar):
+    """Başlamış, bitmemiş düzenler ve süreleri ( nabız satırı )."""
+    biten, simdi = {s["kimlik"] for s in sonuclar}, time.time()
+    s_ = sorted(((k, simdi - t) for k, t in dict(baslayan).items() if k not in biten), key=lambda x: -x[1])
+    return " · ".join(f"{k} {_sure_metni(sn)}" for k, sn in s_) or "—"
+
+
+def ozet(tohum, sonuclar, bilinen, yarim=()):
+    """Raporun metni ( Markdown ) ve yeni bulgu sayısı.  yarim:  süre bütçesinde bakılamayan düzenler
+    [ ( kimlik , kaç sn sürüyordu ya da None:  başlamadı ) ]."""
     yeni, eski = [], []
     for s in sonuclar:
         for kural, ileti in s["bulgu"]:
@@ -524,25 +546,89 @@ def ozet(tohum, sonuclar, bilinen):
         L += ["", "En sık ret sebepleri:"] + [f"- {n} × {r}" for r, n in retler.most_common(10)]
     yavas = sorted(sonuclar, key=lambda s: -s["sure"])[:5]
     L += ["", "En yavaş:  " + " · ".join(f"`{s['kimlik']}` {s['sure']} sn" for s in yavas)]
+    if yarim:
+        L += [
+            "",
+            f"**Süre bütçesi doldu:  {len(yarim)} düzene bakılamadı** ( bulgu sayılmaz;  aynı tohumla "
+            "yeniden kurulur ):",
+        ] + [
+            f"- `{k}`  " + (f"{_sure_metni(sn)} sürüyordu" if sn is not None else "başlamadı")
+            for k, sn in yarim[:60]
+        ]
     return "\n".join(L) + "\n", len(yeni)
 
 
-def tara(tohum, sayilar, parca=(1, 1), isci=2):
+#  İlerleme:  düzen sayısı bundan azsa ( seçici parçası, ~60 kuyu ) her biri yazılır, çoksa yüzde bir;
+#  arada en geç NABIZ sn'de bir "sürüyor" satırı — iş kesilirse hangi düzende takıldığı görünür
+#  ( 11 Ara:  bir parça 2 saatte kesildi, 62 kuyunun hiçbiri raporlanmadı, günlükte tek satır yoktu )
+TEK_TEK = 300
+NABIZ = 300
+
+
+def tara(tohum, sayilar, parca=(1, 1), isci=2, butce=None):
+    """butce ( dk ):  dolunca yeni düzen başlamaz, sürenler bırakılır;  bitenler raporlanır, bakılamayanlar
+    raporda ayrı ( bulgu değil ).  CI işi süre sınırında kesilince ( gece.yml timeout-minutes ) bütün
+    parçanın sonucu kayboluyordu."""
     duzenler = uret(tohum, sayilar)[parca[0] - 1 :: parca[1]]
     print(
-        f"gece taraması:  tohum {tohum}, {len(duzenler)} düzen, parça {parca[0]}/{parca[1]}, {isci} işçi",
+        f"gece taraması:  tohum {tohum}, {len(duzenler)} düzen, parça {parca[0]}/{parca[1]}, {isci} işçi"
+        + (f", bütçe {butce:g} dk" if butce else ""),
         flush=True,
     )
-    t0, sonuclar = time.monotonic(), []
-    with multiprocessing.Pool(isci, initializer=_isci_kur) as havuz:
-        for i, s in enumerate(havuz.imap_unordered(calistir, duzenler), 1):
-            sonuclar.append(s)
-            for kural, ileti in s["bulgu"]:
-                print(f"  BULGU  {s['kimlik']}  {kural}  {ileti[:200]}", flush=True)
-            if i % 100 == 0:
-                print(f"  {i} / {len(duzenler)}  ·  {(time.monotonic() - t0) / 60:.1f} dk", flush=True)
+    t0, sonuclar, yarim = time.monotonic(), [], []
+    son = t0 + butce * 60 if butce else None
+    with multiprocessing.Manager() as yonetici:
+        baslayan = yonetici.dict()
+        with multiprocessing.Pool(isci, initializer=_isci_kur, initargs=(baslayan,)) as havuz:
+            sira, nabiz = havuz.imap_unordered(calistir, duzenler), t0
+            while len(sonuclar) < len(duzenler):
+                kalan = None if son is None else son - time.monotonic()
+                if kalan is not None and kalan <= 0:
+                    break
+                try:
+                    s = sira.next(timeout=min(NABIZ, kalan) if kalan is not None else NABIZ)
+                except multiprocessing.TimeoutError:
+                    s = None
+                dk = (time.monotonic() - t0) / 60
+                if s is None:
+                    if time.monotonic() - nabiz >= NABIZ:
+                        nabiz = time.monotonic()
+                        print(
+                            f"  … {len(sonuclar)} / {len(duzenler)}  ·  {dk:.1f} dk  ·  sürüyor:  "
+                            + _surenler(baslayan, sonuclar),
+                            flush=True,
+                        )
+                    continue
+                sonuclar.append(s)
+                for kural, ileti in s["bulgu"]:
+                    print(f"  BULGU  {s['kimlik']}  {kural}  {ileti[:200]}", flush=True)
+                if len(duzenler) <= TEK_TEK:
+                    print(
+                        f"  {len(sonuclar)} / {len(duzenler)}  ·  {dk:.1f} dk  ·  {s['kimlik']}  "
+                        f"{s.get('durum') or ''}  {s['sure']} sn",
+                        flush=True,
+                    )
+                elif len(sonuclar) % 100 == 0:
+                    print(f"  {len(sonuclar)} / {len(duzenler)}  ·  {dk:.1f} dk", flush=True)
+            if len(sonuclar) < len(duzenler):
+                biten, simdi = {s["kimlik"] for s in sonuclar}, time.time()
+                bas = dict(baslayan)
+                yarim = [
+                    (d["kimlik"], simdi - bas[d["kimlik"]] if d["kimlik"] in bas else None)
+                    for d in duzenler
+                    if d["kimlik"] not in biten
+                ]
+                yarim.sort(key=lambda x: (x[1] is None, -(x[1] or 0)))
+                print(f"  SÜRE BÜTÇESİ DOLDU ( {butce:g} dk ):  {len(yarim)} düzene bakılamadı", flush=True)
+                if os.environ.get("GITHUB_ACTIONS"):
+                    #  İşin sayfasında uyarı ( iş düşmez:  bakılamayan düzen bulgu değil )
+                    print(
+                        f"::warning::Gece taraması süre bütçesi doldu:  {len(yarim)} düzene bakılamadı",
+                        flush=True,
+                    )
+                havuz.terminate()
     sonuclar.sort(key=lambda s: (s["kimlik"][0], int(s["kimlik"].split("/")[1])))
-    metin, yeni = ozet(tohum, sonuclar, _oku(BILINEN))
+    metin, yeni = ozet(tohum, sonuclar, _oku(BILINEN), yarim)
     klasor = os.path.join(CIKTI, str(tohum))
     os.makedirs(klasor, exist_ok=True)
     ad = f"parca{parca[0]}"
@@ -592,7 +678,8 @@ def main(argv):
     parca = tuple(int(x) for x in arg("--parca", "1/1").split("/"))
     x = os.environ.get("KONTROL_IS", "2")
     isci = int(arg("--isci", (os.cpu_count() or 2) if x == "auto" else x))
-    return tara(tohum, sayilar, parca, isci)
+    butce = float(arg("--butce")) if "--butce" in argv else None
+    return tara(tohum, sayilar, parca, isci, butce)
 
 
 if __name__ == "__main__":
