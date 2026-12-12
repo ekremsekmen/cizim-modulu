@@ -10,8 +10,13 @@ Gecenin kendisi GitHub'da koşar ( .github/workflows/gece.yml );  burada:
     her PR'da yeniden denetlenir — bulunan hata geri gelemez.
 """
 
+import contextlib
 import copy
+import io
 import json
+import os
+import tempfile
+import time
 import unittest
 from unittest import mock
 
@@ -191,6 +196,36 @@ class Rapor(unittest.TestCase):
         self.assertEqual(yeni, 1)
         self.assertIn("--duzen A/1", metin)
         self.assertIn("Bilinen ( açık )", metin)
+
+    def test_sure_butcesi_bitenleri_raporlar(self):
+        """12 Ara:  CI işi süre sınırında kesilince parçanın hiçbir sonucu raporlanmıyordu.  Bütçe dolunca
+        bitenler raporlanır, bakılamayanlar ayrı ( bulgu değil — iş düşmez )."""
+        with (
+            tempfile.TemporaryDirectory() as k,
+            mock.patch.object(gece, "CIKTI", k),
+            mock.patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": ""}),
+            contextlib.redirect_stdout(io.StringIO()) as cikti,
+        ):
+            t0 = time.monotonic()
+            kod = gece.tara(TOHUM, {"A": 0, "C": 0, "B": 3}, isci=1, butce=0.002)
+            self.assertLess(time.monotonic() - t0, 60)
+            with open(os.path.join(k, str(TOHUM), "parca1.md"), encoding="utf-8") as f:
+                metin = f.read()
+        self.assertEqual(kod, 0)
+        self.assertIn("SÜRE BÜTÇESİ DOLDU", cikti.getvalue())
+        self.assertIn("Süre bütçesi doldu:  3 düzene bakılamadı", metin)
+        self.assertIn("`B/2`  başlamadı", metin)
+
+    def test_yarim_kalanlar_raporda(self):
+        metin, yeni = gece.ozet(
+            TOHUM,
+            [{"kimlik": "B/0", "durum": "uygun", "bulgu": [], "sure": 3.0}],
+            [],
+            [("B/1", 1500.0), ("B/2", None)],
+        )
+        self.assertEqual(yeni, 0)
+        self.assertIn("- `B/1`  25 dk sürüyordu", metin)
+        self.assertIn("- `B/2`  başlamadı", metin)
 
 
 class Regresyon(unittest.TestCase):

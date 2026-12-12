@@ -71,7 +71,7 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-*.txt
       - run: python -m pip install -r requirements-kilit.txt -r requirements-gelistirme.txt
-      - run: python -m araclar.gece --tohum ${{ needs.tohum.outputs.deger }} --sayi "A=${A:-3000},C=${C:-300},B=0"
+      - run: python -m araclar.gece --tohum ${{ needs.tohum.outputs.deger }} --sayi "A=${A:-3000},C=${C:-300},B=0" --butce 105
         env:
           KONTROL_IS: auto
           A: ${{ inputs.a }}
@@ -87,6 +87,9 @@ jobs:
   #  2 Ara:  iki parçada kuyular sırayla dağılıyor, süreye bakılmıyordu — yavaşlar bir parçaya toplanınca
   #  1/2 138,5 dk ( sınır 150 ), 2/2 72 dk;  tek kuyu 35 dk sürebiliyor ( B/98 ).  Dört parçada her biri
   #  ~60 kuyu, beklenen ~35–70 dk.  Depo açık:  dakika ücretsiz.
+  #  SÜRE BÜTÇESİ ( 12 Ara ):  11 Ara'da 3/4 parçası 120 dk'da kesildi — 62 kuyunun hiçbiri raporlanmadı,
+  #  günlükte ilerleme yoktu.  --butce 105:  süre dolunca bitenler raporlanır ( özet, çıktı ), yarım
+  #  kalanlar raporda ayrı ve işin sayfasında uyarı;  kurulum ve yükleme için ~15 dk pay kalır.
   gece_avan:
     needs: tohum
     runs-on: ubuntu-latest
@@ -103,7 +106,7 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-*.txt
       - run: python -m pip install -r requirements-kilit.txt -r requirements-gelistirme.txt
-      - run: python -m araclar.gece --tohum ${{ needs.tohum.outputs.deger }} --sayi "A=0,C=0,B=${B:-250}" --parca ${{ matrix.parca }}
+      - run: python -m araclar.gece --tohum ${{ needs.tohum.outputs.deger }} --sayi "A=0,C=0,B=${B:-250}" --parca ${{ matrix.parca }} --butce 105
         env:
           KONTROL_IS: auto
           B: ${{ inputs.b }}
