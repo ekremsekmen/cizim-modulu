@@ -903,10 +903,12 @@ def _istegi_kucult(m, alanlar_, sina):
     1850 × 2400'de yanda 1980 istendi, 1920 yetiyordu ( arka +120 yandaki +130'a yeğlendi — oysa yan
     +70 );  #208'in dar taramasında 17 istek 10 mm fazlaydı ( G2 ).  _kucult kalır:  hızlı ilk sınır.
 
-    Arama:  isteğin bir adım altı;  tutmazsa ölçü kalır ( çoğu seçimde tek deneme ).  Tutarsa aşağı
-    adım ikiye katlanarak ( 1 , 2 , 4 … ) inilir, tutmayan ilk değerle son tutan arası ikiye bölünür
-    ( fark çoğunlukla birkaç adım;  deneme seçimin kendisi kadar sürer ).  Mimarın değerine inen ölçü
-    istenmez.  Mimarın kendi ölçüleri ( yalnız bu ölçü isteniyorsa ) denenmez:  sonuç zaten "gereken"di.
+    Arama:  isteğin bir adım altı;  tutmazsa ölçü kalır ( çoğu seçimde tek deneme ).  Tutarsa öbür
+    ölçüler istenirken önce mimarın kendi değeri ( 12 Ara — gece B/146:  genişlik +380 istenmişti, tavan
+    yükselince hiç gerekmiyordu;  3370'ten 2990'a dokuz tam seçimle iniliyordu ):  tutarsa ölçü istenmez.
+    Tutmazsa aşağı adım ikiye katlanarak ( 1 , 2 , 4 … ) inilir, tutmayan ilk değerle son tutan arası ikiye
+    bölünür ( fark çoğunlukla birkaç adım;  deneme seçimin kendisi kadar sürer ).  Mimarın değerine inen
+    ölçü istenmez.  Mimarın kendi ölçüleri ( yalnız bu ölçü isteniyorsa ) denenmez:  sonuç zaten "gereken"di.
     Sırası _kucult'unki:  derinlik, genişlik, öbürleri, en son kotlar."""
     gereken = alanlar_["gereken"]
     olculer = _istek_olculeri(gereken)
@@ -949,6 +951,15 @@ def _istegi_kucult(m, alanlar_, sina):
         yuksek, son = n - 1, dene(n - 1)
         if son is None:
             continue
+        #  Önce mimarın kendi değeri ( k = 0 — öbür ölçüler istenirken bu ölçü çoğu kez hiç
+        #  gerekmez ):  tutarsa ölçü istenmez, tek deneme.  Tutmazsa aşağıdaki arama bir deneme fazlasıyla
+        #  aynı yoldan iner ( tekdüzelik — sonuç aynı en küçük değer )
+        if dusuk < 0 < yuksek:
+            r = dene(0)
+            if r is None:
+                dusuk = 0
+            else:
+                yuksek, son = 0, r
         fark = 1
         while yuksek - fark > dusuk:
             k = yuksek - fark

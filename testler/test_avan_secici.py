@@ -14,6 +14,7 @@ import contextlib
 import copy
 import json
 import os
+import random
 import shutil
 import subprocess
 import sys
@@ -534,6 +535,81 @@ class AvanSecici(unittest.TestCase):
             kucult("+34,03")
             kucult("+34,03")
         self.assertEqual(denenen.count("+33,87"), 2)
+
+    def test_gereksiz_olcu_iki_denemede_atilir(self):
+        """12 Ara ( gece B/146:  2500 kg MD, seçim 526 sn — kuyu genişliği +380 istenmiş, kuyu tavanı
+        yükselince hiç gerekmiyordu;  arama 3370'ten 2990'a dokuz tam seçimle iniyordu ):  öbür ölçüler
+        istenirken bir ölçü tepede tutuyorsa mimarın kendi değeri hemen denenir — tutarsa ölçü
+        istenmez.  Sonuç tekdüze kâhinde aynı en küçük değerdir:  rastgele eşiklerle her ölçü kaba
+        aramanın ( sırayla, öbürleri o anki değerinde — _istegi_kucult ) bulduğuna iner."""
+        anahtarlar = ("kuyu_derinligi", "kuyu_genisligi", "mk_uzunluk")
+        m = {"kuyu_genisligi": 1800, "kuyu_derinligi": 2400, "mk_uzunluk": 3000}
+        sina = mock.Mock(sayi=0)
+
+        def kahin(esik):
+            #  Tekdüze:  ölçü büyüdükçe tutan tutmaya devam eder;  eşik öbür ölçülere bağlı ( toplam )
+            def uygun_mu(m_, olculer, _sina):
+                o = {**m_, **olculer}
+                denenen.append(dict(olculer))
+                if any(o[k] < esik[k] - (o[esik["bagli"]] - m[esik["bagli"]]) // 2 for k in anahtarlar):
+                    return None
+                return {"istek": {"asansorler": [{"agirlik_yeri": "Sağ"}]}, "secimler": {}}
+
+            return uygun_mu
+
+        def kaba(esik, istek):
+            #  Her ölçü sırayla:  tepede tutmazsa kalır;  tutarsa tutan en küçük ( mimarınki → istenmez )
+            olculer = {k: y for k, y in istek.items()}
+            for k in anahtarlar:
+                if k not in olculer:
+                    continue
+                n = (olculer[k] - m[k]) // avan_secici.KUCULTME_ADIMI
+                #  Yalnız bu ölçü isteniyorsa mimarınki zaten "gereken"di:  denenmez
+                ilk = 1 if len(olculer) == 1 else 0
+                tut = [
+                    j
+                    for j in range(ilk, n)
+                    if kahin(esik)(m, {**olculer, k: m[k] + j * avan_secici.KUCULTME_ADIMI}, sina)
+                ]
+                if n - 1 in tut:
+                    olculer[k] = m[k] + min(tut) * avan_secici.KUCULTME_ADIMI
+                    if olculer[k] == m[k]:
+                        olculer.pop(k)
+            return {k: float(v) for k, v in olculer.items()}
+
+        rs = random.Random(12)
+        for _ in range(300):
+            istek = {k: m[k] + rs.randint(1, 40) * 10 for k in rs.sample(anahtarlar, rs.randint(1, 3))}
+            esik = {k: m[k] + rs.choice([0, 0, rs.randint(0, 45) * 10]) for k in anahtarlar}
+            esik["bagli"] = rs.choice(anahtarlar)
+            denenen = []
+            beklenen = kaba(esik, istek)
+            denenen = []
+            al = {"gereken": [{"anahtar": k, "eski": str(m[k]), "yeni": float(y)} for k, y in istek.items()]}
+            with (
+                self.subTest(istek=istek, esik=esik),
+                mock.patch.object(avan_secici, "_uygun_mu", kahin(esik)),
+            ):
+                avan_secici._istegi_kucult(m, al, sina)
+                bulunan = {g["anahtar"]: g["yeni"] for g in al["gereken"]}
+                #  Kâhin hiç tutmadıysa istek olduğu gibi kalır ( kaba da öyle )
+                self.assertEqual(bulunan, beklenen)
+        #  Mimarın değeri tutan ölçü:  iki deneme ( tepe , mimarınki )
+        denenen = []
+        esik = {"kuyu_derinligi": 2600, "kuyu_genisligi": 1800, "mk_uzunluk": 3000, "bagli": "mk_uzunluk"}
+        al = {
+            "gereken": [
+                {"anahtar": "kuyu_derinligi", "eski": "2400", "yeni": 2600.0},
+                {"anahtar": "kuyu_genisligi", "eski": "1800", "yeni": 2180.0},
+            ]
+        }
+        with mock.patch.object(avan_secici, "_uygun_mu", kahin(esik)):
+            avan_secici._istegi_kucult(m, al, sina)
+        self.assertEqual([(g["anahtar"], g["yeni"]) for g in al["gereken"]], [("kuyu_derinligi", 2600.0)])
+        self.assertEqual(
+            [o["kuyu_genisligi"] for o in denenen if o.get("kuyu_derinligi") == 2600][:2], [2170, 1800]
+        )
+        self.assertEqual(len([o for o in denenen if o.get("kuyu_derinligi") == 2600]), 2)
 
     @yavas("3 dk")
     def test_kullanilmayan_yerlesimin_sebebi(self):
