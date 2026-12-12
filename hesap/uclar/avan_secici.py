@@ -880,6 +880,45 @@ def _tutmayanlar(m, olculer, anahtar, yon):
     return hepsi.setdefault((anahtar, yon, obur), [])
 
 
+def _ara_istegi_tut(m, gereken, olculer, r, sina):
+    """Küçültmenin "uygun" diyen denemesi ( _istegi_kucult ):  mimarın girdisiyle ( m ) yapılan
+    küçültmedeyse, tek seferde doğrulanmış sonuç henüz yoksa ve tutulandan küçükse ( _bedel )
+    korumalı aramanın ara isteği olur ( _Dogrulanmis.aday ).  olculer:  denenen ölçüler — r'nin
+    girdisi m'nin bunlarla değişmişi;  satırlar gereken'inki ( etiket, mimarın değeri, sebep )."""
+    tutucu = _DOGRULANMIS.get()
+    if tutucu is None or tutucu.sonuc is not None or _anahtar(m) != tutucu.anahtar:
+        return
+    satirlar = [
+        {
+            **g,
+            "yeni": olculer[g["anahtar"]]
+            if isinstance(olculer[g["anahtar"]], str)
+            else float(olculer[g["anahtar"]]),
+        }
+        for g in gereken
+        if g["anahtar"] in olculer
+    ]
+    bedel = _bedel(satirlar)
+    if tutucu.aday is not None and bedel >= tutucu.bedel:
+        return
+    yeri = r["istek"]["asansorler"][0].get("agirlik_yeri")
+    tutucu.bedel = bedel
+    tutucu.aday = copy.deepcopy(
+        {
+            "durum": "gereken",
+            "paket": r.get("paket"),
+            "gereken": satirlar,
+            "istek": r["istek"],
+            "secimler": r.get("secimler") or {},
+            "acik_bolumler": r.get("acik_bolumler") or [],
+            "yerlesim": "ağırlık arkada" if yeri == "Arka" else "ağırlık yanda",
+            "denenen": [],
+            "secenek": [],
+            "sinama": sina.sayi,
+        }
+    )
+
+
 def _istek_olculeri(gereken):
     """Bir isteğin ölçüleri, mimarın formundaki yazımıyla ( kot metin, uzunluk tam sayı mm )."""
     return {
@@ -943,9 +982,13 @@ def _istegi_kucult(m, alanlar_, sina):
             tutmayan = _tutmayanlar(m, olculer, k_, yon)
             if tutmayan and any(yon * (x - f) <= 0 for f in tutmayan):
                 return None
-            r = _uygun_mu(m, {**olculer, k_: deger(k)}, sina)
+            denenen = {**olculer, k_: deger(k)}
+            r = _uygun_mu(m, denenen, sina)
             if r is None and tutmayan is not None:
                 tutmayan.append(x)
+            if r is not None:
+                #  Doğrulanmış ara istek ( süre dolarsa — _Dogrulanmis );  mimarın değerine inen ölçü istenmez
+                _ara_istegi_tut(m, gereken, {a: v for a, v in denenen.items() if k or a != k_}, r, sina)
             return r
 
         yuksek, son = n - 1, dene(n - 1)
@@ -1090,9 +1133,33 @@ def _anahtar(m):
 #  Sunucu bağlamı ( korumali ):  None değilse seçici korumalı çalışır;  değer iptal sorgusu
 _SUNUCU = contextvars.ContextVar("avan_secici_sunucu", default=None)
 #  SÜRE DOLUNCA DOĞRULANMIŞ SONUÇ ( 11 Ara — kullanıcı:  "süre dolunca elde olan doğru cevap verilsin" ):
-#  korumalı aramada ( _korumali_sec ) liste;  _sec_kapisiz doğrulanmış "gereken"i koyar ( _dogrulanmisi_tut ).
-#  Sonraki adımlar ( kartın beyanı, ince ağırlık ) yalnız iyileştirir:  süre orada dolarsa bu döner
+#  korumalı aramada ( _korumali_sec ) _Dogrulanmis;  yoksa None ( tarama, testler — tutulmaz )
 _DOGRULANMIS = contextvars.ContextVar("avan_secici_dogrulanmis", default=None)
+
+
+class _Dogrulanmis:
+    """Korumalı aramanın süre dolunca verebileceği doğrulanmış "gereken" ( _korumali_sec ).
+
+    sonuc:  tek seferde doğrulanmış istek ( _dogrulanmisi_tut — _sec_kapisiz koyar );  sonraki adımlar
+    ( kartın beyanı, ince ağırlık ) yalnız iyileştirir.
+
+    aday:  KÜÇÜLTMENİN ARA İSTEĞİ ( 12 Ara — gece B/146, B/150, B/213:  seçim 300 – 380 sn, süre ölçü
+    küçültülürken doluyordu;  doğrulanmış istek henüz yoktu, mimar her denemede "tamamlanmadı"
+    görüyordu ).  Küçültmenin "uygun" diyen her denemesi ( _istegi_kucult — kâhin ) doğrulamanın
+    yapacağı seçimin kendisidir:  mimar o ölçüleri girince seçim ölçü istemeden kurulur ( _dogrula aynı
+    girdiyi seçer, sonucu _UYGUN_ONBELLEGI'nden alır ).  Mimarın girdisiyle ( anahtar ) yapılan
+    küçültmenin denemelerinden en küçük istek ( _bedel ) tutulur;  sonuc varsa o yeğlenir.  Sonuç ancak
+    süre dolunca kullanılır:  süresinde biten seçimin sonucu değişmez."""
+
+    def __init__(self, m):
+        self.anahtar = _anahtar(m)
+        self.sonuc = None
+        self.aday = None
+        self.bedel = None
+
+    def yarim(self):
+        """Süre dolunca dönecek doğrulanmış sonuç ya da None."""
+        return self.sonuc or self.aday
 
 
 @contextlib.contextmanager
@@ -1143,15 +1210,17 @@ def _korumali_sec(m, iptal):
         return r
     t0 = time.monotonic()
     token = _KORUMA.set((float("inf") if SAATSIZ else t0 + GUVENLIK_SURESI, iptal))
-    dogrulanmis = []
+    dogrulanmis = _Dogrulanmis(m)
     token_2 = _DOGRULANMIS.set(dogrulanmis)
     try:
         r = _sec_ham(m)
     except Kesildi as e:
         sure = round(time.monotonic() - t0, 2)
-        #  Doğrulanmış istek bulunmuştu ( iyileştirilirken süre doldu ):  o döner, saklanmaz
-        if e.neden == "sure" and dogrulanmis:
-            return {**dogrulanmis[0], "yarim": "sure", "sure": sure}
+        #  Doğrulanmış istek bulunmuştu ( iyileştirilirken ya da küçültülürken süre doldu ):  o döner,
+        #  saklanmaz
+        yarim = dogrulanmis.yarim() if e.neden == "sure" else None
+        if yarim is not None:
+            return {**copy.deepcopy(yarim), "yarim": "sure", "sure": sure}
         return {
             "durum": "tamamlanmadi",
             "neden": e.neden,
@@ -1455,7 +1524,7 @@ def _dogrulanmisi_tut(r):
     ( "yarim" ).  "sığmaz" tutulmaz:  kartın beyanı aranmadan sığmaz denmez."""
     tutucu = _DOGRULANMIS.get()
     if tutucu is not None and r["durum"] == "gereken":
-        tutucu[:] = [copy.deepcopy(r)]
+        tutucu.sonuc = copy.deepcopy(r)
 
 
 def _beyanla(m, r, t0):

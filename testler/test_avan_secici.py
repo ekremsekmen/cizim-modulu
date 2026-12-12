@@ -1493,6 +1493,99 @@ class KorumaliSecici(unittest.TestCase):
             self.assertNotIn("yarim", r)
             self.assertEqual(len(avan_secici._ONBELLEK), 1)
 
+    def test_sure_kucultmede_dolarsa_ara_istek(self):
+        """12 Ara ( gece B/146, B/150, B/213:  seçim 300 – 380 sn, süre ölçü küçültülürken doluyordu —
+        mimar her denemede "tamamlanmadı" görüyordu ):  küçültmenin "uygun" diyen denemesi doğrulanmış
+        istektir ( mimar o ölçüleri girince seçim ölçü istemeden kurulur );  süre dolunca en küçüğü
+        döner, yarim "sure" ile.  Mimarın değerine inen ölçü istenmez;  başka girdinin küçültmesi
+        ( doğrulamanın yeniden seçimi ) ve tek seferde doğrulanmış sonuçtan sonrası tutulmaz
+        ( sahte kâhin — hızlı )."""
+        m = {**self.m, "kuyu_genisligi": 1500, "kuyu_derinligi": 1500, "kuyu_tavani_kotu": "+20,00"}
+        gereken = [
+            {"anahtar": "kuyu_derinligi", "etiket": "D", "eski": "1500", "yeni": 1700.0, "sebep": "s"},
+            {"anahtar": "kuyu_genisligi", "etiket": "G", "eski": "1500", "yeni": 1600.0, "sebep": "s"},
+            {"anahtar": "kuyu_tavani_kotu", "etiket": "T", "eski": "+20,00", "yeni": "+20,30", "sebep": "s"},
+        ]
+        esik = {"kuyu_derinligi": 1650, "kuyu_genisligi": 1500}
+
+        def kahin(kes_sonra):
+            sayi = [0]
+
+            def uygun_mu(m_, olculer, _sina):
+                sayi[0] += 1
+                if sayi[0] > kes_sonra:
+                    raise avan_secici.Kesildi("sure")
+                o = {**m_, **olculer}
+                if any(o[k] < e for k, e in esik.items()):
+                    return None
+                return {"durum": "uygun", "paket": "p", "istek": {"asansorler": [{"agirlik_yeri": "Arka"}]}}
+
+            return uygun_mu
+
+        def kucult(m_, kes_sonra, tutucu):
+            sina = mock.Mock(sayi=7)
+            token = avan_secici._DOGRULANMIS.set(tutucu)
+            try:
+                with (
+                    mock.patch.object(avan_secici, "_uygun_mu", kahin(kes_sonra)),
+                    self.assertRaises(avan_secici.Kesildi),
+                ):
+                    avan_secici._istegi_kucult(m_, {"gereken": copy.deepcopy(gereken)}, sina)
+            finally:
+                avan_secici._DOGRULANMIS.reset(token)
+            return tutucu
+
+        def istek(t):
+            return [(g["anahtar"], g["yeni"]) for g in t.aday["gereken"]]
+
+        with self.subTest("ilk tutan deneme"):
+            t = kucult(m, 1, avan_secici._Dogrulanmis(m))
+            self.assertEqual(
+                istek(t),
+                [("kuyu_derinligi", 1690.0), ("kuyu_genisligi", 1600.0), ("kuyu_tavani_kotu", "+20,30")],
+            )
+            self.assertEqual(
+                (t.aday["durum"], t.aday["yerlesim"], t.aday["sinama"]), ("gereken", "ağırlık arkada", 7)
+            )
+            self.assertEqual(t.aday["gereken"][0]["eski"], "1500")
+        with self.subTest("küçüldükçe en küçüğü;  mimarınkine inen istenmez"):
+            #  derinlik:  1690 ✓ · 1500 ✗ · 1680 ✓ 1660 ✓ 1620 ✗ 1640 ✗ 1650 ✓;  genişlik:  1590 ✓ 1500 ✓
+            t = kucult(m, 9, avan_secici._Dogrulanmis(m))
+            self.assertEqual(istek(t), [("kuyu_derinligi", 1650.0), ("kuyu_tavani_kotu", "+20,30")])
+        with self.subTest("başka girdinin küçültmesi tutulmaz"):
+            t = kucult({**m, "kuyu_derinligi": 1700}, 3, avan_secici._Dogrulanmis(m))
+            self.assertIsNone(t.aday)
+        with self.subTest("doğrulanmış sonuçtan sonra tutulmaz"):
+            t = avan_secici._Dogrulanmis(m)
+            t.sonuc = {"durum": "gereken", "gereken": []}
+            kucult(m, 3, t)
+            self.assertIsNone(t.aday)
+            self.assertIs(t.yarim(), t.sonuc)
+        with self.subTest("bağlam dışında ( tarama ) tutulmaz"):
+            self.assertIsNone(avan_secici._DOGRULANMIS.get())
+
+        #  Sunucunun seçimi:  süre küçültmede dolunca ara istek döner, saklanmaz;  iptalde "tamamlanmadi"
+        def sec(neden):
+            def sec_(m_, **_k):
+                with mock.patch.object(avan_secici, "_uygun_mu", kahin(4)):
+                    try:
+                        avan_secici._istegi_kucult(m_, {"gereken": copy.deepcopy(gereken)}, mock.Mock(sayi=7))
+                    except avan_secici.Kesildi:
+                        raise avan_secici.Kesildi(neden) from None
+
+            avan_secici._ONBELLEK.clear()
+            with mock.patch.object(avan_secici, "_sec", side_effect=sec_), avan_secici.korumali():
+                return avan_secici.sec(m)
+
+        r = sec("sure")
+        self.assertEqual((r["durum"], r["yarim"]), ("gereken", "sure"), r)
+        self.assertEqual(
+            [g["anahtar"] for g in r["gereken"]], ["kuyu_derinligi", "kuyu_genisligi", "kuyu_tavani_kotu"]
+        )
+        self.assertEqual(r["gereken"][0]["yeni"], 1660.0)
+        self.assertEqual(len(avan_secici._ONBELLEK), 0)
+        self.assertEqual(sec("iptal")["durum"], "tamamlanmadi")
+
     def test_birakilan_istek_durur(self):
         """İptal sorgusu True dönünce arama durur — çare bulucunun içinde de ( _CareButcesi )."""
         sayi = [0]
